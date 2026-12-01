@@ -192,7 +192,7 @@
   <div class="brand-row">
     <img src="/chatisthisreal.png" alt="Logo" class="logo-img" onerror="this.style.display='none'">
     <div class="brand-title">
-      <div class="badge-main">Informatik</div>
+      <div class="badge-main">Digitale Grundbildung</div>
       <h1>KI verstehen</h1>
     </div>
   </div>
@@ -250,12 +250,12 @@
 
   function chkTrainInfer(t) {
     return [
-      ['Training erklärt (lernen, anpassen)', /(lern|anpass|gewicht|parameter|beispiel|daten|\bueb|geuebt|veraender|verbesser|fuetter)/.test(t)],
-      ['Inference erklärt (auf neue Eingaben anwenden)', /(anwend|angewend|angewandt|vorhersag|neue|benutz|einsatz|einsetz|verwend|genutzt|nutzt|erkenn|ergebnis|antwort)/.test(t)]
+      ['Training erklärt (lernen, anpassen)', /(lern|anpass|gewicht|parameter|beispiel|daten|\bueb|geuebt|veraender|verbesser|fuetter|trainier|info|bilder|fotos|texte|zeigt|bekommt|anschau|schaut|tausend|viele)/.test(t)],
+      ['Inference erklärt (auf neue Eingaben anwenden)', /(anwend|angewend|angewandt|vorhersag|neue|benutz|einsatz|einsetz|verwend|genutzt|nutzt|erkenn|ergebnis|antwort|gelernt|fertig|arbeitet|entscheid|\bsagt|frag|einschaetz|zuordn|bestimm|rechnet)/.test(t)]
     ];
   }
-  const SPAM_FEAT = [/link/, /(laenge|lang|kurz|wortanzahl|anzahl (der )?woerter)/, /(absender|adresse)/, /(gross|caps)/,
-    /(ausrufe|sonderzeichen)/, /betreff/, /(rechtschreib|tippfehler)/, /anhang/, /(gewinn|gratis|kostenlos|geld|preis|angebot|rabatt|werbung)/,
+  const SPAM_FEAT = [/link/, /(laenge|lang|kurz|wortanzahl|anzahl (der )?woerter)/, /(absender|adresse|kontakt|unbekannt|fremd|von wem)/, /(gross|caps)/, /(schrift|farbe|\brot\w*|fett|blink)/,
+    /(ausrufe|sonderzeichen)/, /betreff/, /(rechtschreib|fehler)/, /anhang/, /(gewinn|gratis|kostenlos|geld|preis|angebot|rabatt|werbung|kredit|bitcoin|krypto|lotto)/,
     /(uhrzeit|nachts|zeitpunkt)/, /(bild|emoji|smiley)/, /(sprache|englisch)/, /(bestimmte woerter|schluesselw|schlagw|verdaechtig|woerter wie|begriff)/];
   function chkSpam(t) {
     return [
@@ -266,8 +266,8 @@
   }
   function chkDogs(t) {
     return [
-      ['Problem genannt (z. B. einseitige Daten)', /(\bnur\b|einseitig|bias|verzerr|immer|wenig|eine rasse|einer rasse|derselbe|dieselbe|denselben|gleiche|alle (fotos|bilder)|repraesentativ|nicht genug|keine andere|kein anderer|erkennt (vielleicht |dann |keine |andere |nur )|nicht erkenn|schlechter)/.test(t)],
-      ['Verbesserung genannt', /(mehr|verschieden|unterschiedlich|vielfaelt|andere (rassen|hunde|orte|hintergr|fotos|bilder)|anderen (orten|rassen|hunden|hintergr)|divers|ergaenz|sammeln|weitere|fotografier|hinzufueg)/.test(t)]
+      ['Problem genannt (z. B. einseitige Daten)', /(\bnur\b|einseitig|bias|verzerr|immer|wenig|eine rasse|einer rasse|derselbe|dieselbe|denselben|gleiche|alle (fotos|bilder)|repraesentativ|nicht genug|keine andere|kein anderer|erkennt (vielleicht |dann |keine |andere |nur )|nicht erkenn|nicht (erkannt|richtig|gut)|falsch|schlechter)/.test(t)],
+      ['Verbesserung genannt', /(mehr|verschieden|unterschiedlich|vielfaelt|andere (rassen|hunde|orte|hintergr|fotos|bilder)|anderen (orten|rassen|hunden|hintergr)|divers|ergaenz|sammeln|weitere|fotografier|hinzufueg|sollte|muss|besser|zusaetzlich|auch (fotos|bilder|andere|hunde|kleine|grosse|im|in|auf|draussen))/.test(t)]
     ];
   }
   const ACC_STEPS = [/(precision|praezision)/, /(recall|sensitiv)/, /(confusion|matrix|konfusion|\btp\b|\bfn\b|\bfp\b)/,
@@ -282,10 +282,10 @@
   }
   function chkPrompt(t) {
     return [
-      ['Rolle', /(du bist|sie sind|ihr seid|\bals (ein|eine|einen|lehr|exper|tutor|trainer|coach|profi|journalist|autor|koch|arzt|aerzt)|rolle|stell dir vor|agier|tu so|verhalte dich|antworte (wie|als)|schluepf)/.test(t)],
-      ['Kontext', /(ich bin|ich gehe|ich brauche|ich mache|ich habe|ich lerne|ich schreibe|ich will|ich moechte|wir haben|wir lernen|wir schreiben|klasse|schueler|zielgruppe|jahre|jaehrig|referat|unterricht|\btest\b|schularbeit|hausuebung|hausaufgabe|anfaenger|kinder|eltern|fuer (mich|uns|eine|einen|ein|kinder|schueler|jugendliche))/.test(t)],
-      ['Auftrag', /(erklaer|schreib|fass|erstell|nenn|beschreib|\bgib|vergleich|liste|formulier|hilf|zeig|uebersetz|korrigier|entwirf|plan|bewert)/.test(t)],
-      ['Vorgaben (Länge, Format …)', /((\d+|ein|eine|einem|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn) (kurzen )?(saetze|satz|saetzen|woerter|woertern|wort|punkte|punkten|stichpunkte|stichpunkten|bullet\w*|zeilen|absaetze|absaetzen|beispiel|beispielen|minuten|seiten|schritte|schritten)|maximal|\bmax\b|hoechstens|mindestens|kurz|knapp|\bliste\b|tabelle|stichpunkt|bullet|einfache\w* sprache|einfachen worten|einfach|format|ueberschrift|aufzaehlung|beispiel)/.test(t)]
+      ['Rolle', /(du bist|sie sind|ihr seid|\bals (ein|eine|einen|lehr|exper|tutor|trainer|coach|profi|journalist|autor|koch|arzt|aerzt)|rolle|stell dir vor|agier|tu so|verhalte dich|antworte (wie|als)|schluepf|\bsei (ein|eine|einen|mein|meine|der|die|unser|unsere)\b|spiel\w* (ein|eine|einen|den|die)\b|(schreib|antworte|sprich|rede)\w* (so |bitte )?wie (ein|eine)\b|im stil (von|eines|einer))/.test(t)],
+      ['Kontext', /(ich bin|ich gehe|ich brauche|ich mache|ich habe|ich lerne|ich schreibe|ich will|ich moechte|wir haben|wir lernen|wir schreiben|klasse|schueler|zielgruppe|jahre|jaehrig|referat|unterricht|\btest\b|schularbeit|hausuebung|hausaufgabe|anfaenger|kinder|eltern|bruder|schwester|\bmein(e|en|em|er)?\b|ist \d+\b|morgen|fuer (mich|uns|eine|einen|ein|kinder|schueler|jugendliche|meine|meinen|mein|unsere|unseren|unser|die|den|das)\b)/.test(t)],
+      ['Auftrag', /(erklaer|schreib|fass|erstell|nenn|beschreib|\bgib|vergleich|liste|formulier|hilf|zeig|uebersetz|korrigier|entwirf|plan|bewert|\bsag|antworte|beantworte|berechn|\bmach|kannst du|koenntest du|\b(was|wie|warum|wieso|weshalb|wer|wann|wo|welche\w*)\b)/.test(t)],
+      ['Vorgaben (Länge, Format …)', /((\d+|ein|eine|einem|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn) (kurzen )?(saetze|satz|saetzen|woerter|woertern|wort|punkte|punkten|stichpunkte|stichpunkten|bullet\w*|zeilen|absaetze|absaetzen|beispiel|beispielen|minuten|seiten|schritte|schritten)|maximal|\bmax\b|hoechstens|mindestens|kurz|knapp|\bliste\b|tabelle|stichpunkt|bullet|einfache\w* sprache|einfachen worten|einfach|format|ueberschrift|aufzaehlung|beispiel|laenger|kuerzer|seite|auf (englisch|deutsch)|und deutsch|freundlich|lustig|witzig|verstaendlich|stil\b|als (tabelle|liste|gedicht|brief|mail|text|geschichte|quiz)|stichwort|ohne fachw)/.test(t)]
     ];
   }
   function chkFeatLabel(t) {
@@ -294,10 +294,10 @@
       ['Label (Zielwert) genannt', /(label|zielwert|\bziel|klasse|kategorie|vorhersag|ergebnis|ausgabe)/.test(t)]
     ];
   }
-  const MEAS = [/(quelle|beleg|nachpruef|ueberpruef|pruef|kontroll|vergleich|nachschlag|nachles|recherch|buch|lexikon|internet)/,
+  const MEAS = [/(quelle|beleg|nachpruef|ueberpruef|pruef|kontroll|vergleich|nachschlag|nachles|recherch|buch|lexikon|internet|wikipedia|glaub|kritisch|hinterfrag)/,
     /(unsicher|grenze|wie sicher|sicher ist|nachfrag|rueckfrag|frag\w* nach|fragen)/, /(praezis|genau|rolle|kontext|format|laenge|vorgabe|zielgruppe|prompt|konkret|detail)/,
-    /(datenschutz|persoenlich|privat|passwort|adresse|telefon|keine daten|sensibel)/,
-    /(kennzeichn|angeben|dazuschreib|schreib\w* dazu|offenleg|eigene worte|selbst (schreib|formulier)|nicht (einfach )?(kopier|abschreib)|ki (benutzt|verwendet|genutzt))/,
+    /(datenschutz|persoenlich|privat|passw|adresse|telefon|keine daten|sensibel|foto|hochlad|\bnamen?\b|geheim)/,
+    /(kennzeichn|angeben|dazuschreib|schreib\w* dazu|offenleg|eigene worte|selbst (schreib|formulier)|nicht (einfach )?(kopier|abschreib)|ki (benutzt|verwendet|genutzt)|schummel|ehrlich|selber)/,
     /(mehrere|andere ki|zweite meinung|noch einmal|nochmal|neu generier)/];
   function chkMeasures(t) {
     const n = groups(t, MEAS);
@@ -328,22 +328,23 @@
         </div>
         <div class="col">
           <div class="fig">
-            <svg viewBox="0 0 440 200" role="img" aria-label="KI umfasst regelbasierte Systeme und Machine Learning; Deep Learning ist ein Teil von Machine Learning">
-              <rect x="3" y="3" width="434" height="194" rx="18" style="fill:var(--subject-soft);stroke:var(--subject-line)"/>
+            <svg viewBox="0 0 440 172" role="img" aria-label="KI umfasst regelbasierte Systeme und Machine Learning; Deep Learning ist ein Teil von Machine Learning">
+              <rect x="3" y="3" width="434" height="166" rx="18" style="fill:var(--subject-soft);stroke:var(--subject-line)"/>
               <text x="20" y="27" class="t1">Künstliche Intelligenz (KI)</text>
-              <rect x="18" y="38" width="150" height="148" rx="14" fill="#fff" stroke="#d6d3d1"/>
-              <text x="93" y="91" text-anchor="middle" class="t2">Regelbasierte</text>
-              <text x="93" y="110" text-anchor="middle" class="t2">Systeme</text>
-              <text x="93" y="136" text-anchor="middle" class="t3">Menschen schreiben</text>
-              <text x="93" y="152" text-anchor="middle" class="t3">Wenn-Dann-Regeln</text>
-              <rect x="182" y="38" width="240" height="148" rx="14" fill="#fff" style="stroke:var(--subject)" stroke-width="2"/>
+              <rect x="18" y="38" width="150" height="122" rx="14" fill="#fff" stroke="#d6d3d1"/>
+              <text x="93" y="80" text-anchor="middle" class="t2">Regelbasierte</text>
+              <text x="93" y="99" text-anchor="middle" class="t2">Systeme</text>
+              <text x="93" y="123" text-anchor="middle" class="t3">Menschen schreiben</text>
+              <text x="93" y="139" text-anchor="middle" class="t3">Wenn-Dann-Regeln</text>
+              <rect x="182" y="38" width="240" height="122" rx="14" fill="#fff" style="stroke:var(--subject)" stroke-width="2"/>
               <text x="198" y="60" class="t2">Machine Learning</text>
               <text x="198" y="77" class="t3">lernt Muster aus Beispielen</text>
-              <rect x="198" y="88" width="208" height="86" rx="12" style="fill:var(--subject-soft);stroke:var(--subject-line)"/>
-              <text x="302" y="118" text-anchor="middle" class="t2">Deep Learning</text>
-              <text x="302" y="140" text-anchor="middle" class="t3">künstliche neuronale Netze</text>
-              <text x="302" y="156" text-anchor="middle" class="t3">mit vielen Schichten</text>
+              <rect x="198" y="87" width="208" height="62" rx="12" style="fill:var(--subject-soft);stroke:var(--subject-line)"/>
+              <text x="302" y="110" text-anchor="middle" class="t2">Deep Learning</text>
+              <text x="302" y="127" text-anchor="middle" class="t3">künstliche neuronale Netze</text>
+              <text x="302" y="142" text-anchor="middle" class="t3">mit vielen Schichten</text>
             </svg>
+            <div class="figcap">Nicht jedes Programm ist KI – ein Taschenrechner z. B. nicht.</div>
           </div>
           <div class="lbox"><b>Feature</b> = messbares Merkmal (z. B. Anzahl der Links)<br>
             <b>Label</b> = richtige Antwort (z. B. „Spam“ / „kein Spam“)</div>
@@ -492,7 +493,7 @@
           <div class="lbox"><span class="t">Sicher und fair nutzen</span>
             <ul><li>Nichts Persönliches eingeben: Passwörter, Adresse, Fotos oder Noten anderer.</li>
             <li>Wichtige Fakten mit verlässlichen Quellen prüfen.</li>
-            <li>Bei Schularbeiten angeben, wofür du KI verwendet hast.</li></ul></div>
+            <li>Bei Hausübungen und Referaten angeben, wofür du KI verwendet hast.</li></ul></div>
         </div>
         <div class="col">
           <div class="lbox"><span class="t">Ein guter Prompt hat vier Bausteine</span>
@@ -556,7 +557,7 @@
   // =====================================================================================
   // Speicher
   // =====================================================================================
-  const fresh = () => ({ t: {}, bd: {}, fin: { ans: {}, i: 0, res: null }, view: 'start', b: 0, i: 0 });
+  const fresh = () => ({ t: {}, bd: {}, fin: { ans: {}, i: 0, res: null }, fn: 0, view: 'start', b: 0, i: 0 });
   const R = HoSResults.init({ app: 'ki', title: 'KI – Grundlagen und Anwendung', onReset: () => { S = fresh(); save(); render(); } });
   let S = (function () {
     const f = fresh(), s = R.load('stand', null);
@@ -806,7 +807,7 @@
     const goals = goalList();
     $('qpanel').className = 'hos-panel qpanel start';
     $('qpanel').innerHTML = '<div class="hero"><div class="hero-main">' +
-      '<span class="over">Informatik' + (TEACHER ? ' · Lehrer-Ansicht: alles offen' : '') + '</span>' +
+      '<span class="over">Digitale Grundbildung' + (TEACHER ? ' · Lehrer-Ansicht: alles offen' : '') + '</span>' +
       '<h2>KI verstehen und sinnvoll nutzen</h2>' +
       '<p>In vier Blöcken lernst du, wie KI funktioniert, warum Daten so wichtig sind, wie man KI-Systeme bewertet und wie du generative KI klug einsetzt. Ein Block ist geschafft, wenn alle Aufgaben gelöst sind – dann geht der nächste auf. Am Ende wartet die Überprüfung.</p>' +
       '<div class="blocks">' + cards + fcard + '</div></div>' +
@@ -977,8 +978,9 @@
       pts += p; max += m;
       res[q.id] = { p, m, miss: r.crit ? r.crit.filter((c) => !c[1]).map((c) => c[0]) : [] };
     });
-    S.fin.res = { pts, max, d: Date.now(), r: res };
-    R.round({ score: pts, total: max, label: 'Überprüfung', wrong: FT.filter((q) => res[q.id].p < res[q.id].m).map((q) => plain(q.q)) });
+    S.fn = (S.fn || 0) + 1;
+    S.fin.res = { pts, max, d: Date.now(), r: res, n: S.fn };
+    R.round({ score: pts, total: max, label: 'Überprüfung' + (S.fn > 1 ? ' (' + S.fn + '. Versuch)' : ''), wrong: FT.filter((q) => res[q.id].p < res[q.id].m).map((q) => plain(q.q)) });
     R.done('Überprüfung');
     go('fres');
   }
@@ -1011,7 +1013,7 @@
       return '<div title="' + esc(plain(q.q)) + '"><span class="m ' + (full ? 'y' : part ? 'p' : 'n') + '">' + (full ? '✓' : part ? '½' : '✗') + '</span><span style="min-width:0"><span class="clamp">' + (FT.indexOf(q) + 1) + '. ' + plain(q.q) + '</span><span class="sub clamp">' + sub + '</span></span><span class="pts">' + r.p + ' / ' + r.m + '</span></div>';
     }).join('');
     $('qpanel').className = 'hos-panel qpanel';
-    $('qpanel').innerHTML = '<div class="result"><div class="main"><span class="qlabel">Überprüfung · ausgewertet</span>' +
+    $('qpanel').innerHTML = '<div class="result"><div class="main"><span class="qlabel">Überprüfung · ausgewertet' + (res.n > 1 ? ' · ' + res.n + '. Versuch' : '') + '</span>' +
       '<div class="bigscore">' + res.pts + ' / ' + res.max + ' Punkte <span style="font-size:1.1rem;color:var(--hos-muted)">(' + pct + ' %)</span></div>' +
       '<div class="reslist two">' + list + '</div>' +
       '<div class="btnrow"><button type="button" class="hos-btn" id="printBtn">Druckansicht</button><button type="button" class="hos-btn soft" id="redoBtn">Überprüfung wiederholen</button></div></div>' +
@@ -1028,11 +1030,11 @@
     const res = S.fin.res, name = R.name ? R.name() : '';
     const rows = FT.map((q, i) => {
       const r = res.r[q.id] || { p: 0, m: 1, miss: [] }, st = fa(q.id);
-      const note = q.type === 'text' ? (r.p ? 'vollständig (vorgeprüft)' : 'fehlt: ' + r.miss.join(', ')) : (r.p === r.m ? 'richtig' : 'richtig wäre: ' + correctText(q));
+      const note = q.type === 'text' ? (r.p ? 'vollständig (vorgeprüft)' : 'fehlt: ' + (r.miss.join(', ') || 'Antwort')) : (r.p === r.m ? 'richtig' : 'richtig wäre: ' + correctText(q));
       return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(plain(q.q)) + '</b><div class="ans">' + esc(answerText(q, st)) + '</div></td><td>' + r.p + ' / ' + r.m + '<br><small>' + esc(note) + '</small></td></tr>';
     }).join('');
     $('printArea').innerHTML = '<h1>KI verstehen – Überprüfung</h1><p class="meta">Name: ' + (name ? esc(name) : '______________________') + ' · Datum: ' + new Date(res.d).toLocaleDateString('de-AT') +
-      ' · Punkte: <b>' + res.pts + ' / ' + res.max + '</b> (' + Math.round(res.pts / res.max * 100) + ' %)</p>' +
+      ' · Punkte: <b>' + res.pts + ' / ' + res.max + '</b> (' + Math.round(res.pts / res.max * 100) + ' %) · ' + (res.n || 1) + '. Versuch</p>' +
       '<table><tr><th>#</th><th>Frage und Antwort</th><th>Punkte</th></tr>' + rows + '</table>' +
       '<p class="meta" style="margin-top:12px">Freitext-Antworten wurden nur automatisch auf Vollständigkeit vorgeprüft.</p>';
     window.print();
