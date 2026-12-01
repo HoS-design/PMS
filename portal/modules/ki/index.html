@@ -3,354 +3,197 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>KI - Grundlagen und Anwendung</title>
-
+  <title>HoS · KI – Grundlagen und Anwendung</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/app-layout.css">
+  <style>
+    .hos-stage { grid-template-columns: minmax(0, 1fr) 280px; }
+    .hos-stage.full { grid-template-columns: 1fr; }
+    .hos-stage.full .side { display: none; }
 
-<style>
-    :root{
-      /* HoS Palette - Modernisiert */
-      --brand: #6366f1; /* Ein etwas seriöseres Indigo statt knalligem Violett */
-      --brand-light: #e0e7ff;
-      --brand-dark: #4338ca;
-      
-      --ink: #0f172a;       /* Sehr dunkles Blau-Grau statt hartem Schwarz */
-      --muted: #64748b;     /* Slate-Grau für Nebentexte */
-      --line: #e2e8f0;      /* Weiche Grenzlinien */
-      --bg-app: #f1f5f9;    /* Heller Slate-Hintergrund für die Seite */
-      --bg-card: #ffffff;
-      
-      --good: #10b981; 
-      --good-bg: #d1fae5;
-      --bad: #ef4444; 
-      --bad-bg: #fee2e2;
-      
-      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-      
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      
-      --max-w: 1050px;
-    }
+    /* ---------- Aufgabenbereich ---------- */
+    .qpanel { display: flex; flex-direction: column; gap: 10px; overflow: auto; padding: 14px 20px; }
+    .qhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .qlabel { color: var(--subject-strong); font-size: .78rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+    .qcount { color: var(--hos-muted); font-weight: 700; font-size: .9rem; }
+    .tag { font-size: .76rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--subject-soft); color: var(--subject-strong); border: 1px solid var(--subject-line); }
+    .qprompt { font-size: clamp(1.1rem, 1.7vw, 1.38rem); font-weight: 800; line-height: 1.3; margin: 0; letter-spacing: -.01em; }
+    .qarea { display: flex; flex-direction: column; gap: 10px; }
 
-    /* Reset & Base */
-    *, *::before, *::after { box-sizing: border-box; }
-    
-    body {
-      margin: 0;
-      color: var(--ink);
-      background-color: var(--bg-app);
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif; /* Cleaner als Rounded */
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
+    .opts { display: grid; gap: 8px; }
+    .opt { display: flex; gap: 12px; align-items: center; text-align: left; border: 2px solid var(--hos-line); background: #fff; color: var(--hos-ink); border-radius: 14px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 1rem; line-height: 1.3; transition: transform 120ms ease, border-color 120ms ease, background 120ms ease; }
+    .opt .key { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; background: #f1f0ef; color: var(--hos-muted); display: grid; place-items: center; font-size: .85rem; font-weight: 800; }
+    .opt.multi .key { border-radius: 7px; }
+    .opt:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--subject-line); background: var(--subject-soft); }
+    .opt.sel { border-color: var(--subject); background: var(--subject-soft); }
+    .opt.sel .key { background: var(--subject); color: #fff; }
+    .opt.right { border-color: var(--hos-good); background: var(--hos-good-soft); color: var(--hos-good); }
+    .opt.right .key { background: var(--hos-good); color: #fff; }
+    .opt.wrong { border-color: var(--hos-bad); background: var(--hos-bad-soft); color: var(--hos-bad); }
+    .opt.wrong .key { background: var(--hos-bad); color: #fff; }
+    .opt.solu { border-style: dashed; border-color: var(--hos-good); }
+    .opt.solu::after { content: "richtig"; margin-left: auto; font-size: .75rem; font-weight: 800; color: var(--hos-good); text-transform: uppercase; letter-spacing: .05em; }
+    .opt:disabled { cursor: default; }
 
-    /* Layout Main */
-    main {
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 24px 16px 80px;
-    }
+    .rows { display: flex; flex-direction: column; gap: 6px; }
+    .row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(200px, 1fr) auto; gap: 10px; align-items: center; border: 1px solid var(--hos-line); border-radius: 12px; padding: 5px 10px; background: #fff; }
+    .row.right { background: var(--hos-good-soft); border-color: var(--hos-good-line); }
+    .row.wrong { background: var(--hos-bad-soft); border-color: var(--hos-bad-line); }
+    .row .lab { font-weight: 700; }
+    .row select { width: 100%; }
+    .row .sol { font-size: .85rem; color: var(--hos-good); font-weight: 800; white-space: nowrap; }
 
-    .wrap { display: grid; gap: 24px; }
-    .row { display: grid; gap: 24px; }
-    
-    @media(min-width: 920px){ 
-      .row.two { grid-template-columns: 1fr 1fr; align-items: start; } 
-    }
+    .calcwrap { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+    .calcfields { display: flex; flex-direction: column; gap: 8px; }
+    .calcrow { display: grid; grid-template-columns: minmax(230px, auto) 140px; gap: 10px; align-items: center; font-weight: 700; }
+    .calcrow input.num { font-size: 1.1rem; font-weight: 800; padding: 7px 12px; border: 2px solid var(--hos-line); border-radius: 12px; width: 140px; }
+    .calcrow input.num.right { border-color: var(--hos-good); background: var(--hos-good-soft); }
+    .calcrow input.num.wrong { border-color: var(--hos-bad); background: var(--hos-bad-soft); }
+    .cm { display: grid; grid-template-columns: auto 118px 118px; gap: 4px; font-size: .82rem; }
+    .cm div { padding: 5px 8px; border-radius: 8px; text-align: center; background: #fafaf9; border: 1px solid var(--hos-line); line-height: 1.25; }
+    .cm .h { background: transparent; border: 0; color: var(--hos-muted); font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .cm .v b { display: block; font-size: 1.05rem; }
+    .cm .tp, .cm .tn { background: var(--hos-good-soft); border-color: var(--hos-good-line); }
+    .cm .fp, .cm .fn { background: var(--hos-bad-soft); border-color: var(--hos-bad-line); }
 
-    /* Cards */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      padding: 24px;
-      transition: box-shadow 0.2s ease, transform 0.2s ease;
-    }
-    
-    /* Subtle Interaction for Cards */
-    .card:hover { box-shadow: var(--shadow-md); }
+    .txt { width: 100%; min-height: 120px; resize: vertical; font-size: 1.02rem; line-height: 1.45; border: 2px solid var(--hos-line); border-radius: 14px; padding: 10px 14px; }
+    .txt[readonly] { background: #fafaf9; }
+    .txtmeta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: .86rem; color: var(--hos-muted); }
+    .crit { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .crit li { padding: 2px 10px; border-radius: 999px; font-weight: 700; border: 1px solid var(--hos-line); background: #fafaf9; }
+    .crit li.y { background: var(--hos-good-soft); border-color: var(--hos-good-line); color: var(--hos-good); }
+    .crit li.n { background: var(--hos-warn-soft); border-color: var(--hos-warn-line); color: var(--hos-warn); }
+    .solbox { border: 1px dashed var(--hos-good); background: #f7fdf9; color: #14532d; border-radius: 12px; padding: 8px 12px; font-size: .95rem; line-height: 1.42; }
+    details.solbox summary { cursor: pointer; font-weight: 800; }
 
-    /* Typography */
-    h2 { margin: 0 0 16px; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
-    h3 { margin: 24px 0 12px; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
-    p { margin: 0 0 16px; }
-    .muted { color: var(--muted); font-size: 0.95rem; }
-    
-    .hr {
-      height: 1px;
-      background: var(--line);
-      margin: 24px 0;
-      border: none;
-    }
+    /* ---------- Lernseiten ---------- */
+    .learn { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 14px; font-size: .92rem; line-height: 1.4; }
+    .learn .col { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .lead { margin: 0; font-size: .98rem; }
+    .lbox { border: 1px solid var(--hos-line); background: #fafaf9; border-radius: 12px; padding: 7px 12px; }
+    .lbox .t { display: block; color: var(--subject-strong); font-weight: 800; margin-bottom: 1px; }
+    .lbox ul { margin: 2px 0 0; padding-left: 18px; }
+    .lbox li { margin: 1px 0; }
+    .lbox.warn { background: var(--hos-warn-soft); border-color: var(--hos-warn-line); }
+    .lbox.warn .t { color: var(--hos-warn); }
+    .flow { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; font-weight: 700; font-size: .8rem; color: var(--hos-muted); }
+    .flow span { padding: 1px 7px; border-radius: 999px; background: #fff; border: 1px solid var(--hos-line); color: var(--hos-ink); }
+    .flow span.hl { background: var(--subject); border-color: var(--subject); color: #fff; }
+    .fig { border: 1px solid var(--hos-line); border-radius: 14px; padding: 8px; background: #fff; }
+    .fig svg { width: 100%; height: auto; display: block; }
+    .fig svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .fig .t1 { font-weight: 800; font-size: 17px; fill: var(--subject-strong); }
+    .fig .t2 { font-weight: 800; font-size: 15px; fill: #1f2937; }
+    .fig .t3 { font-size: 12.5px; fill: #57534e; }
+    .figcap { font-size: .8rem; color: var(--hos-muted); text-align: center; margin-top: 4px; }
+    table.data { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: .86rem; }
+    table.data th, table.data td { padding: 4px 6px; border-radius: 7px; text-align: center; }
+    table.data th { font-size: .76rem; line-height: 1.2; }
+    table.data .f { background: #f1f5f9; }
+    table.data th.f { background: #e2e8f0; }
+    table.data .l { background: var(--subject-soft); font-weight: 800; white-space: nowrap; }
+    table.data th.l { background: var(--subject); color: #fff; }
+    .legend { display: flex; gap: 10px; font-size: .8rem; color: var(--hos-muted); justify-content: center; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+    .formula > div { margin: 1px 0 5px; }
+    .formula > div:last-child { margin-bottom: 1px; }
+    .formula small { display: block; color: var(--hos-muted); font-size: .82rem; }
+    .pb { display: grid; grid-template-columns: 78px 1fr; gap: 5px; align-items: stretch; font-size: .88rem; }
+    .pb .k { border-radius: 9px; color: #fff; font-weight: 800; font-size: .82rem; display: flex; align-items: center; justify-content: center; text-align: center; padding: 4px; }
+    .pb .v { border-radius: 9px; padding: 5px 10px; background: #fff; border: 1px solid var(--hos-line); font-style: italic; }
+    .k1 { background: #7c3aed; } .k2 { background: #0284c7; } .k3 { background: #c2410c; } .k4 { background: #15803d; }
 
-    /* UI Components: Pills */
-    .pillbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; }
-    .pill {
-      display: inline-flex; 
-      align-items: center; 
-      gap: 8px; 
-      border: 1px solid var(--line); 
-      background: #fff; 
-      border-radius: 99px; 
-      padding: 6px 14px; 
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--muted);
-      box-shadow: var(--shadow-sm);
-    }
-    .dot {
-      width: 8px; height: 8px; border-radius: 50%; 
-      background: var(--brand);
-    }
+    /* ---------- Seitenleiste ---------- */
+    .side { display: flex; flex-direction: column; gap: 9px; overflow: auto; }
+    .sidehead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sidehead img { width: 46px; height: auto; flex: 0 0 auto; margin: -4px 0 -6px; }
+    .sidehead small { display: block; color: var(--hos-muted); font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .sidehead b { font-size: .98rem; }
+    .tgrid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tc { min-width: 32px; height: 32px; padding: 0 6px; border-radius: 999px; border: 1.5px solid var(--hos-line); background: #fff; color: var(--hos-muted); font: inherit; font-weight: 800; font-size: .86rem; cursor: pointer; }
+    .tc:hover { border-color: var(--subject-line); color: var(--hos-ink); }
+    .tc.lrn { padding: 0 12px; }
+    .tc.ok { background: var(--hos-good-soft); border-color: var(--hos-good-line); color: var(--hos-good); }
+    .tc.cur { background: var(--subject); border-color: var(--subject); color: #fff; }
+    .tc.ok.cur { background: var(--hos-good); border-color: var(--hos-good); color: #fff; }
+    .tnow { font-size: .84rem; color: var(--hos-muted); }
+    .merke ul { margin: 3px 0 0; padding-left: 18px; font-size: .84rem; line-height: 1.35; }
+    .merke li { margin-bottom: 1px; }
 
-    /* Callouts & Rules */
-    .callout {
-      background: var(--brand-light);
-      border-left: 4px solid var(--brand);
-      padding: 16px 20px;
-      border-radius: 4px var(--radius-md) var(--radius-md) 4px;
-      color: var(--brand-dark);
-      margin-bottom: 16px;
-    }
-    .callout .qtitle { color: var(--brand-dark); margin-bottom: 4px; }
-    .callout ul { margin: 8px 0 0; padding-left: 20px; }
+    /* ---------- Start und Ergebnis ---------- */
+    .start { justify-content: center; }
+    .hero { display: grid; grid-template-columns: 1.4fr .6fr; gap: 26px; align-items: center; max-width: 1140px; margin: 0 auto; width: 100%; }
+    .hero-main { display: flex; flex-direction: column; gap: 12px; }
+    .over { align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: var(--subject-soft); color: var(--subject-strong); font-size: 12.5px; font-weight: 800; letter-spacing: .02em; }
+    .hero h2 { margin: 0; font-size: clamp(26px, 3.3vw, 38px); line-height: 1.05; letter-spacing: -.02em; }
+    .hero p { margin: 0; color: var(--hos-muted); line-height: 1.5; }
+    .blocks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .blk { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 12px; border-radius: 14px; border: 1.5px solid var(--hos-line); background: #fff; font: inherit; font-weight: 800; color: var(--hos-ink); cursor: pointer; transition: transform 120ms ease, border-color 120ms ease; line-height: 1.2; }
+    .blk:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--subject); }
+    .blk small { color: var(--hos-muted); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; }
+    .blk em { font-style: normal; font-size: .76rem; color: var(--subject-strong); background: var(--subject-soft); border-radius: 999px; padding: 2px 8px; margin-top: auto; }
+    .blk.done { border-color: var(--hos-good-line); background: #f7fdf9; }
+    .blk.done em { background: var(--hos-good-soft); color: var(--hos-good); }
+    .blk:disabled { cursor: not-allowed; opacity: .55; }
+    .blk:disabled em { background: #f1f0ef; color: var(--hos-muted); }
+    .rules { position: relative; background: #f8fafc; border: 1px solid var(--hos-line); border-radius: 16px; padding: 14px 16px 78px; font-size: .9rem; line-height: 1.45; }
+    .rules > b { color: var(--subject-strong); }
+    .rules ul { margin: 6px 0 0; padding-left: 18px; }
+    .rules li { margin-bottom: 4px; }
+    .rules ul.check { list-style: none; padding-left: 0; }
+    .rules ul.check li { display: flex; gap: 7px; }
+    .rules ul.check .mk { flex: 0 0 14px; font-weight: 900; color: var(--hos-muted); }
+    .rules ul.check li.ok, .rules ul.check li.ok .mk { color: var(--hos-good); }
+    .rules img { position: absolute; right: 14px; bottom: 8px; width: 62px; }
+    .result { display: grid; grid-template-columns: 1.4fr .6fr; gap: 22px; max-width: 1140px; margin: 0 auto; width: 100%; min-height: 0; }
+    .result .main { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .bigscore { font-size: 2.1rem; font-weight: 900; color: var(--subject-strong); line-height: 1; }
+    .reslist { border: 1px solid var(--hos-line); border-radius: 12px; padding: 4px 12px; overflow: auto; font-size: .9rem; max-height: 330px; }
+    .reslist > div { padding: 5px 0; border-bottom: 1px solid #f0efed; display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline; }
+    .reslist > div:last-child { border: 0; }
+    .reslist .m { font-weight: 900; }
+    .reslist .m.y { color: var(--hos-good); } .reslist .m.n { color: var(--hos-bad); } .reslist .m.p { color: var(--hos-warn); }
+    .reslist .sub { color: var(--hos-muted); font-size: .84rem; }
+    .reslist .pts { font-weight: 800; white-space: nowrap; }
+    .reslist.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; max-height: none; overflow: visible; }
+    .reslist.two > div { grid-template-columns: 18px minmax(0, 1fr) auto; }
+    .reslist.two > div:nth-last-child(-n+2) { border-bottom: 0; }
+    .clamp { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .rule {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      height: 100%;
-    }
+    .lk { width: 12px; height: 12px; fill: currentColor; vertical-align: -1px; margin-right: 4px; }
+    .noselect { user-select: none; -webkit-user-select: none; }
 
-    /* SVG Visuals */
-    .svgbox {
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-    .svgcaption { margin-top: 12px; font-size: 0.85rem; color: var(--muted); font-style: italic;}
+    .toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 12px); background: #1f2937; color: #fff; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: .92rem; opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 180ms ease; z-index: 9000; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    /* Forms & Questions */
-    .q {
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      background: #fff;
-      transition: border-color 0.2s;
+    #printArea { display: none; }
+    @media (max-width: 1000px) {
+      .learn, .hero, .result { grid-template-columns: 1fr; }
+      .blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row { grid-template-columns: 1fr; }
     }
-    .q:focus-within { border-color: var(--brand); ring: 2px solid var(--brand-light); }
-    .q + .q { margin-top: 16px; }
-    
-    .qtitle { font-weight: 600; margin: 0 0 12px; display: block; }
-
-    /* Options (Radio/Checkbox) */
-    .opt {
-      display: flex; gap: 12px; align-items: flex-start;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--line);
-      background: #fff;
-      cursor: pointer;
-      margin-bottom: 8px;
-      transition: all 0.2s ease;
+    @media print {
+      body.hos-app > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; font: 11pt/1.4 system-ui, sans-serif; color: #000; }
+      #printArea h1 { font-size: 16pt; margin: 0 0 4px; }
+      #printArea .meta { margin: 0 0 12px; }
+      #printArea table { width: 100%; border-collapse: collapse; }
+      #printArea td, #printArea th { border: 1px solid #999; padding: 5px 7px; vertical-align: top; text-align: left; }
+      #printArea tr { break-inside: avoid; }
+      #printArea .ans { white-space: pre-wrap; }
     }
-    .opt:hover { background: var(--bg-app); border-color: var(--muted); }
-    .opt:has(input:checked) {
-      border-color: var(--brand);
-      background: var(--brand-light);
-      color: var(--brand-dark);
-      font-weight: 500;
-    }
-    .opt input { margin-top: 5px; accent-color: var(--brand); }
-
-    /* Feedback Box */
-    .feedback {
-      margin-top: 12px; padding: 12px 16px; border-radius: var(--radius-sm);
-      font-size: 0.95rem; display: none; /* hidden by default if empty */
-    }
-    .feedback:not(:empty) { display: block; animation: fadeIn 0.3s ease; }
-    .feedback.good { background: var(--good-bg); color: #065f46; border: 1px solid var(--good); }
-    .feedback.bad { background: var(--bad-bg); color: #991b1b; border: 1px solid var(--bad); }
-
-    /* Inputs */
-    .field { display: grid; gap: 8px; margin-top: 16px; }
-    .field label { font-size: 0.9rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    
-    .field input[type="text"], .field textarea, .field select {
-      width: 100%;
-      padding: 12px 16px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      font-family: inherit;
-      font-size: 1rem;
-      background: #fff;
-      color: var(--ink);
-      transition: all 0.2s;
-    }
-    .field input:focus, .field textarea:focus, .field select:focus {
-      outline: none;
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px var(--brand-light);
-    }
-    .field textarea { min-height: 120px; resize: vertical; }
-
-    /* Buttons */
-    .mini-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-    
-    .btn {
-      appearance: none;
-      display: inline-flex; justify-content: center; align-items: center;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      border-radius: var(--radius-sm);
-      padding: 10px 20px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.2s ease;
-    }
-    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-md); }
-    .btn:active:not(:disabled) { transform: translateY(0); }
-    
-    .btn.primary {
-      background: var(--brand);
-      color: #fff;
-      border-color: var(--brand);
-    }
-    .btn.primary:hover:not(:disabled) { background: var(--brand-dark); }
-    
-    .btn.danger {
-      background: #fff; color: var(--bad); border-color: var(--bad-bg);
-    }
-    .btn.danger:hover { background: var(--bad-bg); }
-    
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(1); }
-
-    /* Chips / Progress */
-    .progress { display: flex; gap: 8px; margin-top: 16px; overflow-x: auto; padding-bottom: 4px;}
-    .chip {
-      background: var(--bg-app);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-    .chip.ok { background: var(--good); color: #fff; }
-    .chip.warn { background: #f59e0b; color: #fff; }
-
-    /* Lock Screen */
-    .lock { position: relative; overflow: hidden; }
-    .lock .lock-overlay {
-      position: absolute; inset: 0; z-index: 10;
-      backdrop-filter: blur(6px);
-      background: rgba(255,255,255,0.6);
-      display: flex; align-items: center; justify-content: center;
-      padding: 20px;
-    }
-    .lock .lock-overlay .lock-card {
-      background: #fff;
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-lg);
-      border-radius: var(--radius-lg);
-      padding: 30px;
-      text-align: center;
-      max-width: 400px;
-    }
-
-    /* Layout Sidebar */
-    .layout { display: grid; gap: 24px; align-items: start; }
-    @media(min-width: 980px){ .layout { grid-template-columns: 280px 1fr; } }
-
-    .side-card {
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      position: sticky; top: 100px; /* Header offset */
-    }
-
-    .nav { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-    .nav-btn {
-      width: 100%;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px;
-      border: 1px solid transparent;
-      background: transparent;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      color: var(--muted);
-      font-weight: 500;
-      transition: all 0.2s;
-    }
-    .nav-left { display: flex; align-items: center; gap: 12px; }
-    .nav-icon { width: 20px; height: 20px; opacity: 0.7; }
-    
-    /* Interactive Sidebar States */
-    .nav-btn:hover:not(.locked) { background: var(--bg-app); color: var(--ink); }
-    
-    .nav-btn.active {
-      background: var(--brand-light);
-      color: var(--brand-dark);
-      font-weight: 700;
-    }
-    .nav-btn.active .nav-icon { opacity: 1; }
-    .nav-btn.active .dot { fill: var(--brand); }
-
-    .nav-btn.ok { color: var(--good); }
-    .nav-btn.ok .check { fill: var(--good); }
-
-    .nav-btn.locked { color: var(--line); cursor: not-allowed; }
-    .nav-btn.locked:hover { background: transparent; }
-    
-    /* Mobile Nav */
-    .mobile-navbar {
-      display: flex; gap: 10px; margin-bottom: 20px;
-      background: #fff; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--line);
-    }
-    @media(min-width: 980px){ .mobile-navbar { display: none; } }
-
-    /* Utilities */
-    .tiny-hint { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 8px;}
-    .hint-dot { width: 6px; height: 6px; background: var(--brand); border-radius: 50%; opacity: 0.5; }
-    
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* Copy Protection (Functional, not visual) */
-    .qtitle, .rule, .callout, .svgcaption, .opt, .pillbar, .progress, .badge-main, .section-header, .mini-actions .btn {
-      user-select: none; -webkit-user-select: none;
-    }
-    textarea, input, select { user-select: text; -webkit-user-select: text; }
-	.panel{ display:none !important; }
-	.panel.active{ display:block !important; }
   </style>
-  
-    <link rel="stylesheet" href="/css/app-layout.css">
 </head>
+<body class="hos-app subject-andere">
 
-<body class="hos-app hos-legacy subject-andere">
-  <header class="app-header">
+<header class="app-header">
   <div class="brand-row">
     <img src="/chatisthisreal.png" alt="Logo" class="logo-img" onerror="this.style.display='none'">
     <div class="brand-title">
       <div class="badge-main">Informatik</div>
-      <h1>KI</h1>
+      <h1>KI verstehen</h1>
     </div>
   </div>
   <div class="header-actions">
@@ -358,1628 +201,882 @@
   </div>
 </header>
 
-  <main>
-
-    <div class="layout">
-      <div class="mobile-navbar">
-        <select id="mobileNavSelect" aria-label="Navigation">
-          <option value="block1">Block 1</option>
-          <option value="block2">Block 2</option>
-          <option value="block3">Block 3</option>
-          <option value="block4">Block 4</option>
-          <option value="finalCard">Ueberpruefung</option>
-        </select>
-        <button class="btn" id="mobileNavGo" type="button">Anzeigen</button>
-      </div>
-
-      <aside class="side">
-        <div class="side-card">
-          <div class="nav-title">Uebersicht</div>
-          <ul class="nav" id="sideNav">
-            <li>
-              <button class="nav-btn" type="button" data-nav="block1">
-                <span class="nav-left">
-                  <span class="nav-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle class="dot" cx="12" cy="12" r="6"/></svg>
-                  </span>
-                  <span class="nav-label">Block 1</span>
-                </span>
-                <span class="nav-state" data-navstate="block1"></span>
-              </button>
-            </li>
-            <li>
-              <button class="nav-btn locked" type="button" data-nav="block2" aria-disabled="true">
-                <span class="nav-left">
-                  <span class="nav-icon" aria-hidden="true" data-icon="lock">
-                    <svg viewBox="0 0 24 24">
-                      <path class="lock" d="M17 10h-1V8a4 4 0 10-8 0v2H7a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2v-8a2 2 0 00-2-2zm-7-2a2 2 0 114 0v2h-4V8z"/>
-                    </svg>
-                  </span>
-                  <span class="nav-label">Block 2</span>
-                </span>
-                <span class="nav-state" data-navstate="block2"></span>
-              </button>
-            </li>
-            <li>
-              <button class="nav-btn locked" type="button" data-nav="block3" aria-disabled="true">
-                <span class="nav-left">
-                  <span class="nav-icon" aria-hidden="true" data-icon="lock">
-                    <svg viewBox="0 0 24 24">
-                      <path class="lock" d="M17 10h-1V8a4 4 0 10-8 0v2H7a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2v-8a2 2 0 00-2-2zm-7-2a2 2 0 114 0v2h-4V8z"/>
-                    </svg>
-                  </span>
-                  <span class="nav-label">Block 3</span>
-                </span>
-                <span class="nav-state" data-navstate="block3"></span>
-              </button>
-            </li>
-            <li>
-              <button class="nav-btn locked" type="button" data-nav="block4" aria-disabled="true">
-                <span class="nav-left">
-                  <span class="nav-icon" aria-hidden="true" data-icon="lock">
-                    <svg viewBox="0 0 24 24">
-                      <path class="lock" d="M17 10h-1V8a4 4 0 10-8 0v2H7a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2v-8a2 2 0 00-2-2zm-7-2a2 2 0 114 0v2h-4V8z"/>
-                    </svg>
-                  </span>
-                  <span class="nav-label">Block 4</span>
-                </span>
-                <span class="nav-state" data-navstate="block4"></span>
-              </button>
-            </li>
-            <li>
-              <button class="nav-btn locked" type="button" data-nav="finalCard" aria-disabled="true">
-                <span class="nav-left">
-                  <span class="nav-icon" aria-hidden="true" data-icon="lock">
-                    <svg viewBox="0 0 24 24">
-                      <path class="lock" d="M17 10h-1V8a4 4 0 10-8 0v2H7a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2v-8a2 2 0 00-2-2zm-7-2a2 2 0 114 0v2h-4V8z"/>
-                    </svg>
-                  </span>
-                  <span class="nav-label">Ueberpruefung</span>
-                </span>
-                <span class="nav-state" data-navstate="finalCard"></span>
-              </button>
-            </li>
-          </ul>
-
-          <div class="hr"></div>
-          <div class="mini-actions">
-            <button class="btn" id="navJumpTop" type="button">Nach oben</button>
-          </div>
-        </div>
-      </aside>
-
-      <div class="content">
-        <div class="wrap">
-
-
-      <section class="card">
-        <h2>Uebersicht</h2>
-        <p class="muted">
-          Du arbeitest in vier Bloecken mit kurzen Uebungen. Jeder Block endet mit einem Mini-Check.
-          Die Ueberpruefung am Ende wird freigeschaltet, wenn alle Mini-Checks abgeschlossen sind.
-        </p>
-        <div class="pillbar">
-          <div class="pill"><span class="dot"></span> Begriffe sicher anwenden</div>
-          <div class="pill"><span class="dot"></span> Daten und Modelle verstehen</div>
-          <div class="pill"><span class="dot"></span> Qualitaet beurteilen</div>
-          <div class="pill"><span class="dot"></span> Generative KI sinnvoll nutzen</div>
-        </div>
-
-        <div class="progress" id="progressChips">
-          <div class="chip" data-chip="b1">Block 1</div>
-          <div class="chip" data-chip="b2">Block 2</div>
-          <div class="chip" data-chip="b3">Block 3</div>
-          <div class="chip" data-chip="b4">Block 4</div>
-          <div class="chip" data-chip="final">Ueberpruefung</div>
-        </div>
-
-        <div class="mini-actions">
-          <button class="btn" id="btnRestore">Letzten Stand laden</button>
-          <button class="btn danger" id="btnReset">Zuruecksetzen</button>
-        </div>
-        <p class="muted" style="margin-top:10px">
-          Antworten werden lokal im Browser gespeichert (nur auf diesem Geraet).
-        </p>
-      </section>
-
-      <section class="card panel" id="block1" data-panel="block1">
-        <h2>Block 1: Was ist KI (und was nicht)?</h2>
-<div class="callout">
-  <p class="qtitle">Merkhilfe: Grundbegriffe (KI, Training, Feature, Label)</p>
-
-  <ul>
-    <li><b>Regelbasierte Systeme:</b> Menschen schreiben Regeln (Wenn-Dann). Das System <i>lernt nicht</i> aus Beispielen.</li>
-    <li><b>Machine Learning:</b> Ein Modell lernt Muster aus Beispielen und macht danach <i>Vorhersagen</i>.</li>
-  </ul>
-
-  <p class="qtitle" style="margin-top:10px">Training vs Inference</p>
-  <ul>
-    <li><b>Training:</b> Das Modell wird mit Beispieldaten angepasst (Parameter/Gewichte werden gelernt).</li>
-    <li><b>Inference:</b> Das trainierte Modell wird auf neue Eingaben angewendet (es gibt eine Vorhersage aus).</li>
-  </ul>
-
-  <p class="qtitle" style="margin-top:10px">Feature und Label</p>
-  <ul>
-    <li><b>Feature:</b> Ein messbares Merkmal der Eingabe (z.B. Textlaenge, Anzahl Links, Worthaeufigkeit).</li>
-    <li><b>Label:</b> Die Zielklasse/Antwort, die das Modell ausgeben soll (z.B. Spam oder Kein Spam).</li>
-  </ul>
-
-  <p class="muted" style="margin-top:8px">
-    Mini-Beispiel: E-Mail-Text (Features) &rarr; Modell &rarr; Ausgabe (Label: Spam/Kein Spam)
-  </p>
-</div>
-
-        <div class="callout">
-          <p class="qtitle">Merkhilfe: Was ist hier "KI"?</p>
-          <ul>
-            <li><b>Regelbasierte Systeme:</b> Menschen schreiben Regeln (Wenn-Dann). Kein Lernen aus Daten.</li>
-            <li><b>Machine Learning:</b> Das System lernt Muster aus Beispielen und macht danach Vorhersagen.</li>
-            <li><b>Training:</b> Lernen/Anpassen der Parameter mit Beispieldaten.</li>
-            <li><b>Inference:</b> Anwenden des gelernten Modells auf neue Eingaben (Output/Vorhersage).</li>
-          </ul>
-          <p class="muted">Tipp: Frage dich: "Aendert sich das Modell durch Daten?"</p>
-        </div>
-
-
-        <div class="callout">
-          <b>Kernidee:</b> KI ist ein Sammelbegriff. Viele moderne KI-Systeme basieren auf <b>Machine Learning</b>:
-          Ein Modell lernt Muster aus Beispielen (Daten), statt nur fixe Regeln zu folgen.
-        </div>
-
-        <div class="row two" style="margin-top:14px">
-          <div class="rule">
-            <h3>Begriffe</h3>
-            <ul>
-              <li><b>KI:</b> Oberbegriff fuer Systeme, die intelligente Aufgaben loesen.</li>
-              <li><b>Machine Learning:</b> Lernen aus Daten (Muster statt Regeln).</li>
-              <li><b>Deep Learning:</b> ML mit vielen Schichten (Neural Networks).</li>
-              <li><b>Training:</b> Modell wird angepasst.</li>
-              <li><b>Inference:</b> Modell wird angewendet.</li>
-            </ul>
-          </div>
-
-          <div class="svgbox">
-            <svg viewBox="0 0 900 360" role="img" aria-label="KI Begriffe als Ebenen">
-              <defs>
-                <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0" stop-color="#ffffff"/>
-                  <stop offset="1" stop-color="#f8fafc"/>
-                </linearGradient>
-              </defs>
-              <rect x="20" y="20" width="860" height="320" rx="24" fill="url(#g1)" stroke="#e5e7eb"/>
-              <rect x="60" y="70" width="780" height="90" rx="18" fill="#faf5ff" stroke="#e9d5ff"/>
-              <rect x="110" y="180" width="680" height="70" rx="18" fill="#f3e8ff" stroke="#e9d5ff"/>
-              <rect x="170" y="265" width="560" height="55" rx="18" fill="#ede9fe" stroke="#e9d5ff"/>
-              <text x="90" y="125" font-size="28" font-family="system-ui" fill="#111827">KI (Artificial Intelligence)</text>
-              <text x="140" y="225" font-size="26" font-family="system-ui" fill="#111827">Machine Learning</text>
-              <text x="200" y="302" font-size="24" font-family="system-ui" fill="#111827">Deep Learning</text>
-              <text x="60" y="55" font-size="16" font-family="system-ui" fill="#6b7280">Deep Learning ist Teil von ML, ML ist Teil von KI.</text>
-            </svg>
-            <div class="svgcaption">KI - ML - Deep Learning als Einordnung.</div>
-          </div>
-        </div>
-
-        <div class="hr"></div>
-
-        <h3>Uebung 1: Kurzantwort</h3>
-        <div class="q" id="b1_free">
-          <p class="qtitle">Erklaere den Unterschied zwischen Training und Inference in 2-3 Saetzen.</p>
-          <div class="field">
-            <textarea id="b1_free_text" placeholder="Antwort ..."></textarea>
-          </div>
-          <div class="mini-actions">
-            <button class="btn primary" data-check-free="b1_free">Pruefen</button>
-            <button class="btn" data-solution="b1_free" disabled>Loesung</button>
-          </div>
-          <div class="feedback" data-feedback></div>
-          <div class="tiny-hint"><span class="hint-dot"></span><span>Hinweis: knapp und praezise.</span></div>
-        </div>
-
-        <div class="hr"></div>
-
-        <h3>Mini-Check 1 (MC)</h3>
-        <div class="q" data-quiz="b1q1">
-          <p class="qtitle">1) Was beschreibt Machine Learning am besten?</p>
-          <label class="opt"><input type="radio" name="b1q1" value="a"> Ein Programm folgt nur festen Wenn-Dann-Regeln.</label>
-          <label class="opt"><input type="radio" name="b1q1" value="b"> Ein Modell lernt Muster aus Beispielen und generalisiert auf neue Daten.</label>
-          <label class="opt"><input type="radio" name="b1q1" value="c"> Ein Computer wird schneller, indem man mehr RAM einbaut.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="b1q1" disabled>Loesung</button>
-          </div>
-        </div>
-
-        <div class="q" data-quiz="b1q2">
-          <p class="qtitle">2) Training und Inference passen am besten zu ...</p>
-          <label class="opt"><input type="radio" name="b1q2" value="a"> Training = Anwenden, Inference = Anpassen.</label>
-          <label class="opt"><input type="radio" name="b1q2" value="b"> Training = Zufall, Inference = RAM.</label>
-          <label class="opt"><input type="radio" name="b1q2" value="c"> Training = Anpassen, Inference = Anwenden.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="b1q2" disabled>Loesung</button>
-          </div>
-        </div>
-
-        <div class="hr"></div>
-
-        <h3>Uebung 1b: Transfer</h3>
-        <div class="q" id="b1_case">
-          <p class="qtitle">Du sollst ein System bauen, das "Spam" erkennt. Nenne (1) ein moegliches Label und (2) zwei moegliche Features. Begruende kurz, warum die Features helfen koennten.</p>
-          <div class="field">
-            <textarea id="b1_case_text" placeholder="Antwort ..."></textarea>
-          </div>
-          <div class="mini-actions">
-            <button class="btn primary" data-check-free="b1_case">Pruefen</button>
-            <button class="btn" data-solution="b1_case" disabled>Loesung</button>
-          </div>
-          <div class="feedback" data-feedback></div>
-        </div>
-
-        <div class="hr"></div>
-
-        <h3>Mini-Check 1 (MC) - Zusatzfrage</h3>
-        <div class="q" data-quiz="b1q3">
-          <p class="qtitle">3) Ein System sortiert Bewerbungen nur nach festen Wenn-Dann-Regeln (ohne Lernen aus Daten). Das ist ...</p>
-          <label class="opt"><input type="radio" name="b1q3" value="a"> immer Deep Learning.</label>
-          <label class="opt"><input type="radio" name="b1q3" value="b"> regelbasiert, nicht zwingend Machine Learning.</label>
-          <label class="opt"><input type="radio" name="b1q3" value="c"> immer ein trainiertes Modell.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="b1q3" disabled>Loesung</button>
-          </div>
-        </div>
-
-
-        <div class="mini-actions">
-          <button class="btn primary" data-check-block="block1">Mini-Check auswerten</button>
-        </div>
-        <div class="feedback" id="fbBlock1" aria-live="polite"></div>
-      </section>
-
-      <section class="card panel" id="block2" data-panel="block2">
-        <h2>Block 2: Daten, Features, Labels, Bias</h2>
-		
-		<div class="callout">
-  <p class="qtitle">Merkhilfe: Accuracy (Trefferquote)</p>
-  <p><b>Accuracy</b> ist der Anteil der <b>insgesamt richtigen</b> Vorhersagen.</p>
-
-  <p style="margin-top:10px"><b>Warum kann das taeuschen?</b></p>
-  <p>Wenn eine Klasse sehr haeufig ist, wirkt ein Modell schnell "gut", auch wenn es die seltene, wichtige Klasse verpasst.</p>
-
-  <div class="must" style="margin-top:10px">
-    <b>Mini-Beispiel</b>
-    <ul>
-      <li>100 Faelle: 98x "kein Betrug", 2x "Betrug"</li>
-      <li>Modell sagt immer "kein Betrug"</li>
-      <li><b>Accuracy = 98%</b> (wirkt gut) - aber es findet <b>0 von 2</b> Betrugsfaellen</li>
-    </ul>
+<main class="hos-main">
+  <div class="hos-topbar">
+    <div class="hos-steps" id="steps"></div>
+    <span class="hos-spacer"></span>
+    <span class="hos-pill" id="pill"></span>
   </div>
 
-  <p class="muted" style="margin-top:10px">
-    Darum schaut man bei seltenen Faellen zusaetzlich darauf, ob die wichtigen Faelle wirklich gefunden werden
-    (das kommt bei uns im naechsten Block mit Precision/Recall).
-  </p>
-</div>
+  <div class="hos-stage" id="stage">
+    <section class="hos-panel qpanel" id="qpanel"></section>
+    <aside class="hos-panel side" id="side"></aside>
+  </div>
 
+  <div class="hos-bottombar">
+    <div class="hos-feedback" id="fb" aria-live="polite"></div>
+    <button type="button" class="hos-btn soft" id="backBtn">Zurück</button>
+    <button type="button" class="hos-btn soft" id="tipBtn">Tipp</button>
+    <button type="button" class="hos-btn warn" id="solBtn">Lösung</button>
+    <button type="button" class="hos-btn primary" id="mainBtn">Los geht's</button>
+  </div>
+</main>
 
-        <div class="row two" style="margin-top:10px">
-          <div class="rule">
-            <h3>Warum Datenqualitaet entscheidend ist</h3>
-            <ul>
-              <li><b>Garbage in, garbage out:</b> Schlechte Daten -> schlechte Ergebnisse.</li>
-              <li><b>Features:</b> Messbare Merkmale (z.B. Laenge einer Nachricht).</li>
-              <li><b>Labels:</b> Zielwerte (z.B. Spam / Kein Spam).</li>
-              <li><b>Bias:</b> Systematische Verzerrung in Daten oder Auswahl.</li>
-            </ul>
-            <div class="callout" style="margin-top:10px">
-              <b>Merksatz:</b> Ein Modell ist nur so fair und so gut wie die Daten, die es sieht.
-            </div>
-          </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
 
-          <div class="svgbox">
-            <svg viewBox="0 0 900 380" role="img" aria-label="ML Pipeline">
-              <rect x="20" y="20" width="860" height="340" rx="24" fill="#ffffff" stroke="#e5e7eb"/>
-              <g font-family="system-ui" fill="#111827">
-                <rect x="60" y="90" width="160" height="70" rx="16" fill="#f8fafc" stroke="#e5e7eb"/>
-                <text x="95" y="132" font-size="20">Daten</text>
-                <rect x="260" y="90" width="190" height="70" rx="16" fill="#faf5ff" stroke="#e9d5ff"/>
-                <text x="292" y="132" font-size="20">Aufbereitung</text>
-                <rect x="490" y="90" width="160" height="70" rx="16" fill="#f3e8ff" stroke="#e9d5ff"/>
-                <text x="520" y="132" font-size="20">Training</text>
-                <rect x="690" y="90" width="150" height="70" rx="16" fill="#ede9fe" stroke="#e9d5ff"/>
-                <text x="720" y="132" font-size="20">Modell</text>
-                <rect x="360" y="220" width="200" height="70" rx="16" fill="#f8fafc" stroke="#e5e7eb"/>
-                <text x="408" y="262" font-size="20">Inference</text>
-                <rect x="600" y="220" width="220" height="70" rx="16" fill="#f8fafc" stroke="#e5e7eb"/>
-                <text x="628" y="262" font-size="20">Vorhersage</text>
-                <path d="M220 125 H260" stroke="#111827" stroke-width="2"/>
-                <path d="M450 125 H490" stroke="#111827" stroke-width="2"/>
-                <path d="M650 125 H690" stroke="#111827" stroke-width="2"/>
-                <path d="M765 160 C760 205, 610 205, 560 230" fill="none" stroke="#111827" stroke-width="2"/>
-                <path d="M560 255 H600" stroke="#111827" stroke-width="2"/>
-                <text x="60" y="60" font-size="16" fill="#6b7280">Von Rohdaten zur Vorhersage.</text>
-              </g>
+<script src="/js/hos-results.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const plain = (html) => String(html).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
+  const norm = (s) => String(s || '').toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const dec = (x) => String(Math.round(x * 1000) / 1000).replace('.', ',');
+  const IMG = (n) => '<img src="/assets/minihos/' + n + '.webp" alt="" onerror="this.remove()">';
+  const LOCK = '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10h-1V8a4 4 0 10-8 0v2H7a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2v-8a2 2 0 00-2-2zm-7-2a2 2 0 114 0v2h-4V8z"/></svg>';
+  // Lehrkraft: ?lehrer an die Adresse anhängen → alle Blöcke offen (wird nicht gespeichert)
+  const TEACHER = /[?&]lehrer(=|&|$)/.test(location.search);
+
+  // =====================================================================================
+  // Freitext-Prüfungen (auf normalisiertem Text: klein, ä → ae usw.)
+  // Jede Prüfung liefert eine Checkliste [Beschriftung, erfüllt?]
+  // =====================================================================================
+  const groups = (t, list) => list.filter((re) => re.test(t)).length;
+
+  function chkTrainInfer(t) {
+    return [
+      ['Training erklärt (lernen, anpassen)', /(lern|anpass|gewicht|parameter|beispiel|daten|\bueb|geuebt|veraender|verbesser|fuetter)/.test(t)],
+      ['Inference erklärt (auf neue Eingaben anwenden)', /(anwend|angewend|angewandt|vorhersag|neue|benutz|einsatz|einsetz|verwend|genutzt|nutzt|erkenn|ergebnis|antwort)/.test(t)]
+    ];
+  }
+  const SPAM_FEAT = [/link/, /(laenge|lang|kurz|wortanzahl|anzahl (der )?woerter)/, /(absender|adresse)/, /(gross|caps)/,
+    /(ausrufe|sonderzeichen)/, /betreff/, /(rechtschreib|tippfehler)/, /anhang/, /(gewinn|gratis|kostenlos|geld|preis|angebot|rabatt|werbung)/,
+    /(uhrzeit|nachts|zeitpunkt)/, /(bild|emoji|smiley)/, /(sprache|englisch)/, /(bestimmte woerter|schluesselw|schlagw|verdaechtig|woerter wie|begriff)/];
+  function chkSpam(t) {
+    return [
+      ['Label genannt', /(label|zielwert|klasse|kategorie|spam)/.test(t)],
+      ['Zwei Features genannt', groups(t, SPAM_FEAT) >= 2],
+      ['Kurz begründet (weil …)', /(weil|\bda\b|denn|deshalb|darum|hilft|helfen|oft|typisch|haeufig|meistens|zeigt|deutet|erkenn)/.test(t)]
+    ];
+  }
+  function chkDogs(t) {
+    return [
+      ['Problem genannt (z. B. einseitige Daten)', /(\bnur\b|einseitig|bias|verzerr|immer|wenig|eine rasse|einer rasse|derselbe|dieselbe|denselben|gleiche|alle (fotos|bilder)|repraesentativ|nicht genug|keine andere|kein anderer|erkennt (vielleicht |dann |keine |andere |nur )|nicht erkenn|schlechter)/.test(t)],
+      ['Verbesserung genannt', /(mehr|verschieden|unterschiedlich|vielfaelt|andere (rassen|hunde|orte|hintergr|fotos|bilder)|anderen (orten|rassen|hunden|hintergr)|divers|ergaenz|sammeln|weitere|fotografier|hinzufueg)/.test(t)]
+    ];
+  }
+  const ACC_STEPS = [/(precision|praezision)/, /(recall|sensitiv)/, /(confusion|matrix|konfusion|\btp\b|\bfn\b|\bfp\b)/,
+    /(mehr (betrugs)?(daten|beispiele|faelle)|mehr betrug|betrugsfaelle sammeln|beispiele (fuer|von) betrug|daten sammeln)/,
+    /(ausgegl|ausbalanc|gleich viele|sampling|gewicht)/, /(schwelle|threshold|grenzwert)/, /\bf1\b/,
+    /(wie viele betrug|gefundene|erkannte betrug|betrugsfaelle (gefunden|erkannt))/];
+  function chkAcc(t) {
+    return [
+      ['Erklärt, warum Accuracy täuscht', /(selten|unausgegl|ungleich|98|fast alle|meisten|immer kein betrug|immer nein|nie betrug|wenig betrug|kaum betrug|kein einzig|keinen betrug|0 von)/.test(t)],
+      ['Zwei bessere Schritte genannt', groups(t, ACC_STEPS) >= 2]
+    ];
+  }
+  function chkPrompt(t) {
+    return [
+      ['Rolle', /(du bist|sie sind|ihr seid|\bals (ein|eine|einen|lehr|exper|tutor|trainer|coach|profi|journalist|autor|koch|arzt|aerzt)|rolle|stell dir vor|agier|tu so|verhalte dich|antworte (wie|als)|schluepf)/.test(t)],
+      ['Kontext', /(ich bin|ich gehe|ich brauche|ich mache|ich habe|ich lerne|ich schreibe|ich will|ich moechte|wir haben|wir lernen|wir schreiben|klasse|schueler|zielgruppe|jahre|jaehrig|referat|unterricht|\btest\b|schularbeit|hausuebung|hausaufgabe|anfaenger|kinder|eltern|fuer (mich|uns|eine|einen|ein|kinder|schueler|jugendliche))/.test(t)],
+      ['Auftrag', /(erklaer|schreib|fass|erstell|nenn|beschreib|\bgib|vergleich|liste|formulier|hilf|zeig|uebersetz|korrigier|entwirf|plan|bewert)/.test(t)],
+      ['Vorgaben (Länge, Format …)', /((\d+|ein|eine|einem|zwei|drei|vier|fuenf|sechs|sieben|acht|neun|zehn) (kurzen )?(saetze|satz|saetzen|woerter|woertern|wort|punkte|punkten|stichpunkte|stichpunkten|bullet\w*|zeilen|absaetze|absaetzen|beispiel|beispielen|minuten|seiten|schritte|schritten)|maximal|\bmax\b|hoechstens|mindestens|kurz|knapp|\bliste\b|tabelle|stichpunkt|bullet|einfache\w* sprache|einfachen worten|einfach|format|ueberschrift|aufzaehlung|beispiel)/.test(t)]
+    ];
+  }
+  function chkFeatLabel(t) {
+    return [
+      ['Features (Merkmale) genannt', /(feature|merkmal|eigenschaft|eingabe)/.test(t)],
+      ['Label (Zielwert) genannt', /(label|zielwert|\bziel|klasse|kategorie|vorhersag|ergebnis|ausgabe)/.test(t)]
+    ];
+  }
+  const MEAS = [/(quelle|beleg|nachpruef|ueberpruef|pruef|kontroll|vergleich|nachschlag|nachles|recherch|buch|lexikon|internet)/,
+    /(unsicher|grenze|wie sicher|sicher ist|nachfrag|rueckfrag|frag\w* nach|fragen)/, /(praezis|genau|rolle|kontext|format|laenge|vorgabe|zielgruppe|prompt|konkret|detail)/,
+    /(datenschutz|persoenlich|privat|passwort|adresse|telefon|keine daten|sensibel)/,
+    /(kennzeichn|angeben|dazuschreib|schreib\w* dazu|offenleg|eigene worte|selbst (schreib|formulier)|nicht (einfach )?(kopier|abschreib)|ki (benutzt|verwendet|genutzt))/,
+    /(mehrere|andere ki|zweite meinung|noch einmal|nochmal|neu generier)/];
+  function chkMeasures(t) {
+    const n = groups(t, MEAS);
+    return [['Drei verschiedene Maßnahmen (erkannt: ' + Math.min(n, 3) + ' von 3)', n >= 3]];
+  }
+
+  // =====================================================================================
+  // Inhalte
+  // =====================================================================================
+  const B = [
+    {
+      id: 'b1', short: 'Was ist KI?', name: 'Block 1 · Was ist KI (und was nicht)?', img: 'MiniHoS_Digital_Laptop',
+      goal: 'Du kannst KI, Machine Learning und regelbasierte Systeme unterscheiden und Training und Inference erklären.',
+      merke: ['<b>Regelbasiert:</b> Menschen schreiben Wenn-Dann-Regeln, kein Lernen aus Beispielen.',
+        '<b>Machine Learning:</b> Ein Modell lernt Muster aus Beispielen und macht Vorhersagen.',
+        '<b>Training</b> = Modell anpassen · <b>Inference</b> = Modell anwenden',
+        '<b>Feature</b> = Merkmal der Eingabe · <b>Label</b> = richtige Antwort'],
+      learn: `<p class="lead" style="margin-bottom:8px"><b>KI</b> (Künstliche Intelligenz) ist ein Sammelbegriff für Computersysteme, die Aufgaben lösen, für die man sonst menschliches Denken braucht – z. B. Bilder erkennen, Sprache übersetzen oder Vorhersagen machen.</p>
+      <div class="learn">
+        <div class="col">
+          <div class="lbox"><span class="t">Regelbasiert oder Machine Learning?</span>
+            <ul><li><b>Regelbasiert:</b> Menschen schreiben feste Wenn-Dann-Regeln. Das System lernt nichts dazu.</li>
+            <li><b>Machine Learning:</b> Ein <b>Modell</b> lernt Muster aus vielen Beispielen und kann danach <i>neue</i> Fälle einschätzen.</li></ul></div>
+          <div class="lbox"><span class="t">Training und Inference</span>
+            <div class="flow" style="margin:3px 0 5px"><span>Beispiele</span>→<span class="hl">Training</span>→<span>Modell</span>→<span class="hl">Inference</span>→<span>Vorhersage</span></div>
+            <b>Training:</b> Das Modell wird mit Beispieldaten angepasst (Gewichte werden gelernt).<br>
+            <b>Inference:</b> Das fertige Modell wird auf neue Eingaben angewendet.</div>
+        </div>
+        <div class="col">
+          <div class="fig">
+            <svg viewBox="0 0 440 200" role="img" aria-label="KI umfasst regelbasierte Systeme und Machine Learning; Deep Learning ist ein Teil von Machine Learning">
+              <rect x="3" y="3" width="434" height="194" rx="18" style="fill:var(--subject-soft);stroke:var(--subject-line)"/>
+              <text x="20" y="27" class="t1">Künstliche Intelligenz (KI)</text>
+              <rect x="18" y="38" width="150" height="148" rx="14" fill="#fff" stroke="#d6d3d1"/>
+              <text x="93" y="91" text-anchor="middle" class="t2">Regelbasierte</text>
+              <text x="93" y="110" text-anchor="middle" class="t2">Systeme</text>
+              <text x="93" y="136" text-anchor="middle" class="t3">Menschen schreiben</text>
+              <text x="93" y="152" text-anchor="middle" class="t3">Wenn-Dann-Regeln</text>
+              <rect x="182" y="38" width="240" height="148" rx="14" fill="#fff" style="stroke:var(--subject)" stroke-width="2"/>
+              <text x="198" y="60" class="t2">Machine Learning</text>
+              <text x="198" y="77" class="t3">lernt Muster aus Beispielen</text>
+              <rect x="198" y="88" width="208" height="86" rx="12" style="fill:var(--subject-soft);stroke:var(--subject-line)"/>
+              <text x="302" y="118" text-anchor="middle" class="t2">Deep Learning</text>
+              <text x="302" y="140" text-anchor="middle" class="t3">künstliche neuronale Netze</text>
+              <text x="302" y="156" text-anchor="middle" class="t3">mit vielen Schichten</text>
             </svg>
-            <div class="svgcaption">Ablauf: Daten -> Training -> Modell -> Anwendung.</div>
           </div>
+          <div class="lbox"><b>Feature</b> = messbares Merkmal (z. B. Anzahl der Links)<br>
+            <b>Label</b> = richtige Antwort (z. B. „Spam“ / „kein Spam“)</div>
         </div>
-
-        <div class="hr"></div>
-
-        <h3>Uebung 2: Zuweisung (Dropdown)</h3>
-        <div class="q" id="b2_match">
-          <p class="qtitle">Ordne zu.</p>
-
-          <div class="field">
-            <label>Feature</label>
-            <select id="b2_m1">
-              <option value="">Bitte waehlen ...</option>
-              <option value="a">Zielwert (z.B. Spam)</option>
-              <option value="b">Merkmal (z.B. Laenge)</option>
-              <option value="c">Verzerrung (systematisch)</option>
-            </select>
+      </div>`,
+      tasks: [
+        { id: 'b1q1', type: 'mc', q: 'Was beschreibt Machine Learning am besten?',
+          opts: ['Ein Programm folgt nur festen Wenn-Dann-Regeln.', 'Ein Modell lernt Muster aus Beispielen und wendet sie auf neue Daten an.', 'Ein Computer wird schneller, weil man mehr Arbeitsspeicher einbaut.'], a: 1,
+          tip: 'Achte auf das Wort „Beispiele“.', why: 'Machine Learning heißt: aus Beispielen lernen und das Gelernte auf neue Fälle übertragen.' },
+        { id: 'b1q2', type: 'mc', q: 'Welche Zuordnung stimmt?',
+          opts: ['Training = anwenden, Inference = anpassen', 'Training = anpassen, Inference = anwenden', 'Training = Zufall, Inference = Arbeitsspeicher'], a: 1,
+          tip: 'Beim Training lernt das Modell noch.', why: 'Im Training wird das Modell angepasst. Bei der Inference wird das fertige Modell benutzt.' },
+        { id: 'b1q3', type: 'mc', q: 'Ein Programm sortiert Bewerbungen nur nach festen Wenn-Dann-Regeln, die Menschen geschrieben haben. Das ist …',
+          opts: ['immer Deep Learning.', 'regelbasiert – es lernt nicht aus Daten.', 'ein trainiertes Modell.'], a: 1,
+          tip: 'Lernt das Programm aus Beispielen oder folgt es nur Regeln?', why: 'Feste Regeln von Menschen = regelbasiert. Machine Learning lernt dagegen aus Beispielen.' },
+        { id: 'b1m1', type: 'match', q: 'Regelbasiert oder Machine Learning? Ordne jedes System zu.', choices: ['regelbasiert', 'Machine Learning'],
+          rows: [['Ein Taschenrechner rechnet 12 · 7.', 0], ['Ein Spamfilter hat aus tausenden markierten E-Mails gelernt.', 1],
+            ['Ein Formular meldet „Fehler“, wenn im E-Mail-Feld kein @ steht.', 0], ['Ein Handy entsperrt sich per Gesichtserkennung.', 1],
+            ['Eine Foto-App erkennt, ob auf einem Bild ein Hund oder eine Katze ist.', 1]],
+          tip: 'Frag dich bei jedem System: Hat es aus Beispielen gelernt – oder folgt es einer festen Regel?' },
+        { id: 'b1m2', type: 'match', q: 'Training oder Inference? Ordne zu.', choices: ['Training', 'Inference'],
+          rows: [['Ein Modell bekommt 10 000 Katzenfotos mit dem Label „Katze“ und passt seine Gewichte an.', 0], ['Du fotografierst eine Pflanze und die App sagt „Löwenzahn“.', 1],
+            ['Ein Übersetzungsprogramm übersetzt deinen Satz ins Englische.', 1], ['Entwickler zeigen dem Spamfilter neue markierte E-Mails, damit er dazulernt.', 0]],
+          tip: 'Wird das Modell gerade verändert (Training) oder nur benutzt (Inference)?' },
+        { id: 'b1t1', type: 'text', min: 60, check: chkTrainInfer, q: 'Erkläre den Unterschied zwischen Training und Inference in 2–3 Sätzen.',
+          tip: 'Schreib einen Satz zu „Training“ und einen zu „Inference“.',
+          sample: 'Beim Training lernt das Modell aus vielen Beispielen: Seine Parameter (Gewichte) werden angepasst. Bei der Inference wird das fertige Modell auf neue Eingaben angewendet und liefert eine Vorhersage.' },
+        { id: 'b1t2', type: 'text', min: 60, check: chkSpam, q: 'Du sollst ein System bauen, das Spam erkennt. Nenne (1) ein Label und (2) zwei Features. Begründe kurz, warum die Features helfen.',
+          tip: 'Label = die Antwort, die herauskommen soll. Features = Merkmale, die man an einer E-Mail messen oder zählen kann.',
+          sample: 'Label: Spam oder kein Spam. Features: Anzahl der Links und ob der Absender bekannt ist. Spam enthält oft viele Links und kommt meistens von unbekannten Absendern.' }
+      ]
+    },
+    {
+      id: 'b2', short: 'Daten & Bias', name: 'Block 2 · Daten, Features, Labels, Bias', img: 'MiniHoS_Forschen_Lupe',
+      goal: 'Du kannst Features, Labels und Bias in Datensätzen erkennen und erklären, warum gute Daten wichtig sind.',
+      merke: ['<b>Feature:</b> Merkmal, das man messen oder zählen kann', '<b>Label:</b> Zielwert, die richtige Antwort',
+        '<b>Bias:</b> systematische Verzerrung in den Daten oder in der Auswahl', '<b>Garbage in, garbage out:</b> schlechte Daten → schlechtes Modell'],
+      learn: `<div class="learn">
+        <div class="col">
+          <p class="lead">Ein Modell kann nur so gut – und so fair – sein wie die Daten, mit denen es trainiert wurde.</p>
+          <div class="fig">
+            <table class="data" aria-label="Beispiel-Datensatz für einen Spamfilter">
+              <tr><th class="f">Anzahl Links</th><th class="f">Wörter in GROSSBUCHSTABEN</th><th class="f">Absender bekannt?</th><th class="l">Label: Spam?</th></tr>
+              <tr><td class="f">7</td><td class="f">viele</td><td class="f">nein</td><td class="l">Spam</td></tr>
+              <tr><td class="f">0</td><td class="f">keine</td><td class="f">ja</td><td class="l">kein Spam</td></tr>
+              <tr><td class="f">2</td><td class="f">wenige</td><td class="f">ja</td><td class="l">kein Spam</td></tr>
+              <tr><td class="f">12</td><td class="f">viele</td><td class="f">nein</td><td class="l">Spam</td></tr>
+            </table>
+            <div class="legend"><span><i style="background:#e2e8f0"></i>Features (Merkmale)</span><span><i style="background:var(--subject)"></i>Label (Zielwert)</span></div>
           </div>
-
-          <div class="field">
-            <label>Label</label>
-            <select id="b2_m2">
-              <option value="">Bitte waehlen ...</option>
-              <option value="a">Zielwert (z.B. Spam)</option>
-              <option value="b">Merkmal (z.B. Laenge)</option>
-              <option value="c">Verzerrung (systematisch)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Bias</label>
-            <select id="b2_m3">
-              <option value="">Bitte waehlen ...</option>
-              <option value="a">Zielwert (z.B. Spam)</option>
-              <option value="b">Merkmal (z.B. Laenge)</option>
-              <option value="c">Verzerrung (systematisch)</option>
-            </select>
-          </div>
-
-          <div class="mini-actions">
-            <button class="btn primary" data-check-match="b2_match">Pruefen</button>
-            <button class="btn" data-solution="b2_match" disabled>Loesung</button>
-          </div>
-          <div class="feedback" data-feedback></div>
+          <div class="lbox">Jede <b>Zeile</b> ist ein Beispiel. Aus vielen solchen Zeilen lernt das Modell, welche Features zu welchem Label passen.</div>
         </div>
-
-        <div class="hr"></div>
-
-        <h3>Uebung 2b: Datensatz-Check</h3>
-        <div class="q" id="b2_case">
-          <p class="qtitle">Ein Modell soll "Betrug" erkennen. Im Datensatz sind 98% der Faelle "kein Betrug". Erklaere kurz, warum Accuracy hier taeuschen kann und nenne zwei bessere Schritte, um das System zu beurteilen oder zu verbessern.</p>
-          <div class="field">
-            <textarea id="b2_case_text" placeholder="Antwort ..."></textarea>
-          </div>
-          <div class="mini-actions">
-            <button class="btn primary" data-check-free="b2_case">Pruefen</button>
-            <button class="btn" data-solution="b2_case" disabled>Loesung</button>
-          </div>
-          <div class="feedback" data-feedback></div>
+        <div class="col">
+          <div class="lbox"><span class="t">Garbage in, garbage out</span>Falsche Labels, Tippfehler oder fehlende Werte: Das Modell lernt die Fehler einfach mit.</div>
+          <div class="lbox warn"><span class="t">Bias – systematische Verzerrung</span>Fehlen in den Trainingsdaten bestimmte Gruppen oder Fälle, macht das Modell genau dort mehr Fehler. Das kann unfair sein – z. B. wenn eine Gesichtserkennung manche Menschen schlechter erkennt.</div>
+          <div class="lbox"><span class="t">Gute Trainingsdaten sind …</span>
+            <ul><li>richtig beschriftet (korrekte Labels)</li><li>vielfältig – sie decken viele verschiedene Fälle ab</li><li>passend zur Aufgabe und zur späteren Anwendung</li><li>ausreichend viele</li></ul></div>
         </div>
-
-
-        <div class="hr"></div>
-
-        <h3>Mini-Check 2 (MC)</h3>
-        <div class="q" data-quiz="b2q1">
-          <p class="qtitle">1) Was ist ein Label in einem ueberwachten Datensatz?</p>
-          <label class="opt"><input type="radio" name="b2q1" value="a"> Eine zufaellige ID pro Zeile.</label>
-          <label class="opt"><input type="radio" name="b2q1" value="b"> Der Zielwert, den das Modell lernen soll.</label>
-          <label class="opt"><input type="radio" name="b2q1" value="c"> Eine Grafik.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="b2q1" disabled>Loesung</button>
-          </div>
-        </div>
-
-        <div class="q" data-quiz="b2q2">
-          <p class="qtitle">2) Bias bedeutet am ehesten ...</p>
-          <label class="opt"><input type="radio" name="b2q2" value="a"> mehr Rechenleistung.</label>
-          <label class="opt"><input type="radio" name="b2q2" value="b"> eine systematische Verzerrung, die unfair machen kann.</label>
-          <label class="opt"><input type="radio" name="b2q2" value="c"> dass Daten immer objektiv sind.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="b2q2" disabled>Loesung</button>
-          </div>
-        </div>
-
-        <div class="mini-actions">
-          <button class="btn primary" data-check-block="block2">Mini-Check auswerten</button>
-        </div>
-        <div class="feedback" id="fbBlock2" aria-live="polite"></div>
-      </section>
-
-      <section class="card panel" id="block3" data-panel="block3">
-        <h2>Block 3: Modelle, Training, Bewertung</h2>
-
-        <div class="row two" style="margin-top:10px">
-          <div class="rule">
-            <h3>Wichtig</h3>
-            <ul>
-              <li><b>Overfitting:</b> Modell lernt Details aus Trainingsdaten, generalisiert aber schlecht.</li>
-              <li><b>Accuracy:</b> Anteil korrekter Vorhersagen.</li>
-              <li><b>Precision:</b> Wie viele als positiv erkannte Faelle sind wirklich positiv?</li>
-              <li><b>Recall:</b> Wie viele echte positive Faelle wurden gefunden?</li>
-            </ul>
-            <div class="callout" style="margin-top:10px">
-              <b>Merksatz:</b> Bei seltenen Ereignissen kann Accuracy taeuschen.
-            </div>
-          </div>
-
-          <div class="svgbox">
-            <svg viewBox="0 0 900 360" role="img" aria-label="Confusion Matrix">
-              <rect x="20" y="20" width="860" height="320" rx="24" fill="#ffffff" stroke="#e5e7eb"/>
-              <g font-family="system-ui">
-                <text x="60" y="60" font-size="16" fill="#6b7280">Confusion Matrix</text>
-                <rect x="170" y="95" width="520" height="220" rx="16" fill="#f8fafc" stroke="#e5e7eb"/>
-                <line x1="430" y1="95" x2="430" y2="315" stroke="#e5e7eb"/>
-                <line x1="170" y1="205" x2="690" y2="205" stroke="#e5e7eb"/>
-                <text x="260" y="125" font-size="14" fill="#6b7280">Vorhergesagt: Positiv</text>
-                <text x="500" y="125" font-size="14" fill="#6b7280">Vorhergesagt: Negativ</text>
-                <text x="85" y="185" font-size="14" fill="#6b7280" transform="rotate(-90 85,185)">Tatsaechlich</text>
-                <text x="85" y="205" font-size="14" fill="#6b7280">Positiv</text>
-                <text x="85" y="315" font-size="14" fill="#6b7280">Negativ</text>
-                <text x="285" y="185" font-size="24" fill="#111827">TP</text>
-                <text x="545" y="185" font-size="24" fill="#111827">FN</text>
-                <text x="285" y="295" font-size="24" fill="#111827">FP</text>
-                <text x="545" y="295" font-size="24" fill="#111827">TN</text>
-              </g>
-            </svg>
-            <div class="svgcaption">TP/FP/FN/TN als Basis fuer Precision und Recall.</div>
-          </div>
-        </div>
-
-        <div class="hr"></div>
-
-        <h3>Uebung 3: Zuweisung</h3>
-        <div class="q" id="b3_match">
-          <p class="qtitle">Ordne zu: (positiv = "Betrug erkannt")</p>
-
-          <div class="field">
-            <label>False Positive (FP)</label>
-            <select id="b3_m1">
-              <option value="">Bitte waehlen ...</option>
-              <option value="a">Betrug -> erkannt</option>
-              <option value="b">Kein Betrug -> als Betrug erkannt</option>
-              <option value="c">Betrug -> nicht erkannt</option>
-              <option value="d">Kein Betrug -> korrekt nicht erkannt</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>False Negative (FN)</label>
-            <select id="b3_m2">
-              <option value="">Bitte waehlen ...</option>
-              <option value="a">Betrug -> erkannt</option>
-              <option value="b">Kein Betrug -> als Betrug erkannt</option>
-              <option value="c">Betrug -> nicht erkannt</option>
-              <option value="d">Kein Betrug -> korrekt nicht erkannt</option>
-            </select>
-          </div>
-
-          <div class="mini-actions">
-            <button class="btn primary" data-check-match="b3_match">Pruefen</button>
-            <button class="btn" data-solution="b3_match" disabled>Loesung</button>
-          </div>
-          <div class="feedback" data-feedback></div>
-        </div>
-
-        <div class="hr"></div>
-
-        <h3>Uebung 3b: Precision und Recall berechnen</h3>
-        <div class="q" id="b3_calc">
-          <p class="qtitle">Ein System meldet "Betrug". Es gab: TP=36, FP=12, FN=24, TN=928. Berechne Precision und Recall (als Dezimalzahl, z.B. 0.75)     Formel: (TP + TN) / (TP + TN + FP + FN).</p>
-          <div class="field">
-            <label for="b3_prec">Precision</label>
-            <input id="b3_prec" type="text" inputmode="decimal" placeholder="z.B. 0.75">
-          </div>
-          <div class="field">
-            <label for="b3_rec">Recall</label>
-            <input id="b3_rec" type="text" inputmode="decimal" placeholder="z.B. 0.60">
-          </div>
-          <div class="mini-actions">
-            <button class="btn primary" data-check-calc="b3_calc">Pruefen</button>
-            <button class="btn" data-solution="b3_calc" disabled>Loesung</button>
-          </div>
-          <div class="feedback" data-feedback></div>
-        </div>
-
-
-        <div class="hr"></div>
-
-        <h3>Mini-Check 3 (MC)</h3>
-        <div class="q" data-quiz="b3q1">
-          <p class="qtitle">1) Recall ist hoch, wenn ...</p>
-          <label class="opt"><input type="radio" name="b3q1" value="a"> sehr wenige echte Positive gefunden werden.</label>
-          <label class="opt"><input type="radio" name="b3q1" value="b"> ein grosser Anteil der echten Positiven erkannt wird.</label>
-          <label class="opt"><input type="radio" name="b3q1" value="c"> das Modell keine Fehler macht.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="b3q1" disabled>Loesung</button>
-          </div>
-        </div>
-
-        <div class="q" data-quiz="b3q2">
-          <p class="qtitle">2) Accuracy kann taeuschen, wenn ...</p>
-          <label class="opt"><input type="radio" name="b3q2" value="a"> Klassen stark unausgeglichen sind.</label>
-          <label class="opt"><input type="radio" name="b3q2" value="b"> man genug RAM hat.</label>
-          <label class="opt"><input type="radio" name="b3q2" value="c"> Daten nie Fehler haben.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="b3q2" disabled>Loesung</button>
-          </div>
-        </div>
-
-        <div class="mini-actions">
-          <button class="btn primary" data-check-block="block3">Mini-Check auswerten</button>
-        </div>
-        <div class="feedback" id="fbBlock3" aria-live="polite"></div>
-      </section>
-
-      <section class="card panel" id="block4" data-panel="block4">
-        <h2>Block 4: Generative KI, Prompting, Quellencheck</h2>
-
-        <div class="row two" style="margin-top:10px">
-          <div class="rule">
-            <h3>Generative KI</h3>
-            <ul>
-              <li>Erzeugt neue Inhalte (Text, Bilder, Code) anhand gelernter Muster.</li>
-              <li>Kann plausibel wirken, auch wenn Inhalte falsch sind.</li>
-              <li>Qualitaet steigt durch gutes Prompting und sorgfaeltiges Pruefen.</li>
-            </ul>
-            <h3>Prompt-Check</h3>
-            <ol>
-              <li><b>Rolle + Ziel</b></li>
-              <li><b>Kontext</b></li>
-              <li><b>Constraints</b> (Laenge, Struktur, Format)</li>
-              <li><b>Pruefen</b> (Quellen, Unsicherheit markieren)</li>
-            </ol>
-          </div>
-
-          <div class="svgbox">
-            <svg viewBox="0 0 900 360" role="img" aria-label="Prompt Workflow">
-              <rect x="20" y="20" width="860" height="320" rx="24" fill="#ffffff" stroke="#e5e7eb"/>
-              <g font-family="system-ui">
-                <text x="60" y="60" font-size="16" fill="#6b7280">Iterativer Workflow</text>
-                <rect x="80" y="110" width="180" height="70" rx="16" fill="#faf5ff" stroke="#e9d5ff"/>
-                <text x="110" y="152" font-size="20" fill="#111827">Prompt</text>
-                <rect x="320" y="110" width="200" height="70" rx="16" fill="#f3e8ff" stroke="#e9d5ff"/>
-                <text x="350" y="152" font-size="20" fill="#111827">Antwort</text>
-                <rect x="580" y="110" width="240" height="70" rx="16" fill="#f8fafc" stroke="#e5e7eb"/>
-                <text x="605" y="152" font-size="20" fill="#111827">Pruefen</text>
-                <path d="M260 145 H320" stroke="#111827" stroke-width="2"/>
-                <path d="M520 145 H580" stroke="#111827" stroke-width="2"/>
-                <path d="M700 180 C700 260, 200 260, 170 180" fill="none" stroke="#111827" stroke-width="2"/>
-              </g>
-            </svg>
-            <div class="svgcaption">Prompting ist ein Prozess: Ergebnis sichern durch Pruefen.</div>
-          </div>
-        </div>
-
-        <div class="hr"></div>
-
-        <h3>Uebung 4: Prompt schreiben</h3>
-        <div class="q" id="b4_free">
-          <p class="qtitle">Schreibe einen Prompt, der eine kurze Erklaerung erzeugen soll. Nutze Rolle, Kontext und Constraints.</p>
-          <div class="field">
-            <textarea id="b4_free_text" placeholder="Prompt ..."></textarea>
-          </div>
-          <div class="mini-actions">
-            <button class="btn primary" data-check-free="b4_free">Pruefen</button>
-            <button class="btn" data-solution="b4_free" disabled>Loesung</button>
-          </div>
-          <div class="feedback" data-feedback></div>
-          <div class="tiny-hint"><span class="hint-dot"></span><span>Hinweis: Struktur hilft.</span></div>
-        </div>
-
-        <div class="hr"></div>
-
-        <h3>Uebung 4b: Antwort-Qualitaet absichern</h3>
-        <div class="q" id="b4_multi">
-          <p class="qtitle">Welche Schritte helfen typischerweise, die Qualitaet einer KI-Antwort abzusichern? Waehle alle passenden.</p>
-          <label class="opt"><input type="checkbox" name="b4m" value="a"> Quellen vergleichen oder Belege verlangen.</label>
-          <label class="opt"><input type="checkbox" name="b4m" value="b"> Nie nachfragen, damit es schneller geht.</label>
-          <label class="opt"><input type="checkbox" name="b4m" value="c"> Unsicherheiten markieren lassen / Grenzen nennen lassen.</label>
-          <label class="opt"><input type="checkbox" name="b4m" value="d"> Prompt praezisieren (Format, Laenge, Ziel).</label>
-          <label class="opt"><input type="checkbox" name="b4m" value="e"> Sensible Daten eingeben, damit es genauer wird.</label>
-          <div class="mini-actions">
-            <button class="btn primary" data-check-multi="b4_multi">Pruefen</button>
-            <button class="btn" data-solution="b4_multi" disabled>Loesung</button>
-          </div>
-          <div class="feedback" data-feedback></div>
-        </div>
-
-
-        <div class="hr"></div>
-
-        <h3>Mini-Check 4 (MC)</h3>
-        <div class="q" data-quiz="b4q1">
-          <p class="qtitle">1) Warum ist Quellencheck wichtig?</p>
-          <label class="opt"><input type="radio" name="b4q1" value="a"> Weil KI immer richtig liegt.</label>
-          <label class="opt"><input type="radio" name="b4q1" value="b"> Weil Antworten plausibel wirken koennen, auch wenn sie falsch sind.</label>
-          <label class="opt"><input type="radio" name="b4q1" value="c"> Weil man sonst laenger tippt.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="b4q1" disabled>Loesung</button>
-          </div>
-        </div>
-
-        <div class="q" data-quiz="b4q2">
-          <p class="qtitle">2) Welcher Prompt ist voraussichtlich besser?</p>
-          <label class="opt"><input type="radio" name="b4q2" value="a"> "Erklaer KI."</label>
-          <label class="opt"><input type="radio" name="b4q2" value="b"> "Erklaere KI in 8 Bulletpoints, mit 1 Beispiel, und markiere Unsicherheiten."</label>
-          <label class="opt"><input type="radio" name="b4q2" value="c"> "Mach irgendwas."</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="b4q2" disabled>Loesung</button>
-          </div>
-        </div>
-
-        <div class="mini-actions">
-          <button class="btn primary" data-check-block="block4">Mini-Check auswerten</button>
-        </div>
-        <div class="feedback" id="fbBlock4" aria-live="polite"></div>
-      </section>
-
-      <section class="card lock panel" id="finalCard" data-panel="finalCard">
-        <div class="lock-overlay" id="finalOverlay" aria-hidden="false">
-          <div class="lock-card">
-            <h2 style="margin:0 0 6px;">Ueberpruefung gesperrt</h2>
-            <p class="muted" style="margin:0;">
-              Freischaltung: schliesse alle Mini-Checks ab.
-            </p>
-          </div>
-        </div>
-
-        <h2>Ueberpruefung</h2>
-        <p class="muted">
-          Beantworte die Aufgaben. Am Ende kannst du eine Druckansicht oeffnen.
-        </p>
-
-        <div class="row two" style="margin-top:10px">
-          <div class="rule">
-            <h3>Teil A</h3>
-            <div class="field">
-              <label for="f_a1">Training vs. Inference (2-3 Saetze)</label>
-              <textarea id="f_a1" placeholder="Antwort ..."></textarea>
-            </div>
-            <div class="field">
-              <label for="f_a2">Nenne 2 Features und 1 Label (Beispiel)</label>
-              <textarea id="f_a2" placeholder="Antwort ..."></textarea>
-            </div>
-          </div>
-
-          <div class="rule">
-            <h3>Teil B</h3>
-            <div class="field">
-              <label for="f_b1">Nenne 3 Massnahmen, um Antworten zu verbessern (Qualitaet/Sicherheit).</label>
-              <textarea id="f_b1" placeholder="Antwort ..."></textarea>
-            </div>
-            <div class="field">
-              <label for="f_b2">Schreibe einen Prompt mit Rolle, Kontext und Constraints.</label>
-              <textarea id="f_b2" placeholder="Prompt ..."></textarea>
+      </div>`,
+      tasks: [
+        { id: 'b2m1', type: 'match', q: 'Ordne jedem Begriff die passende Beschreibung zu.', choices: ['Merkmal (z. B. Länge einer Nachricht)', 'Zielwert (z. B. Spam)', 'systematische Verzerrung'],
+          rows: [['Feature', 0], ['Label', 1], ['Bias', 2]], tip: 'Schau in die Merke-Box rechts.' },
+        { id: 'b2m2', type: 'match', q: 'Ein Modell soll Obst erkennen. Welche Spalte im Datensatz ist ein Feature, welche das Label?', choices: ['Feature', 'Label'],
+          rows: [['Gewicht in Gramm', 0], ['Farbe der Schale', 0], ['Durchmesser in cm', 0], ['Obstsorte („Apfel“ oder „Birne“)', 1]],
+          tip: 'Das Label ist das, was das Modell am Ende herausfinden soll.' },
+        { id: 'b2q1', type: 'mc', q: 'Was ist ein Label in einem Trainingsdatensatz?',
+          opts: ['Eine zufällige Nummer pro Zeile.', 'Der Zielwert, den das Modell lernen soll.', 'Eine Grafik zum Datensatz.'], a: 1 },
+        { id: 'b2q2', type: 'mc', q: 'Bias bedeutet am ehesten …',
+          opts: ['mehr Rechenleistung.', 'eine systematische Verzerrung, die zu unfairen Ergebnissen führen kann.', 'dass Daten immer objektiv sind.'], a: 1 },
+        { id: 'b2q3', type: 'mc', q: 'Eine Gesichtserkennung wurde fast nur mit Fotos von hellhäutigen Erwachsenen trainiert. Was ist wahrscheinlich?',
+          opts: ['Sie erkennt alle Menschen gleich gut.', 'Sie erkennt Kinder und Menschen mit dunkler Haut schlechter.', 'Sie wird dadurch schneller.'], a: 1,
+          tip: 'Kann ein Modell gut sein bei etwas, das es im Training kaum gesehen hat?',
+          why: 'Fehlen Gruppen in den Trainingsdaten, macht das Modell bei ihnen mehr Fehler – das ist Bias.' },
+        { id: 'b2q4', type: 'mc', q: '„Garbage in, garbage out“ heißt beim Machine Learning …',
+          opts: ['Ein Modell sortiert Müll.', 'Mit fehlerhaften oder falsch beschrifteten Daten lernt das Modell Fehler.', 'Alte Daten sollte man immer löschen.'], a: 1 },
+        { id: 'b2t1', type: 'text', min: 60, check: chkDogs, q: 'Eine Gruppe trainiert ein Modell, das Hunde auf Fotos erkennen soll. Sie hat nur Fotos von Golden Retrievern im eigenen Garten gesammelt. Nenne ein Problem und eine Verbesserung.',
+          tip: 'Denk an „vielfältige Daten“: Welche Hunde und welche Orte fehlen?',
+          sample: 'Problem: Die Daten sind einseitig – nur eine Hunderasse und immer derselbe Hintergrund. Das Modell erkennt andere Rassen oder Hunde an anderen Orten vielleicht nicht. Verbesserung: Fotos von vielen verschiedenen Hunderassen an unterschiedlichen Orten sammeln.' }
+      ]
+    },
+    {
+      id: 'b3', short: 'Bewerten', name: 'Block 3 · Modelle bewerten', img: 'MiniHoS_Erklaeren_Diagramm',
+      goal: 'Du kannst Accuracy, Precision und Recall berechnen und erklären, wann Accuracy täuscht.',
+      merke: ['<b>Accuracy</b> = (TP + TN) : alle', '<b>Precision</b> = TP : (TP + FP)', '<b>Recall</b> = TP : (TP + FN)',
+        '<b>Overfitting:</b> top bei den Trainingsdaten, schwach bei neuen Daten'],
+      learn: `<div class="learn">
+        <div class="col">
+          <div class="lbox"><span class="t">Trainingsdaten und Testdaten</span>Ein Teil der Daten wird beim Training zurückgehalten. Mit diesen <b>Testdaten</b> prüft man, ob das Modell auch neue Fälle richtig einschätzt.<br>
+            <b>Overfitting:</b> Das Modell hat die Trainingsdaten „auswendig gelernt“ – top beim Training, schwach bei neuen Daten.</div>
+          <div class="fig">
+            <div class="figcap" style="margin:0 0 5px">Confusion Matrix: Spamfilter, mit 100 E-Mails getestet (positiv = „Spam“)</div>
+            <div class="cm" aria-label="Confusion Matrix eines Spamfilters">
+              <div class="h"></div><div class="h">sagt: Spam</div><div class="h">sagt: kein Spam</div>
+              <div class="h">ist Spam</div><div class="v tp"><b>8</b>TP · erkannt</div><div class="v fn"><b>4</b>FN · übersehen</div>
+              <div class="h">ist kein Spam</div><div class="v fp"><b>2</b>FP · Fehlalarm</div><div class="v tn"><b>86</b>TN · richtig</div>
             </div>
           </div>
         </div>
-
-        <div class="hr"></div>
-
-        <h3>Teil C (MC)</h3>
-        <div class="q" data-quiz="f1">
-          <p class="qtitle">1) Bias in Daten kann dazu fuehren, dass ...</p>
-          <label class="opt"><input type="radio" name="f1" value="a"> das Modell fairer wird.</label>
-          <label class="opt"><input type="radio" name="f1" value="b"> bestimmte Gruppen systematisch benachteiligt werden.</label>
-          <label class="opt"><input type="radio" name="f1" value="c"> die CPU weniger Strom braucht.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="f1" disabled>Loesung</button>
+        <div class="col">
+          <div class="lbox formula">
+            <div><b>Accuracy</b> = (TP + TN) : alle = (8 + 86) : 100 = <b>0,94</b><small>Anteil aller richtigen Vorhersagen</small></div>
+            <div><b>Precision</b> = TP : (TP + FP) = 8 : 10 = <b>0,80</b><small>Wenn das Modell „Spam“ sagt: Wie oft stimmt das?</small></div>
+            <div><b>Recall</b> = TP : (TP + FN) = 8 : 12 ≈ <b>0,67</b><small>Wie viel vom echten Spam wird gefunden?</small></div>
           </div>
+          <div class="lbox warn"><span class="t">Achtung bei seltenen Fällen</span>100 Fälle: 98 × „kein Betrug“, 2 × „Betrug“. Ein Modell, das <i>immer</i> „kein Betrug“ sagt, hat 98 % Accuracy – findet aber 0 von 2 Betrugsfällen (Recall = 0). Darum schaut man bei seltenen Fällen auf Precision und Recall.</div>
         </div>
-
-        <div class="q" data-quiz="f2">
-          <p class="qtitle">2) Deep Learning ist ...</p>
-          <label class="opt"><input type="radio" name="f2" value="a"> ein Teilbereich von ML mit vielen Schichten.</label>
-          <label class="opt"><input type="radio" name="f2" value="b"> das gleiche wie Internet.</label>
-          <label class="opt"><input type="radio" name="f2" value="c"> ein Betriebssystem.</label>
-          <div class="feedback" data-feedback></div>
-          <div class="mini-actions">
-            <button class="btn" data-solution="f2" disabled>Loesung</button>
-          </div>
+      </div>`,
+      tasks: [
+        { id: 'b3m1', type: 'match', q: 'Ein System soll Betrug erkennen (positiv = „Betrug“). Ordne zu.',
+          choices: ['Betrug → als Betrug erkannt', 'kein Betrug → trotzdem als Betrug gemeldet', 'Betrug → nicht erkannt', 'kein Betrug → richtig nicht gemeldet'],
+          rows: [['True Positive (TP)', 0], ['False Positive (FP)', 1], ['False Negative (FN)', 2], ['True Negative (TN)', 3]],
+          tip: '„True/False“ sagt, ob das Modell recht hatte. „Positive/Negative“ sagt, was das Modell gemeldet hat.' },
+        { id: 'b3c1', type: 'calc', q: 'Ein System meldet „Betrug“. Ergebnis im Test: TP = 36, FP = 12, FN = 24, TN = 928. Berechne Precision und Recall als Dezimalzahl.',
+          cm: [36, 24, 12, 928], fields: [['Precision = TP : (TP + FP)', 0.75], ['Recall = TP : (TP + FN)', 0.6]],
+          tip: 'Precision: 36 geteilt durch (36 + 12). Recall: 36 geteilt durch (36 + 24).',
+          sample: 'Precision = 36 : (36 + 12) = 36 : 48 = 0,75\nRecall = 36 : (36 + 24) = 36 : 60 = 0,60' },
+        { id: 'b3c2', type: 'calc', q: 'Gleiche Zahlen wie vorher: TP = 36, FP = 12, FN = 24, TN = 928. Berechne die Accuracy.',
+          cm: [36, 24, 12, 928], fields: [['Accuracy = (TP + TN) : alle', 0.964]],
+          tip: 'Zähle zuerst alle Fälle zusammen: 36 + 12 + 24 + 928.',
+          why: '96,4 % klingt super – trotzdem werden 40 % der Betrugsfälle übersehen (Recall 0,60)!',
+          sample: 'Alle = 36 + 12 + 24 + 928 = 1000\nAccuracy = (36 + 928) : 1000 = 964 : 1000 = 0,964' },
+        { id: 'b3q1', type: 'mc', q: 'Recall ist hoch, wenn …',
+          opts: ['sehr wenige echte Positive gefunden werden.', 'ein großer Anteil der echten Positiven erkannt wird.', 'das Modell gar keine Vorhersagen macht.'], a: 1 },
+        { id: 'b3q2', type: 'mc', q: 'Accuracy kann täuschen, wenn …',
+          opts: ['eine Klasse sehr selten ist (z. B. nur 2 % Betrug).', 'der Computer genug Arbeitsspeicher hat.', 'die Daten keine Fehler haben.'], a: 0 },
+        { id: 'b3q3', type: 'mc', q: 'Ein Modell schafft 99 % bei den Trainingsdaten, aber nur 60 % bei neuen Testdaten. Was ist wahrscheinlich passiert?',
+          opts: ['Overfitting – es hat die Trainingsdaten „auswendig gelernt“.', 'Die Testdaten sind zu leicht.', 'Das Modell wurde zu wenig trainiert.'], a: 0,
+          why: 'Sehr gut bei bekannten Daten, schwach bei neuen: Das ist das typische Zeichen für Overfitting.' },
+        { id: 'b3q4', type: 'mc', q: 'Ein Rauchmelder soll Feuer erkennen (positiv = „Feuer“). Welcher Fehler ist am gefährlichsten?',
+          opts: ['False Positive: Alarm, obwohl es nicht brennt.', 'False Negative: Es brennt, aber kein Alarm.', 'True Negative: kein Feuer, kein Alarm.'], a: 1,
+          why: 'Ein übersehenes Feuer ist gefährlich – ein Rauchmelder braucht einen hohen Recall.' },
+        { id: 'b3t1', type: 'text', min: 80, check: chkAcc, q: 'Ein Modell soll Betrug erkennen. 98 % der Fälle sind „kein Betrug“. Erkläre, warum die Accuracy hier täuschen kann, und nenne zwei bessere Schritte, um das System zu beurteilen oder zu verbessern.',
+          tip: 'Was passiert, wenn das Modell einfach immer „kein Betrug“ sagt? Welche Kennzahlen zeigen das?',
+          sample: 'Ein Modell, das immer „kein Betrug“ sagt, hat schon 98 % Accuracy, findet aber keinen einzigen Betrugsfall. Besser: Recall und Precision berechnen bzw. die Confusion Matrix ansehen und mehr Beispiele für Betrug sammeln, damit die Daten ausgeglichener sind.' }
+      ]
+    },
+    {
+      id: 'b4', short: 'Generative KI', name: 'Block 4 · Generative KI, Prompting, Quellencheck', img: 'MiniHoS_Schreiben_Notiz-Idee',
+      goal: 'Du kannst gute Prompts schreiben und KI-Antworten kritisch und sicher nutzen.',
+      merke: ['Generative KI <b>erzeugt</b> Texte, Bilder oder Code aus gelernten Mustern.', 'Antworten können <b>überzeugend klingen und trotzdem falsch</b> sein.',
+        'Guter Prompt: <b>Rolle · Kontext · Auftrag · Vorgaben</b>', '<b>Prüfen:</b> Quellen vergleichen, nichts Privates eingeben, KI-Hilfe angeben'],
+      learn: `<div class="learn">
+        <div class="col">
+          <div class="lbox"><span class="t">Generative KI</span>Chatbots und Bildgeneratoren <b>erzeugen</b> neue Texte, Bilder oder Code. Sie berechnen, was wahrscheinlich als Nächstes passt – ob es stimmt, „wissen“ sie nicht.</div>
+          <div class="lbox warn"><span class="t">Halluzinationen</span>Antworten können überzeugend klingen und trotzdem falsch sein. Manchmal werden sogar Quellen erfunden.</div>
+          <div class="lbox"><span class="t">Sicher und fair nutzen</span>
+            <ul><li>Nichts Persönliches eingeben: Passwörter, Adresse, Fotos oder Noten anderer.</li>
+            <li>Wichtige Fakten mit verlässlichen Quellen prüfen.</li>
+            <li>Bei Schularbeiten angeben, wofür du KI verwendet hast.</li></ul></div>
         </div>
-
-        <div class="mini-actions">
-          <button class="btn primary" id="btnEvaluateFinal">Auswerten</button>
-          <button class="btn" id="btnPrint">Druckansicht</button>
+        <div class="col">
+          <div class="lbox"><span class="t">Ein guter Prompt hat vier Bausteine</span>
+            <div class="pb" style="margin-top:4px">
+              <span class="k k1">Rolle</span><span class="v">„Du bist Geschichtelehrer.“</span>
+              <span class="k k2">Kontext</span><span class="v">„Ich brauche es für ein Referat (2. Klasse).“</span>
+              <span class="k k3">Auftrag</span><span class="v">„Erkläre, warum die Pyramiden gebaut wurden.“</span>
+              <span class="k k4">Vorgaben</span><span class="v">„5 Stichpunkte, einfache Sprache, Unsicheres markieren.“</span>
+            </div></div>
+          <div class="lbox"><span class="t">Prompting ist ein Kreislauf</span>
+            <div class="flow" style="margin-top:4px"><span class="hl">Prompt</span>→<span>Antwort</span>→<span class="hl">Prüfen</span>→<span>verbessern</span>↺</div></div>
         </div>
-        <div class="feedback" id="fbFinal" aria-live="polite"></div>
-      </section>
+      </div>`,
+      tasks: [
+        { id: 'b4q1', type: 'mc', q: 'Warum ist ein Quellencheck bei KI-Antworten wichtig?',
+          opts: ['Weil KI immer recht hat.', 'Weil Antworten überzeugend klingen können, auch wenn sie falsch sind.', 'Weil man sonst länger tippen muss.'], a: 1 },
+        { id: 'b4q2', type: 'mc', q: 'Welcher Prompt führt voraussichtlich zur besten Antwort?',
+          opts: ['„Erklär KI.“', '„Erkläre einer 2. Klasse Mittelschule in 6 Stichpunkten, was KI ist. Nenne 1 Beispiel aus dem Alltag und markiere, wo du unsicher bist.“', '„Mach irgendwas zu KI.“'], a: 1 },
+        { id: 'b4q3', type: 'mc', q: 'Ein Chatbot nennt dir für dein Referat ein Buch mit Autor und Seitenzahl. Du findest das Buch nirgends. Was ist wahrscheinlich passiert?',
+          opts: ['Das Buch ist so neu, dass es noch geheim ist.', 'Die KI hat die Quelle erfunden (halluziniert).', 'Die Bibliothek hat einen Fehler gemacht.'], a: 1,
+          why: 'Sprachmodelle erzeugen wahrscheinliche Texte – manchmal auch erfundene Quellen. Immer nachprüfen!' },
+        { id: 'b4m1', type: 'match', q: 'Welcher Teil des Prompts ist welcher Baustein?', choices: ['Rolle', 'Kontext', 'Auftrag', 'Vorgaben'],
+          rows: [['„Du bist Biologielehrer.“', 0], ['„Ich bin in der 2. Klasse und wir haben morgen einen Test.“', 1],
+            ['„Erkläre mir, wie Photosynthese funktioniert.“', 2], ['„Höchstens 5 Sätze, mit einem Beispiel aus dem Alltag.“', 3]],
+          tip: 'Rolle = wer die KI sein soll · Kontext = wer fragt und wofür · Auftrag = was zu tun ist · Vorgaben = wie das Ergebnis aussehen soll.' },
+        { id: 'b4x1', type: 'multi', q: 'Welche Schritte helfen, die Qualität einer KI-Antwort abzusichern? Wähle alle passenden.',
+          opts: ['Quellen vergleichen oder Belege verlangen.', 'Nie nachfragen, damit es schneller geht.', 'Unsicherheiten und Grenzen nennen lassen.', 'Den Prompt genauer machen (Ziel, Format, Länge).', 'Persönliche Daten eingeben, damit die Antwort genauer wird.'], a: [0, 2, 3] },
+        { id: 'b4x2', type: 'multi', q: 'Was gibst du NICHT in einen öffentlichen KI-Chat ein? Wähle alle passenden.',
+          opts: ['dein Passwort', 'deine Adresse und Telefonnummer', 'eine allgemeine Frage zur Photosynthese', 'Fotos oder Noten deiner Mitschülerinnen und Mitschüler', 'einen eigenen Text ohne persönliche Daten, den du verbessern willst'], a: [0, 1, 3],
+          tip: 'Alles, womit man dich oder andere erkennen oder ausnutzen könnte, bleibt draußen.' },
+        { id: 'b4t1', type: 'text', min: 80, check: chkPrompt, q: 'Schreibe einen Prompt, der eine kurze Erklärung zu einem Thema deiner Wahl erzeugen soll. Nutze alle vier Bausteine: Rolle, Kontext, Auftrag und Vorgaben.',
+          tip: 'Beginne mit „Du bist …“, sag dann, wer du bist und wofür du es brauchst, was die KI tun soll und wie lang oder in welchem Format.',
+          sample: 'Du bist eine geduldige Mathelehrerin. Ich gehe in die 3. Klasse Mittelschule und verstehe Prozentrechnung nicht. Erkläre mir, wie man 20 % von 80 € berechnet. Höchstens 6 Sätze, in einfacher Sprache und mit einem Beispiel aus dem Alltag.' }
+      ]
+    }
+  ];
 
-    
-        </div>
-      </div>
-    </div>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  </main>
+  const FT = [
+    { id: 'f1', type: 'mc', q: 'Bias in Trainingsdaten kann dazu führen, dass …', opts: ['das Modell automatisch fairer wird.', 'bestimmte Gruppen systematisch benachteiligt werden.', 'der Computer weniger Strom braucht.'], a: 1 },
+    { id: 'f2', type: 'mc', q: 'Deep Learning ist …', opts: ['ein Teilbereich von Machine Learning mit vielen Schichten (neuronale Netze).', 'dasselbe wie das Internet.', 'ein Betriebssystem.'], a: 0 },
+    { id: 'f3', type: 'mc', q: 'Du lädst ein neues Foto in eine Pflanzen-App und sie zeigt „Gänseblümchen“. Was passiert gerade?', opts: ['Training', 'Inference', 'Bias'], a: 1 },
+    { id: 'f4', type: 'mc', q: 'Ein Modell soll Wohnungspreise vorhersagen. Welche Spalte im Datensatz ist das Label?', opts: ['Wohnfläche in m²', 'Anzahl der Zimmer', 'Verkaufspreis in Euro'], a: 2 },
+    { id: 'f5', type: 'calc', q: 'Test eines Spamfilters (positiv = „Spam“): TP = 40, FP = 10, FN = 40, TN = 910. Berechne Precision und Recall.', cm: [40, 40, 10, 910],
+      fields: [['Precision = TP : (TP + FP)', 0.8], ['Recall = TP : (TP + FN)', 0.5]] },
+    { id: 'f6', type: 'mc', q: 'Ein Chatbot nennt dir eine Jahreszahl für dein Referat. Was ist der beste nächste Schritt?', opts: ['Sofort übernehmen – KI irrt sich nicht.', 'In einer verlässlichen Quelle nachprüfen.', 'Den Chatbot so lange fragen, bis er dieselbe Zahl zweimal sagt.'], a: 1 },
+    { id: 'f7', type: 'text', min: 60, check: chkTrainInfer, q: 'Erkläre den Unterschied zwischen Training und Inference (2–3 Sätze).' },
+    { id: 'f8', type: 'text', min: 40, check: chkFeatLabel, q: 'Denk dir ein eigenes Beispiel aus: Was soll ein Modell vorhersagen? Nenne 2 Features und 1 Label – und schreib dazu, was was ist.' },
+    { id: 'f9', type: 'text', min: 60, check: chkMeasures, q: 'Nenne 3 Maßnahmen, mit denen du KI-Antworten besser und sicherer machst.' },
+    { id: 'f10', type: 'text', min: 80, check: chkPrompt, q: 'Schreibe einen Prompt mit Rolle, Kontext, Auftrag und Vorgaben.' }
+  ];
 
+  const TYPE = { mc: 'Auswahl', multi: 'Mehrfachauswahl', match: 'Zuordnen', calc: 'Rechnen', text: 'Schreiben' };
+  const HINT = {
+    mc: 'Wähle eine Antwort (auch mit den Tasten 1–3) und klicke auf „Prüfen“.',
+    multi: 'Wähle alle passenden Antworten und klicke auf „Prüfen“.',
+    match: 'Wähle in jeder Zeile die passende Antwort und klicke auf „Prüfen“.',
+    calc: 'Rechne und gib das Ergebnis als Dezimalzahl ein, z. B. 0,75.',
+    text: 'Schreib deine Antwort in eigenen Worten und klicke auf „Prüfen“ (oder Strg + Enter).'
+  };
 
-  <script>
-    (function(){
-      "use strict";
+  // =====================================================================================
+  // Speicher
+  // =====================================================================================
+  const fresh = () => ({ t: {}, bd: {}, fin: { ans: {}, i: 0, res: null }, view: 'start', b: 0, i: 0 });
+  const R = HoSResults.init({ app: 'ki', title: 'KI – Grundlagen und Anwendung', onReset: () => { S = fresh(); save(); render(); } });
+  let S = (function () {
+    const f = fresh(), s = R.load('stand', null);
+    if (!s || typeof s !== 'object') return f;
+    return Object.assign(f, s, { fin: Object.assign(f.fin, s.fin || {}) });
+  })();
+  let saveTm = 0;
+  function save() { clearTimeout(saveTm); R.save('stand', S); }
+  function saveSoon() { clearTimeout(saveTm); saveTm = setTimeout(save, 400); }
+  const ts = (id) => S.t[id] || (S.t[id] = { tries: 0 });
+  const fa = (id) => S.fin.ans[id] || (S.fin.ans[id] = {});
 
-      var KEY = "hos_pms_ki_v2";
+  const ORDER = {};
+  const order = (q) => ORDER[q.id] || (ORDER[q.id] = shuffle(q.opts.map((_, k) => k)));
 
-      var ANSWERS = {
-        b1q1: "b", b1q2: "c",
-        b1q3: "b",
-        b2q1: "b", b2q2: "b",
-        b3q1: "b", b3q2: "a",
-        b4q1: "b", b4q2: "b",
-        f1: "b", f2: "a"
-      };
+  const blockDone = (k) => B[k].tasks.every((q) => (S.t[q.id] || {}).ok);
+  const solvedIn = (k) => B[k].tasks.filter((q) => (S.t[q.id] || {}).ok).length;
+  const blockOpen = (k) => TEACHER || B.slice(0, k).every((_, j) => blockDone(j));
+  const finalOpen = () => TEACHER || B.every((_, k) => blockDone(k));
 
-      // Matching solutions
-      var MATCH = {
-        b2_match: { b2_m1:"b", b2_m2:"a", b2_m3:"c" },
-        b3_match: { b3_m1:"b", b3_m2:"c" }
-      };
+  // =====================================================================================
+  // Auswerten
+  // =====================================================================================
+  function parseNum(s) {
+    s = String(s || '').trim().replace(/\s/g, '').replace(/,/g, '.');
+    const frac = s.match(/^(\d+(?:\.\d+)?)[:/](\d+(?:\.\d+)?)$/);
+    if (frac) return +frac[2] ? +frac[1] / +frac[2] : null;
+    const pct = /%$/.test(s); s = s.replace(/%$/, '');
+    if (!/^\d*\.?\d+$/.test(s)) return null;
+    let x = parseFloat(s);
+    if (pct || x > 1) x /= 100;
+    return x;
+  }
 
+  function answered(q, st) {
+    const v = st.v;
+    if (q.type === 'mc') return v != null;
+    if (q.type === 'multi') return !!(v && v.length);
+    if (q.type === 'match') return q.rows.every((_, i) => v && v[i] != null && v[i] !== '');
+    if (q.type === 'calc') return q.fields.every((_, i) => v && String(v[i] || '').trim());
+    return String(v || '').trim().length > 0;
+  }
 
+  // mode: 'learn' (Übung mit Rückmeldung) oder 'test' (Überprüfung)
+  function evalTask(q, st, mode) {
+    if (!answered(q, st)) {
+      return { empty: true, msg: { mc: 'Wähle zuerst eine Antwort.', multi: 'Wähle mindestens eine Antwort.', match: 'Ordne zuerst alle Zeilen zu.', calc: 'Fülle zuerst alle Felder aus.', text: 'Schreib zuerst deine Antwort.' }[q.type] };
+    }
+    const v = st.v;
+    if (q.type === 'mc') return { ok: v === q.a, msg: 'Das stimmt noch nicht.' };
+    if (q.type === 'multi') {
+      const right = v.filter((k) => q.a.includes(k)).length, wrong = v.length - right;
+      const ok = right === q.a.length && wrong === 0;
+      let msg = 'Du hast ' + right + ' von ' + q.a.length + ' richtigen Antworten gewählt';
+      msg += wrong ? (wrong === 1 ? ' – aber 1 falsche ist auch dabei.' : ' – aber ' + wrong + ' falsche sind auch dabei.') : '.';
+      return { ok, msg };
+    }
+    if (q.type === 'match') {
+      const marks = q.rows.map((r, i) => +v[i] === r[1]);
+      const n = marks.filter(Boolean).length;
+      return { ok: n === q.rows.length, marks, msg: n + ' von ' + q.rows.length + ' Zeilen stimmen.' };
+    }
+    if (q.type === 'calc') {
+      const marks = q.fields.map((f, i) => { const x = parseNum(v[i]); return x != null && Math.abs(x - f[1]) <= 0.005; });
+      const bad = q.fields.filter((_, i) => !marks[i]).map((f) => f[0].split(' =')[0]);
+      const unreadable = q.fields.some((_, i) => parseNum(v[i]) == null);
+      return { ok: !bad.length, marks, msg: 'Prüf noch einmal: ' + bad.join(' und ') + '.' + (unreadable ? ' Schreib nur eine Zahl, z. B. 0,75.' : '') };
+    }
+    // Freitext
+    const raw = String(v).trim();
+    const long = ['Ausführlich genug', raw.length >= q.min];
+    const crit = (mode === 'learn' && st.sol) ? [['Eigene Antwort, ausführlich genug', raw.length >= q.min]] : q.check(norm(raw)).concat([long]);
+    const ok = crit.every((c) => c[1]);
+    return { ok, crit, msg: 'Es fehlt noch etwas – schau auf die Checkliste unter deiner Antwort.' };
+  }
 
-      // Multi-select solutions (set of required options, no extras)
-      var MULTI = {
-        b4_multi: { need: ["a","c","d"], avoid: ["b","e"] }
-      };
+  // =====================================================================================
+  // Aufgaben anzeigen
+  // =====================================================================================
+  function cmHtml(cm) {
+    return '<div class="cm" aria-label="Confusion Matrix"><div class="h"></div><div class="h">meldet: positiv</div><div class="h">meldet: negativ</div>' +
+      '<div class="h">ist positiv</div><div class="v tp"><b>' + cm[0] + '</b>TP</div><div class="v fn"><b>' + cm[1] + '</b>FN</div>' +
+      '<div class="h">ist negativ</div><div class="v fp"><b>' + cm[2] + '</b>FP</div><div class="v tn"><b>' + cm[3] + '</b>TN</div></div>';
+  }
 
-      // Calculation solutions (tolerance)
-      var CALC = {
-        b3_calc: { precision: 36/(36+12), recall: 36/(36+24) }
-      };
+  function areaHtml(q, st, mode) {
+    const learn = mode === 'learn';
+    const r = learn && (st.ck || st.ok) ? evalTask(q, st, mode) : null;
+    const locked = learn && st.ok;
+    const showSol = learn && st.sol && !st.ok;
 
-      // Free-text soft checks (subtle output)
-      function norm(s){
-        return (s||"").toLowerCase()
-          .replace(/[\u00e4]/g,"ae").replace(/[\u00f6]/g,"oe").replace(/[\u00fc]/g,"ue")
-          .replace(/[\u00df]/g,"ss")
-          .replace(/[^a-z0-9\s]/g," ")
-          .replace(/\s+/g," ")
-          .trim();
+    if (q.type === 'mc' || q.type === 'multi') {
+      const multi = q.type === 'multi', v = st.v;
+      return '<div class="opts noselect">' + order(q).map((k, pos) => {
+        const sel = multi ? !!(v && v.includes(k)) : v === k;
+        const right = multi ? q.a.includes(k) : k === q.a;
+        let c = 'opt' + (multi ? ' multi' : '') + (sel ? ' sel' : '');
+        if (learn && st.ok && sel) c += ' right';
+        else if (learn && !multi && st.ck && sel && !st.ok) c += ' wrong';
+        if (showSol && right) c += ' solu';
+        const key = multi ? (sel ? '✓' : '') : String(pos + 1);
+        return '<button type="button" class="' + c + '" data-k="' + k + '"' + (locked ? ' disabled' : '') + '><span class="key">' + key + '</span><span>' + q.opts[k] + '</span></button>';
+      }).join('') + '</div>';
+    }
+
+    if (q.type === 'match') {
+      const v = st.v || {};
+      return '<div class="rows">' + q.rows.map((row, i) => {
+        let c = 'row';
+        if (r && r.marks) c += r.marks[i] ? ' right' : ' wrong';
+        const opts = '<option value="">Bitte wählen …</option>' + q.choices.map((ch, j) => '<option value="' + j + '"' + (String(v[i]) === String(j) ? ' selected' : '') + '>' + esc(ch) + '</option>').join('');
+        const sol = showSol ? '<span class="sol">→ ' + esc(q.choices[row[1]]) + '</span>' : '<span></span>';
+        return '<div class="' + c + '"><span class="lab noselect">' + row[0] + '</span><select data-r="' + i + '" aria-label="Zuordnung"' + (locked ? ' disabled' : '') + '>' + opts + '</select>' + sol + '</div>';
+      }).join('') + '</div>';
+    }
+
+    if (q.type === 'calc') {
+      const v = st.v || [];
+      const fields = q.fields.map((f, i) => {
+        let c = 'num';
+        if (r && r.marks) c += r.marks[i] ? ' right' : ' wrong';
+        return '<label class="calcrow"><span>' + f[0] + '</span><input type="text" inputmode="decimal" autocomplete="off" class="' + c + '" data-f="' + i + '" value="' + esc(v[i] || '') + '" placeholder="z. B. 0,75"' + (locked ? ' disabled' : '') + '></label>';
+      }).join('');
+      return '<div class="calcwrap">' + (q.cm ? cmHtml(q.cm) : '') + '<div class="calcfields">' + fields +
+        (showSol || (learn && st.ok && q.sample) ? '<div class="solbox"><b>Lösungsweg</b><br>' + esc(q.sample).replace(/\n/g, '<br>') + '</div>' : '') + '</div></div>';
+    }
+
+    // Freitext
+    const raw = String(st.v || '');
+    let h = '<textarea class="txt" id="txt" rows="5" placeholder="Deine Antwort …" spellcheck="true"' + (locked ? ' readonly' : '') + '>' + esc(raw) + '</textarea>';
+    h += '<div class="txtmeta"><span id="cnt">' + countText(raw, q) + '</span>';
+    if (r && r.crit) h += '<ul class="crit">' + r.crit.map((c) => '<li class="' + (c[1] ? 'y' : 'n') + '">' + (c[1] ? '✓ ' : '○ ') + esc(c[0]) + '</li>').join('') + '</ul>';
+    h += '</div>';
+    if (showSol) h += '<div class="solbox noselect"><b>Beispiel-Lösung</b> – lies sie durch und schreib dann deine eigene Antwort:<br>' + esc(q.sample) + '</div>';
+    else if (locked && q.sample) h += '<details class="solbox"><summary>Vergleiche mit einer Beispiel-Lösung</summary>' + esc(q.sample) + '</details>';
+    return h;
+  }
+  function countText(raw, q) { const n = raw.trim().length; return n + ' Zeichen' + (n < q.min ? ' (mindestens ' + q.min + ')' : ''); }
+
+  // Eingaben einer Aufgabe verbinden. onChange(rerender) wird nach jeder Änderung aufgerufen.
+  function bindArea(q, st, mode, onChange) {
+    const learn = mode === 'learn';
+    const area = $('qarea');
+    const changed = (rerender) => { st.ck = false; saveSoon(); onChange(rerender); };
+    area.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => {
+      if (learn && st.ok) return;
+      const k = +b.dataset.k;
+      if (q.type === 'multi') { const v = (st.v || []).slice(); const p = v.indexOf(k); if (p >= 0) v.splice(p, 1); else v.push(k); st.v = v.sort(); }
+      else st.v = k;
+      changed(true);
+    }));
+    area.querySelectorAll('select[data-r]').forEach((s) => s.addEventListener('change', () => {
+      st.v = Object.assign({}, st.v || {}); st.v[s.dataset.r] = s.value; changed(true);
+    }));
+    area.querySelectorAll('input[data-f]').forEach((inp) => inp.addEventListener('input', () => {
+      const v = (st.v || []).slice(); v[+inp.dataset.f] = inp.value; st.v = v;
+      area.querySelectorAll('input[data-f]').forEach((x) => x.classList.remove('right', 'wrong'));
+      changed(false);
+    }));
+    const txt = $('txt');
+    if (txt) txt.addEventListener('input', () => { st.v = txt.value; $('cnt').textContent = countText(txt.value, q); changed(false); });
+  }
+
+  // =====================================================================================
+  // Rahmen: Schritte oben, Leiste unten
+  // =====================================================================================
+  let ACT = {};
+  function bar(o) {
+    ACT = o;
+    const fb = $('fb');
+    fb.className = 'hos-feedback' + (o.tone ? ' ' + o.tone : '');
+    fb.innerHTML = o.fb || '';
+    $('backBtn').hidden = !o.onBack;
+    $('tipBtn').hidden = !o.onTip;
+    $('solBtn').hidden = !o.onSol;
+    $('solBtn').disabled = !!o.solDisabled;
+    $('solBtn').title = o.solDisabled ? 'Die Lösung gibt es nach zwei Versuchen.' : '';
+    $('mainBtn').textContent = o.main || 'Weiter';
+    $('mainBtn').disabled = !!o.mainDisabled;
+  }
+  function setFb(html, tone) { const fb = $('fb'); fb.className = 'hos-feedback' + (tone ? ' ' + tone : ''); fb.innerHTML = html; }
+
+  function curStep() {
+    if (S.view === 'start') return 'start';
+    if (S.view === 'final' || S.view === 'fres') return 'final';
+    return S.b;
+  }
+  function renderSteps() {
+    const cur = curStep();
+    let h = '<button type="button" class="hos-step' + (cur === 'start' ? ' current' : '') + '" data-step="start">Start</button>';
+    B.forEach((blk, k) => {
+      const open = blockOpen(k), done = blockDone(k);
+      h += '<button type="button" class="hos-step' + (cur === k ? ' current' : '') + (done ? ' done' : '') + '" data-step="' + k + '"' + (open ? '' : ' disabled title="Noch gesperrt – schließe zuerst den Block davor ab."') + '>' + (open ? '' : LOCK) + (k + 1) + ' · ' + blk.short + '</button>';
+    });
+    const fo = finalOpen();
+    h += '<button type="button" class="hos-step' + (cur === 'final' ? ' current' : '') + (S.fin.res ? ' done' : '') + '" data-step="final"' + (fo ? '' : ' disabled title="Wird frei, wenn alle vier Blöcke geschafft sind."') + '>' + (fo ? '' : LOCK) + 'Überprüfung</button>';
+    $('steps').innerHTML = h;
+    $('steps').querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+      const s = b.dataset.step;
+      if (s === 'start') go('start');
+      else if (s === 'final') go(S.fin.res ? 'fres' : 'final');
+      else openBlock(+s, true);
+    }));
+  }
+
+  function go(view, b, i) {
+    S.view = view;
+    if (b != null) S.b = b;
+    if (i != null) S.i = i;
+    save();
+    render();
+  }
+  function openBlock(k, fromStart) {
+    if (!blockOpen(k)) { toast('Noch gesperrt.'); return; }
+    if (blockDone(k) || fromStart && solvedIn(k) === 0) { go('learn', k, 0); return; }
+    const j = B[k].tasks.findIndex((q) => !(S.t[q.id] || {}).ok);
+    go(solvedIn(k) ? 'task' : 'learn', k, Math.max(0, j));
+  }
+
+  function render() {
+    if (['learn', 'task', 'bdone'].includes(S.view) && !blockOpen(S.b)) S.view = 'start';
+    if (S.view === 'bdone' && !blockDone(S.b)) S.view = 'task';
+    if (['final', 'fres'].includes(S.view) && !finalOpen()) S.view = 'start';
+    if (S.view === 'fres' && !S.fin.res) S.view = 'final';
+    renderSteps();
+    $('stage').classList.toggle('full', ['start', 'bdone', 'fres'].includes(S.view));
+    $('pill').hidden = false;
+    ({ start: vStart, learn: vLearn, task: vTask, bdone: vBdone, final: vFinal, fres: vFres })[S.view]();
+    $('qpanel').scrollTop = 0;
+  }
+
+  // =====================================================================================
+  // Ansichten
+  // =====================================================================================
+  const totalTasks = B.reduce((n, b) => n + b.tasks.length, 0);
+  const solvedAll = () => B.reduce((n, _, k) => n + solvedIn(k), 0);
+
+  function vStart() {
+    const cards = B.map((blk, k) => {
+      const open = blockOpen(k), done = blockDone(k), n = solvedIn(k);
+      const st = !open ? LOCK + 'gesperrt' : done ? 'geschafft' : n ? n + ' / ' + blk.tasks.length + ' Aufgaben' : blk.tasks.length + ' Aufgaben';
+      return '<button type="button" class="blk' + (done ? ' done' : '') + '" data-b="' + k + '"' + (open ? '' : ' disabled') + '><small>Block ' + (k + 1) + '</small>' + blk.short + '<em>' + st + '</em></button>';
+    }).join('');
+    const fo = finalOpen(), fr = S.fin.res;
+    const fcard = '<button type="button" class="blk' + (fr ? ' done' : '') + '" data-b="final"' + (fo ? '' : ' disabled') + '><small>Am Ende</small>Überprüfung<em>' +
+      (!fo ? LOCK + 'gesperrt' : fr ? fr.pts + ' / ' + fr.max + ' Punkte' : FT.length + ' Fragen') + '</em></button>';
+    const goals = goalList();
+    $('qpanel').className = 'hos-panel qpanel start';
+    $('qpanel').innerHTML = '<div class="hero"><div class="hero-main">' +
+      '<span class="over">Informatik' + (TEACHER ? ' · Lehrer-Ansicht: alles offen' : '') + '</span>' +
+      '<h2>KI verstehen und sinnvoll nutzen</h2>' +
+      '<p>In vier Blöcken lernst du, wie KI funktioniert, warum Daten so wichtig sind, wie man KI-Systeme bewertet und wie du generative KI klug einsetzt. Ein Block ist geschafft, wenn alle Aufgaben gelöst sind – dann geht der nächste auf. Am Ende wartet die Überprüfung.</p>' +
+      '<div class="blocks">' + cards + fcard + '</div></div>' +
+      '<aside class="rules"><b>Das lernst du</b>' + goals + IMG('MiniHoS_Geste_Willkommen') + '</aside></div>';
+    $('qpanel').querySelectorAll('[data-b]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.b === 'final') go(S.fin.res ? 'fres' : 'final'); else openBlock(+b.dataset.b, true);
+    }));
+    $('side').innerHTML = '';
+    $('pill').innerHTML = 'Fortschritt: <b>' + solvedAll() + ' / ' + totalTasks + '</b> Aufgaben';
+    const started = solvedAll() > 0;
+    bar({ fb: started ? 'Willkommen zurück! Dein Stand ist auf diesem Gerät gespeichert.' : 'Deine Antworten werden nur auf diesem Gerät gespeichert.', main: started ? 'Weiter lernen' : 'Los geht\'s', onMain: resume });
+  }
+  function goalList(only) {
+    return '<ul class="check">' + B.map((blk, k) => only != null && only !== k ? '' :
+      '<li' + (blockDone(k) ? ' class="ok"' : '') + '><span class="mk">' + (blockDone(k) ? '✓' : '○') + '</span><span>' + blk.goal + '</span></li>').join('') + '</ul>';
+  }
+  function resume() {
+    const k = B.findIndex((_, j) => !blockDone(j));
+    if (k < 0) { go(S.fin.res ? 'fres' : 'final'); return; }
+    openBlock(k, false);
+  }
+
+  function sideBlock(active) {
+    const blk = B[S.b], n = solvedIn(S.b);
+    let h = '<div class="sidehead"><span><small>Block ' + (S.b + 1) + '</small><b>' + blk.short + '</b></span>' + IMG(blk.img) + '</div>' +
+      '<div class="hos-progress" title="' + n + ' von ' + blk.tasks.length + ' gelöst"><span style="width:' + Math.round(n / blk.tasks.length * 100) + '%"></span></div>' +
+      '<div class="tgrid"><button type="button" class="tc lrn' + (active === 'learn' ? ' cur' : '') + '" data-t="learn">Lernen</button>' +
+      blk.tasks.map((q, i) => { const st = S.t[q.id] || {}; return '<button type="button" class="tc' + (st.ok ? ' ok' : '') + (active === i ? ' cur' : '') + '" data-t="' + i + '" title="Aufgabe ' + (i + 1) + ': ' + TYPE[q.type] + (st.ok ? ' (gelöst)' : '') + '">' + (st.ok ? '✓' : i + 1) + '</button>'; }).join('') +
+      '</div><div class="hos-merke merke"><b>Merke</b><ul>' + blk.merke.map((m) => '<li>' + m + '</li>').join('') + '</ul></div>';
+    $('side').innerHTML = h;
+    $('side').querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.t === 'learn') go('learn'); else go('task', S.b, +b.dataset.t);
+    }));
+  }
+
+  function vLearn() {
+    const blk = B[S.b];
+    $('qpanel').className = 'hos-panel qpanel';
+    $('qpanel').innerHTML = '<div class="qhead"><span class="qlabel">' + esc(blk.name) + '</span><span class="tag">Lernen</span></div>' + blk.learn;
+    sideBlock('learn');
+    $('pill').innerHTML = 'Block ' + (S.b + 1) + ': <b>' + solvedIn(S.b) + ' / ' + blk.tasks.length + '</b> gelöst';
+    bar({ fb: 'Lies dir alles in Ruhe durch. Die Merke-Box rechts begleitet dich durch die Aufgaben.', main: 'Zu den Aufgaben', onBack: () => go('start'),
+      onMain: () => { const j = blk.tasks.findIndex((q) => !(S.t[q.id] || {}).ok); go('task', S.b, Math.max(0, j)); } });
+  }
+
+  function vTask() {
+    const blk = B[S.b];
+    if (S.i >= blk.tasks.length) S.i = 0;
+    const q = blk.tasks[S.i], st = ts(q.id);
+    $('qpanel').className = 'hos-panel qpanel';
+    $('qpanel').innerHTML = '<div class="qhead"><span class="qlabel">' + esc(blk.name) + '</span><span class="tag">' + TYPE[q.type] + '</span><span class="qcount">Aufgabe ' + (S.i + 1) + ' von ' + blk.tasks.length + '</span></div>' +
+      '<p class="qprompt noselect">' + q.q + '</p><div class="qarea" id="qarea">' + areaHtml(q, st, 'learn') + '</div>';
+    bindArea(q, st, 'learn', (rerender) => { if (rerender) vTask(); else taskBar(q, st); });
+    sideBlock(S.i);
+    $('pill').innerHTML = 'Block ' + (S.b + 1) + ': <b>' + solvedIn(S.b) + ' / ' + blk.tasks.length + '</b> gelöst';
+    taskBar(q, st);
+    if (q.type === 'text' && !st.ok) { const t = $('txt'); if (t && !matchMedia('(pointer: coarse)').matches) t.focus(); }
+  }
+
+  function taskBar(q, st) {
+    let fb, tone = '';
+    const r = st.ck && !st.ok ? evalTask(q, st, 'learn') : null;
+    if (st.ok) { fb = '<b>Richtig!</b> ' + (q.why || ''); tone = 'good'; }
+    else if (r && !r.empty) { fb = r.msg + ' ' + triesHint(st); tone = 'bad'; }
+    else if (st.sol) { fb = q.type === 'text' ? 'Lies die Beispiel-Lösung und schreib dann deine eigene Antwort.' : q.type === 'calc' ? 'Schau dir den Lösungsweg an und trag die Ergebnisse ein.' : 'Die richtige Lösung ist markiert. Wähle sie aus und klicke auf „Prüfen“.'; tone = 'warn'; }
+    else fb = HINT[q.type];
+    const allDone = blockDone(S.b);
+    bar({
+      fb, tone,
+      main: st.ok ? (allDone ? 'Block abschließen' : 'Nächste Aufgabe') : 'Prüfen',
+      onMain: st.ok ? nextTask : () => check(q, st),
+      onBack: () => (S.i > 0 ? go('task', S.b, S.i - 1) : go('learn')),
+      onTip: q.tip && !st.ok ? () => setFb('<b>Tipp:</b> ' + q.tip, 'warn') : null,
+      onSol: st.ok ? null : () => { st.sol = true; st.ck = false; save(); vTask(); },
+      solDisabled: st.sol || (st.tries || 0) < 2
+    });
+  }
+  function triesHint(st) {
+    if (st.sol) return '';
+    return (st.tries || 0) >= 2 ? 'Du kannst dir jetzt auch die Lösung ansehen.' : (st.tries === 1 ? 'Nach dem nächsten Versuch gibt es die Lösung.' : '');
+  }
+
+  function check(q, st) {
+    const r = evalTask(q, st, 'learn');
+    if (r.empty) { setFb(r.msg, 'warn'); return; }
+    if (st.ck) { setFb('Ändere zuerst deine Antwort und prüfe dann noch einmal.', 'warn'); return; }
+    if (st.first === undefined) { st.first = r.ok; R.answer(r.ok, B[S.b].short); }
+    st.ck = true;
+    if (r.ok) st.ok = true; else st.tries = (st.tries || 0) + 1;
+    if (r.ok && blockDone(S.b) && !S.bd[B[S.b].id]) finishBlock(S.b);
+    save();
+    vTask();
+    renderSteps();
+  }
+
+  function finishBlock(k) {
+    const blk = B[k];
+    const firstWrong = blk.tasks.filter((q) => ts(q.id).first !== true);
+    const score = blk.tasks.length - firstWrong.length;
+    S.bd[blk.id] = { score, total: blk.tasks.length, d: Date.now() };
+    R.round({ score, total: blk.tasks.length, label: 'Block ' + (k + 1) + ' · ' + blk.short + ' (1. Versuch)', wrong: firstWrong.map((q) => plain(q.q)) });
+    R.done('Block ' + (k + 1) + ' · ' + blk.short);
+  }
+
+  function nextTask() {
+    const tasks = B[S.b].tasks;
+    for (let d = 1; d <= tasks.length; d++) {
+      const j = (S.i + d) % tasks.length;
+      if (!(S.t[tasks[j].id] || {}).ok) { go('task', S.b, j); return; }
+    }
+    go('bdone');
+  }
+
+  function vBdone() {
+    const blk = B[S.b], res = S.bd[blk.id] || { score: 0, total: blk.tasks.length };
+    const last = S.b === B.length - 1;
+    const list = blk.tasks.map((q, i) => { const st = S.t[q.id] || {}; const first = st.first === true;
+      return '<div title="' + esc(plain(q.q)) + '"><span class="m ' + (first ? 'y' : 'p') + '">' + (first ? '✓' : '↻') + '</span><span class="clamp">Aufgabe ' + (i + 1) + ' · ' + TYPE[q.type] + '</span><span class="sub">' + (first ? 'beim 1. Versuch' : st.sol ? 'mit Lösung' : 'mit mehr Versuchen') + '</span></div>'; }).join('');
+    $('qpanel').className = 'hos-panel qpanel';
+    $('qpanel').innerHTML = '<div class="result"><div class="main"><span class="qlabel">' + esc(blk.name) + '</span>' +
+      '<div class="bigscore">Block geschafft!</div>' +
+      '<p style="margin:0"><b>' + res.score + ' von ' + res.total + '</b> Aufgaben hast du beim ersten Versuch richtig gelöst.' + (res.score < res.total ? ' Die mit ↻ kannst du dir oben im Block jederzeit noch einmal ansehen.' : ' Stark!') + '</p>' +
+      '<div class="reslist two">' + list + '</div></div>' +
+      '<aside class="rules"><b>Das kannst du jetzt</b>' + goalList(S.b) + IMG(res.score === res.total ? 'MiniHoS_Lob_Pokal' : 'MiniHoS_Lob_Daumen-Hoch') + '</aside></div>';
+    $('side').innerHTML = '';
+    $('pill').innerHTML = 'Fortschritt: <b>' + solvedAll() + ' / ' + totalTasks + '</b> Aufgaben';
+    bar({ fb: last ? 'Alle vier Blöcke geschafft – die Überprüfung ist jetzt offen.' : 'Block ' + (S.b + 2) + ' ist jetzt freigeschaltet.', tone: 'good',
+      main: last ? 'Zur Überprüfung' : 'Weiter zu Block ' + (S.b + 2), onBack: () => go('task', S.b, B[S.b].tasks.length - 1),
+      onMain: () => (last ? go(S.fin.res ? 'fres' : 'final') : go('learn', S.b + 1, 0)) });
+  }
+
+  // ---------- Überprüfung ----------
+  let confirmSubmit = false;
+  function vFinal() {
+    let i = Math.min(Math.max(0, S.fin.i || 0), FT.length - 1); S.fin.i = i;
+    const q = FT[i], st = fa(q.id);
+    $('qpanel').className = 'hos-panel qpanel';
+    $('qpanel').innerHTML = '<div class="qhead"><span class="qlabel">Überprüfung</span><span class="tag">' + TYPE[q.type] + '</span><span class="qcount">Frage ' + (i + 1) + ' von ' + FT.length + '</span></div>' +
+      '<p class="qprompt noselect">' + q.q + '</p><div class="qarea" id="qarea">' + areaHtml(q, st, 'test') + '</div>';
+    bindArea(q, st, 'test', (rerender) => { confirmSubmit = false; if (rerender) vFinal(); });
+    const open = FT.filter((x) => !answered(x, fa(x.id))).length;
+    $('side').innerHTML = '<div class="sidehead"><span><small>Überprüfung</small><b>' + (FT.length - open) + ' von ' + FT.length + ' beantwortet</b></span>' + IMG('MiniHoS_Lob_Klemmbrett') + '</div>' +
+      '<div class="tgrid">' + FT.map((x, j) => '<button type="button" class="tc' + (answered(x, fa(x.id)) ? ' ok' : '') + (j === i ? ' cur' : '') + '" data-f="' + j + '" title="Frage ' + (j + 1) + ': ' + TYPE[x.type] + '">' + (j + 1) + '</button>').join('') + '</div>' +
+      '<div class="tnow">Grün = beantwortet. Du kannst jede Frage anklicken und deine Antwort ändern, bis du abgibst. Rückmeldung gibt es erst nach dem Abgeben.</div>';
+    $('side').querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => { S.fin.i = +b.dataset.f; confirmSubmit = false; save(); vFinal(); }));
+    $('pill').innerHTML = 'Frage <b>' + (i + 1) + ' / ' + FT.length + '</b>';
+    const lastQ = i === FT.length - 1;
+    bar({
+      fb: 'Beantworte die Frage. Mit „Weiter“ und „Zurück“ kannst du dich frei bewegen.',
+      main: lastQ ? 'Abgeben' : 'Weiter',
+      onBack: () => { confirmSubmit = false; if (i > 0) { S.fin.i = i - 1; save(); vFinal(); } else go('start'); },
+      onMain: () => {
+        if (!lastQ) { S.fin.i = i + 1; save(); vFinal(); return; }
+        const missing = FT.filter((x) => !answered(x, fa(x.id))).length;
+        if (missing && !confirmSubmit) { confirmSubmit = true; setFb('Noch ' + missing + (missing === 1 ? ' Frage ist' : ' Fragen sind') + ' offen. Klicke noch einmal auf „Abgeben“, um trotzdem abzugeben.', 'warn'); return; }
+        confirmSubmit = false; submitFinal();
       }
-
-      function loadState(){
-        try{ return JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){ return {}; }
-      }
-      function saveState(state){
-        try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
-      }
-
-      function $(sel, root){ return (root||document).querySelector(sel); }
-      function $all(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
-
-      function setChip(id, mode){
-        var el = document.querySelector('[data-chip="'+id+'"]');
-        if(!el) return;
-        el.classList.remove("ok","warn");
-        if(mode === "ok") el.classList.add("ok");
-        if(mode === "warn") el.classList.add("warn");
-      }
-
-      function isBlockPassed(state, k){
-        return !!(state.blocks && state.blocks[k] && state.blocks[k].pass);
-      }
-
-      function updateChips(state){
-        setChip("b1", isBlockPassed(state,"block1") ? "ok" : (state.blocks && state.blocks.block1 ? "warn" : ""));
-        setChip("b2", isBlockPassed(state,"block2") ? "ok" : (state.blocks && state.blocks.block2 ? "warn" : ""));
-        setChip("b3", isBlockPassed(state,"block3") ? "ok" : (state.blocks && state.blocks.block3 ? "warn" : ""));
-        setChip("b4", isBlockPassed(state,"block4") ? "ok" : (state.blocks && state.blocks.block4 ? "warn" : ""));
-        setChip("final", state.final && state.final.done ? "ok" : (state.final ? "warn" : ""));
-      
-        try{ updateNav(); }catch(e){}
-      }
-
-      function setFeedback(el, ok, msg){
-        if(!el) return;
-        el.classList.remove("good","bad");
-        el.textContent = msg || "";
-        if(ok === true) el.classList.add("good");
-        if(ok === false) el.classList.add("bad");
-      }
-
-      // Attempts: only count when content changed since last check
-      function bumpAttempt(taskId, signature){
-        var st = loadState();
-        st.attempts = st.attempts || {};
-        st.lastSig = st.lastSig || {};
-        var prev = st.lastSig[taskId] || "";
-        if(signature && signature !== prev){
-          st.attempts[taskId] = (st.attempts[taskId] || 0) + 1;
-          st.lastSig[taskId] = signature;
-          saveState(st);
-        }
-        return (st.attempts[taskId] || 0);
-      }
-
-      function canShowSolution(taskId){
-        var st = loadState();
-        var n = (st.attempts && st.attempts[taskId]) ? st.attempts[taskId] : 0;
-        return n >= 100;
-      }
-
-      function refreshSolutionButtons(){
-        $all("[data-solution]").forEach(function(btn){
-          var taskId = btn.getAttribute("data-solution");
-          btn.disabled = !canShowSolution(taskId);
-        });
-      }
-
-      function evalQuiz(groupId, countAttempt){
-        var correct = ANSWERS[groupId];
-        var sel = document.querySelector('input[name="'+groupId+'"]:checked');
-        var box = document.querySelector('[data-quiz="'+groupId+'"]');
-        var fb = box ? box.querySelector("[data-feedback]") : null;
-
-        var sig = sel ? ("radio:"+groupId+":"+sel.value) : ("radio:"+groupId+":");
-        if(countAttempt) bumpAttempt(groupId, sig);
-
-        if(!sel){
-          setFeedback(fb, false, "Eingabe speichern und nochmals pruefen.");
-          refreshSolutionButtons();
-          return { ok:false, chosen:null };
-        }
-        var ok = (sel.value === correct);
-        // subtle feedback
-        setFeedback(fb, ok ? null : null, ok ? "Ok." : "Nochmals pruefen.");
-        refreshSolutionButtons();
-        return { ok: ok, chosen: sel.value };
-      }
-
-      function evalMatch(matchId){
-        var map = MATCH[matchId];
-        var box = document.getElementById(matchId);
-        var fb = box ? box.querySelector("[data-feedback]") : null;
-        if(!map || !box){
-          setFeedback(fb, false, "Eingabe speichern und nochmals pruefen.");
-          return { ok:false };
-        }
-
-        var sigParts = [];
-        var ok = true;
-        Object.keys(map).forEach(function(selId){
-          var el = document.getElementById(selId);
-          var v = el ? (el.value || "") : "";
-          sigParts.push(selId+"="+v);
-          if(v !== map[selId]) ok = false;
-        });
-
-        bumpAttempt(matchId, "match:"+matchId+":"+sigParts.join("&"));
-        setFeedback(fb, ok ? null : null, ok ? "Ok." : "Nochmals pruefen.");
-        refreshSolutionButtons();
-        return { ok: ok };
-      }
-
-      function evalFree(taskId){
-        var box = document.getElementById(taskId);
-        var fb = box ? box.querySelector("[data-feedback]") : null;
-        var textEl = document.getElementById(taskId + "_text");
-        var raw = textEl ? textEl.value : "";
-        var t = norm(raw);
-
-        bumpAttempt(taskId, "free:"+taskId+":"+t);
-
-        // soft checks (RELAXED constraints now)
-        var ok = true;
-
-        if(taskId === "b1_free"){
-          // training vs inference: require both concepts
-          var hasTrain = /(train|anpass|lernen|parameter|gewicht)/.test(t);
-          var hasInfer = /(infer|anwenden|vorhersag|nutzen|output)/.test(t);
-          // NEW: length >= 20 only
-          ok = (t.length >= 20 && hasTrain && hasInfer);
-
-        } else if(taskId === "b1_case"){
-          // label + features + short reasoning
-          var hasLabel = /(label|ziel|klasse|spam|kein\s*spam|0\s*\/\s*1|positiv|negativ)/.test(t);
-          var hasFeat = /(feature|merkmal|laenge|wort|link|gross|haeufig|pixel|zeit|anzahl)/.test(t);
-          // NEW: length >= 20 only
-          ok = (t.length >= 20 && hasLabel && hasFeat);
-
-        } else if(taskId === "b2_case"){
-          // accuracy trap in imbalanced data + better steps
-          var hasAcc = /(accuracy|genauigkeit)/.test(t);
-          var hasImb = /(unausgeglichen|imbalan|98|2|selten|klasse)/.test(t);
-          var hasStep = /(precision|recall|f1|confusion|matrix|threshold|schwelle|gewicht|sampling|ausbalanc|mehr\s*daten|metr)/.test(t);
-          // NEW: length >= 20 only
-          ok = (t.length >= 20 && (hasAcc || hasImb) && hasStep);
-
-        } else if(taskId === "b4_free"){
-          // measures: quality + safety
-          var hasMeasure = /(quellen|beleg|vergleich|fakten|nachfrag|begruend|beispiel|unsicher|markier|datenschutz|prompt|rolle|format|struktur)/.test(t);
-          // NEW: length >= 30 only
-          ok = (t.length >= 30 && hasMeasure);
-
-        } else {
-          // Generic
-          ok = (t.length >= 20);
-        }
-
-        setFeedback(fb, ok ? null : null, ok ? "Ok." : "Nochmals pruefen.");
-        refreshSolutionButtons();
-        return { ok: ok };
-      }
-      
-      function evalMulti(taskId){
-          var sol = MULTI[taskId];
-          var box = document.getElementById(taskId);
-          var fb = box ? box.querySelector("[data-feedback]") : null;
-          
-          var checked = $all('input[name="b4m"]:checked').map(function(c){ return c.value; });
-          var sig = "multi:"+taskId+":"+checked.sort().join(",");
-          bumpAttempt(taskId, sig);
-          
-          var ok = true;
-          // check needed
-          sol.need.forEach(function(v){ if(checked.indexOf(v) === -1) ok = false; });
-          // check avoid
-          sol.avoid.forEach(function(v){ if(checked.indexOf(v) !== -1) ok = false; });
-          
-          setFeedback(fb, ok ? null : null, ok ? "Ok." : "Nochmals pruefen.");
-          refreshSolutionButtons();
-          return { ok: ok };
-      }
-      
-      function evalCalc(taskId){
-          // b3_calc
-          var box = document.getElementById(taskId);
-          var fb = box ? box.querySelector("[data-feedback]") : null;
-          
-          var v1 = document.getElementById("b3_prec").value.replace(",",".");
-          var v2 = document.getElementById("b3_rec").value.replace(",",".");
-          
-          bumpAttempt(taskId, "calc:"+v1+"/"+v2);
-          
-          var p = parseFloat(v1);
-          var r = parseFloat(v2);
-          
-          // sol: p=0.75, r=0.60
-          var okP = Math.abs(p - 0.75) < 0.05;
-          var okR = Math.abs(r - 0.60) < 0.05;
-          
-          var ok = (okP && okR);
-          setFeedback(fb, ok ? null : null, ok ? "Ok." : "Nochmals pruefen.");
-          refreshSolutionButtons();
-          return { ok: ok };
-      }
-
-      function bindOptionClick(){
-        $all(".opt").forEach(function(lbl){
-          lbl.addEventListener("click", function(){
-            var input = lbl.querySelector("input");
-            if(input && input.type === "radio"){
-              input.checked = true;
-              persistAll();
-            }
-          });
-        });
-      }
-
-      function persistAll(){
-        var st = loadState();
-        st.radios = st.radios || {};
-        Object.keys(ANSWERS).forEach(function(k){
-          var sel = document.querySelector('input[name="'+k+'"]:checked');
-          if(sel) st.radios[k] = sel.value;
-        });
-
-        st.selects = st.selects || {};
-        Object.keys(MATCH).forEach(function(mid){
-          Object.keys(MATCH[mid]).forEach(function(selId){
-            var el = document.getElementById(selId);
-            if(el) st.selects[selId] = el.value || "";
-          });
-        });
-
-        st.text = st.text || {};
-        ["b1_free_text","b1_case_text","b2_case_text","b4_free_text","f_a1","f_a2","f_b1","f_b2","b3_prec","b3_rec"].forEach(function(id){
-          var el = document.getElementById(id);
-          if(el) st.text[id] = el.value || "";
-        });
-
-        
-        st.checks = st.checks || {};
-        var b4 = $all('input[name="b4m"]:checked').map(function(x){ return x.value; }).sort().join("");
-        st.checks.b4m = b4;
-
-
-        saveState(st);
-        updateChips(st);
-        refreshSolutionButtons();
-        updateFinalLock(st);
-      }
-
-      function restoreAll(){
-        var st = loadState();
-
-        if(st.radios){
-          Object.keys(st.radios).forEach(function(k){
-            var v = st.radios[k];
-            var input = document.querySelector('input[name="'+k+'"][value="'+v+'"]');
-            if(input) input.checked = true;
-          });
-        }
-        if(st.selects){
-          Object.keys(st.selects).forEach(function(id){
-            var el = document.getElementById(id);
-            if(el) el.value = st.selects[id];
-          });
-        }
-        if(st.text){
-          Object.keys(st.text).forEach(function(id){
-            var el = document.getElementById(id);
-            if(el) el.value = st.text[id];
-          });
-        }
-
-        updateChips(st);
-        refreshSolutionButtons();
-        updateFinalLock(st);
-
-        if(st.checks && typeof st.checks.b4m === "string"){
-          var want = st.checks.b4m.split("");
-          $all('input[name="b4m"]').forEach(function(c){ c.checked = want.indexOf(c.value) !== -1; });
-        }
-      }
-
-      /* --- NEW SCOREBLOCK FUNCTION (RELAXED) --- */
-      function scoreBlock(blockKey){
-        var st = loadState();
-        st.blocks = st.blocks || {};
-
-        var okCount = 0;
-        var details = []; // Sammelt Gründe für das Scheitern
-
-        if(blockKey === "block1"){
-          // MC Check
-          if(evalQuiz("b1q1", true).ok) okCount++;
-          if(evalQuiz("b1q2", true).ok) okCount++;
-          if(evalQuiz("b1q3", true).ok) okCount++;
-          
-          // Free Text Check
-          var freeOk = evalFree("b1_free").ok;
-          var caseOk = evalFree("b1_case").ok;
-          
-          // Relaxed Length Check (nur 20 Zeichen statt 80/120)
-          var freeText = norm((document.getElementById("b1_free_text")||{}).value || "");
-          var caseText = norm((document.getElementById("b1_case_text")||{}).value || "");
-          var lenOk = (freeText.length >= 20) && (caseText.length >= 20);
-
-          var pass = (okCount >= 3) && freeOk && caseOk && lenOk;
-          
-          if(okCount < 3) details.push("MC-Fragen nicht komplett.");
-          if(!freeOk || !caseOk) details.push("Freitext inhaltlich prüfen.");
-          if(!lenOk) details.push("Texte etwas zu kurz.");
-          
-          st.blocks.block1 = { pass: pass };
-          saveState(st);
-          updateChips(st);
-          updateFinalLock(st);
-          return { pass: pass, msg: details.join(" ") };
-        }
-
-        if(blockKey === "block2"){
-          if(evalQuiz("b2q1", true).ok) okCount++;
-          if(evalQuiz("b2q2", true).ok) okCount++;
-          var matchOk = evalMatch("b2_match").ok;
-          
-          // Fallback für Text (falls User Übung 2b macht)
-          var t2 = norm((document.getElementById("b2_case_text")||{}).value || "");
-          // Relaxed length for block 2 case
-          var textOk = t2.length >= 10; 
-
-          var pass2 = (okCount >= 2) && matchOk && textOk;
-          
-          if(okCount < 2) details.push("MC-Fragen prüfen.");
-          if(!matchOk) details.push("Zuordnung falsch.");
-          if(!textOk) details.push("Textaufgabe fehlt.");
-
-          st.blocks.block2 = { pass: pass2 };
-          saveState(st);
-          updateChips(st);
-          updateFinalLock(st);
-          return { pass: pass2, msg: details.join(" ") };
-        }
-
-        if(blockKey === "block3"){
-          if(evalQuiz("b3q1", true).ok) okCount++;
-          if(evalQuiz("b3q2", true).ok) okCount++;
-          var matchOk3 = evalMatch("b3_match").ok;
-          // Calc Check toleranter machen
-          var cVal = document.getElementById("b3_prec").value;
-          var calcFilled = cVal && cVal.length > 0;
-
-          var pass3 = (okCount >= 2) && matchOk3 && calcFilled;
-          
-          if(!calcFilled) details.push("Rechnung fehlt.");
-          if(!matchOk3) details.push("Zuordnung prüfen.");
-
-          st.blocks.block3 = { pass: pass3 };
-          saveState(st);
-          updateChips(st);
-          updateFinalLock(st);
-          return { pass: pass3, msg: details.join(" ") };
-        }
-
-        if(blockKey === "block4"){
-          if(evalQuiz("b4q1", true).ok) okCount++;
-          if(evalQuiz("b4q2", true).ok) okCount++;
-          var freeOk4 = evalFree("b4_free").ok;
-          var multiOk4 = evalMulti("b4_multi").ok;
-          // Länge drastisch reduziert (von 180 auf 30)
-          var freeText4 = norm((document.getElementById("b4_free_text")||{}).value || "");
-          var lenOk4 = freeText4.length >= 30;
-
-          var pass4 = (okCount >= 2) && freeOk4 && multiOk4 && lenOk4;
-          
-          if(!lenOk4) details.push("Prompt zu kurz.");
-          if(!multiOk4) details.push("Checkboxen prüfen.");
-
-          st.blocks.block4 = { pass: pass4 };
-          saveState(st);
-          updateChips(st);
-          updateFinalLock(st);
-          return { pass: pass4, msg: details.join(" ") };
-        }
-
-        return { pass:false, msg: "Fehler." };
-      }
-
-      function updateFinalLock(st){
-        var overlay = document.getElementById("finalOverlay");
-        var card = document.getElementById("finalCard");
-        if(!overlay || !card) return;
-
-        var unlocked = isBlockPassed(st,"block1") && isBlockPassed(st,"block2") && isBlockPassed(st,"block3") && isBlockPassed(st,"block4");
-        overlay.style.display = unlocked ? "none" : "flex";
-        overlay.setAttribute("aria-hidden", unlocked ? "true" : "false");
-        if(unlocked){
-          card.classList.remove("lock");
-        }else{
-          card.classList.add("lock");
-        }
-
-        // Disable final inputs/buttons when locked (hard)
-        $all("#finalCard textarea, #finalCard input, #finalCard button").forEach(function(el){
-          if(el.id === "btnPrint" || el.id === "btnEvaluateFinal") {
-            el.disabled = !unlocked;
-          } else if(el.hasAttribute("data-solution")){
-            el.disabled = true; // solutions still gated by attempts
-          } else {
-            el.disabled = !unlocked;
-          }
-        });
-
-        // solution gating refresh after lock application
-        refreshSolutionButtons();
-        try{ updateNav(); }catch(e){}
-        // keep final solution buttons gated + also require unlocked
-        if(!unlocked){
-          $all("#finalCard [data-solution]").forEach(function(b){ b.disabled = true; });
-        }
-      }
-
-      /* --- NEW MINI CHECK BINDING (WITH FEEDBACK) --- */
-      function bindMiniChecks(){
-        $all("[data-check-block]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            var id = btn.getAttribute("data-check-block");
-            var r = scoreBlock(id);
-            var out = document.getElementById("fb" + id.charAt(0).toUpperCase() + id.slice(1));
-            
-            if(r.pass){
-              setFeedback(out, true, "Klasse! Block abgeschlossen.");
-              toast("Block freigeschaltet!");
-            } else {
-              setFeedback(out, false, "Noch nicht ganz: " + (r.msg || "Bitte alles ausfüllen."));
-              toast(r.msg || "Prüfung fehlgeschlagen");
-            }
-          });
-        });
-      }
-
-      function bindMatchChecks(){
-        $all("[data-check-match]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            var mid = btn.getAttribute("data-check-match");
-            evalMatch(mid);
-            persistAll();
-          });
-        });
-      }
-
-      function bindFreeChecks(){
-        $all("[data-check-free]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            var tid = btn.getAttribute("data-check-free");
-            evalFree(tid);
-            persistAll();
-          });
-        });
-      }
-
-      function bindCalcChecks(){
-        $all("[data-check-calc]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            var tid = btn.getAttribute("data-check-calc");
-            evalCalc(tid);
-            persistAll();
-          });
-        });
-      }
-
-      function bindMultiChecks(){
-        $all("[data-check-multi]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            var tid = btn.getAttribute("data-check-multi");
-            evalMulti(tid);
-            persistAll();
-          });
-        });
-      }
-
-
-      function bindSolutions(){
-        $all("[data-solution]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            var taskId = btn.getAttribute("data-solution");
-            if(!canShowSolution(taskId)) return;
-
-            // solution rendering is minimal and only on demand
-            if(taskId === "b1_free"){
-              alert("Training: Modell wird anhand von Beispielen angepasst (Parameter/Gewichte werden optimiert). Inference: das trainierte Modell wird auf neue Eingaben angewendet und liefert eine Vorhersage.");
-              return;
-            }
-            if(taskId === "b1_case"){
-              alert("Beispiel:\nLabel: Spam/Kein Spam.\nFeatures: Textlaenge, Anzahl Links, Worthaeufigkeit, Grossschreibung.\nKurz: Diese Merkmale unterscheiden oft Spam von normalen Nachrichten.");
-              return;
-            }
-            if(taskId === "b2_case"){
-              alert("Kernaussage: Bei 98% 'kein Betrug' kann ein Modell mit 98% Accuracy fast nichts finden. Besser: Confusion Matrix ansehen, Precision/Recall (oder F1) nutzen, Schwelle anpassen, Daten ausbalancieren (Sampling/Weights), mehr positive Beispiele sammeln.");
-              return;
-            }
-            if(taskId === "b3_calc"){
-              alert("Precision = TP/(TP+FP) = 36/(36+12) = 0.75\nRecall = TP/(TP+FN) = 36/(36+24) = 0.60");
-              return;
-            }
-            if(taskId === "b4_multi"){
-              alert("Richtig: a, c, d");
-              return;
-            }
-            if(taskId === "b4_free"){
-              alert("Beispiel:\nDu bist eine Lehrperson. Erklaere das Thema 'Bias in Trainingsdaten' in 6 Bulletpoints. Nutze einfache Sprache, nenne 1 Beispiel und markiere Unsicherheiten. Laenge: max. 120 Woerter.");
-              return;
-            }
-            if(taskId === "b2_match"){
-              alert("Feature -> Merkmal (z.B. Laenge)\nLabel -> Zielwert (z.B. Spam)\nBias -> Verzerrung (systematisch)");
-              return;
-            }
-            if(taskId === "b3_match"){
-              alert("FP -> Kein Betrug, aber als Betrug erkannt\nFN -> Betrug, aber nicht erkannt");
-              return;
-            }
-            if(ANSWERS[taskId]){
-              alert("Richtige Antwort: " + ANSWERS[taskId].toUpperCase());
-              return;
-            }
-          });
-        });
-      }
-
-      function bindFinal(){
-        var btn = document.getElementById("btnEvaluateFinal");
-        if(btn){
-          btn.addEventListener("click", function(){
-            var st = loadState();
-            // Count attempts only when changed
-            evalQuiz("f1", true);
-            evalQuiz("f2", true);
-
-            var okCount = 0;
-            if(evalQuiz("f1", false).ok) okCount++;
-            if(evalQuiz("f2", false).ok) okCount++;
-
-            // soft completeness
-            var miss = 0;
-            ["f_a1","f_a2","f_b1","f_b2"].forEach(function(id){
-              var v = norm((document.getElementById(id)||{}).value || "");
-              if(v.length < 30) miss++;
-              bumpAttempt("final_"+id, v); // counts only if changed
-            });
-
-            st.final = st.final || {};
-            st.final.done = true;
-            saveState(st);
-            updateChips(st);
-            refreshSolutionButtons();
-
-            var msg = "Ok.";
-            if(okCount < 2 || miss > 0) msg = "Nochmals pruefen.";
-            setFeedback(document.getElementById("fbFinal"), null, msg);
-          });
-        }
-
-        var pr = document.getElementById("btnPrint");
-        if(pr){
-          pr.addEventListener("click", function(){
-            // simple print; browser can save as PDF
-            window.print();
-          });
-        }
-      }
-
-      function bindPersistInputs(){
-        $all("textarea, input[type='text'], select").forEach(function(el){
-          el.addEventListener("input", function(){ persistAll(); });
-          el.addEventListener("change", function(){ persistAll(); });
-        });
-        $all("input[type='radio']").forEach(function(el){
-          el.addEventListener("change", function(){ persistAll(); });
-        });
-      }
-
-      function bindReset(){
-        var btn = document.getElementById("btnReset");
-        if(btn){
-          btn.addEventListener("click", function(){
-            try{ localStorage.removeItem(KEY); }catch(e){}
-            location.reload();
-          });
-        }
-      }
-
-      function bindRestore(){
-        var btn = document.getElementById("btnRestore");
-        if(btn){
-          btn.addEventListener("click", function(){
-            restoreAll();
-            setFeedback(document.getElementById("fbFinal"), null, "Ok.");
-          });
-        }
-      }
-
-      
-      function toast(msg){
-        var t = document.getElementById("toast");
-        if(!t) return;
-        t.textContent = msg || "";
-        t.classList.add("show");
-        window.clearTimeout(toast._tm);
-        toast._tm = window.setTimeout(function(){ t.classList.remove("show"); }, 1300);
-      }
-
-      function isUnlocked(panelId, st){
-        st = st || loadState();
-        var b = (st.blocks||{});
-        if(panelId === "block1") return true;
-        if(panelId === "block2") return !!(b.block1 && b.block1.pass);
-        if(panelId === "block3") return !!(b.block2 && b.block2.pass);
-        if(panelId === "block4") return !!(b.block3 && b.block3.pass);
-        if(panelId === "finalCard") return !!(b.block4 && b.block4.pass);
-        return false;
-      }
-
-      function firstUnlocked(st){
-        if(isUnlocked("block4", st)) return "block4";
-        if(isUnlocked("block3", st)) return "block3";
-        if(isUnlocked("block2", st)) return "block2";
-        return "block1";
-      }
-
-      function showPanel(panelId, silent){
-        var st = loadState();
-        if(!isUnlocked(panelId, st)){
-          if(!silent) toast("Noch gesperrt.");
-          panelId = firstUnlocked(st);
-        }
-        $all(".panel").forEach(function(p){ p.classList.remove("active"); });
-        var el = document.getElementById(panelId);
-        if(el) el.classList.add("active");
-
-        // sidebar active state
-        $all("[data-nav]").forEach(function(b){ b.classList.remove("active"); });
-        var btn = document.querySelector('[data-nav="'+panelId+'"]');
-        if(btn) btn.classList.add("active");
-
-        // sync mobile select
-        var sel = document.getElementById("mobileNavSelect");
-        if(sel) sel.value = panelId;
-
-        // hash for deep-link
-        if(!silent){
-          try{ history.replaceState(null, "", "#" + panelId); }catch(e){}
-        }
-      }
-
-      function setNavState(id, st){
-        var btn = document.querySelector('[data-nav="'+id+'"]');
-        var lab = document.querySelector('[data-navstate="'+id+'"]');
-        if(!btn) return;
-
-        var unlocked = isUnlocked(id, st);
-        btn.classList.toggle("locked", !unlocked);
-        btn.setAttribute("aria-disabled", unlocked ? "false" : "true");
-
-        // ok marker when block passed
-        var passed = false;
-        if(id === "block1") passed = !!(st.blocks && st.blocks.block1 && st.blocks.block1.pass);
-        if(id === "block2") passed = !!(st.blocks && st.blocks.block2 && st.blocks.block2.pass);
-        if(id === "block3") passed = !!(st.blocks && st.blocks.block3 && st.blocks.block3.pass);
-        if(id === "block4") passed = !!(st.blocks && st.blocks.block4 && st.blocks.block4.pass);
-        if(id === "finalCard") passed = !!(st.final && st.final.done);
-
-        btn.classList.toggle("ok", passed);
-
-        if(lab){
-          lab.textContent = passed ? "OK" : (unlocked ? "" : "");
-        }
-
-        // swap icon: lock / check / dot
-        var iconWrap = btn.querySelector(".nav-icon");
-        if(iconWrap){
-          if(!unlocked){
-            iconWrap.innerHTML = '<svg viewBox="0 0 24 24"><path class="lock" fill="#6b7280" d="M17 10h-1V8a4 4 0 10-8 0v2H7a2 2 0 00-2 2v8a2 2 0 002 2h10a2 2 0 002-2v-8a2 2 0 00-2-2zm-7-2a2 2 0 114 0v2h-4V8z"/></svg>';
-          }else if(passed){
-            iconWrap.innerHTML = '<svg viewBox="0 0 24 24"><path class="check" fill="#10b981" d="M9.0 16.2l-3.5-3.5a1 1 0 00-1.4 1.4l4.2 4.2a1 1 0 001.4 0l10-10a1 1 0 10-1.4-1.4L9.0 16.2z"/></svg>';
-          }else{
-            iconWrap.innerHTML = '<svg viewBox="0 0 24 24"><circle class="dot" fill="#7c3aed" cx="12" cy="12" r="6"/></svg>';
-          }
-        }
-      }
-
-      function updateNav(){
-        var st = loadState();
-        ["block1","block2","block3","block4","finalCard"].forEach(function(id){ setNavState(id, st); });
-      }
-
-      function bindNav(){
-        $all("[data-nav]").forEach(function(btn){
-          btn.addEventListener("click", function(){
-            var id = btn.getAttribute("data-nav");
-            if(!isUnlocked(id, loadState())){
-              toast("Noch gesperrt.");
-              return;
-            }
-            showPanel(id);
-          });
-        });
-
-        var jump = document.getElementById("navJumpTop");
-        if(jump){
-          jump.addEventListener("click", function(){
-            window.scrollTo({top:0, behavior:"smooth"});
-          });
-        }
-
-        var mGo = document.getElementById("mobileNavGo");
-        if(mGo){
-          mGo.addEventListener("click", function(){
-            var sel = document.getElementById("mobileNavSelect");
-            if(!sel) return;
-            showPanel(sel.value);
-          });
-        }
-      }
-
-      // Copy/Paste reduction: allow normal typing, but prevent copying task text and pasting into inputs.
-      function bindCopyGuard(){
-        function isEditable(el){
-          if(!el) return false;
-          var tag = (el.tagName||"").toLowerCase();
-          if(tag === "textarea") return true;
-          if(tag === "input") return true;
-          if(el.isContentEditable) return true;
-          return false;
-        }
-
-        document.addEventListener("copy", function(e){
-          if(isEditable(document.activeElement)) return;
-          e.preventDefault();
-          toast("Kopieren deaktiviert.");
-        });
-
-        document.addEventListener("cut", function(e){
-          if(isEditable(document.activeElement)) return;
-          e.preventDefault();
-          toast("Ausschneiden deaktiviert.");
-        });
-
-        document.addEventListener("paste", function(e){
-          // prevent paste everywhere (forces typing)
-          e.preventDefault();
-          toast("Einfügen deaktiviert.");
-        });
-
-        document.addEventListener("contextmenu", function(e){
-          // block right click to reduce copy menu
-          e.preventDefault();
-        });
-
-        document.addEventListener("keydown", function(e){
-          var k = (e.key||"").toLowerCase();
-          var mod = e.ctrlKey || e.metaKey;
-          if(mod && (k === "c" || k === "x" || k === "v")){
-            // allow copy/cut inside inputs, but block paste everywhere
-            if(k === "v"){
-              e.preventDefault();
-              toast("Einfügen deaktiviert.");
-              return;
-            }
-            if(isEditable(document.activeElement)) return;
-            e.preventDefault();
-            toast("Kopieren deaktiviert.");
-          }
-        });
-      }
-
-      function bindHardPasteBlock(){
-        function cancel(e){
-          try{ e.preventDefault(); }catch(_){}
-          toast("Einfügen deaktiviert.");
-          return false;
-        }
-
-        document.addEventListener("beforeinput", function(e){
-          if(e && (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop")){
-            cancel(e);
-          }
-        }, true);
-
-        document.addEventListener("keydown", function(e){
-          var k = (e.key||"").toLowerCase();
-          var mod = e.ctrlKey || e.metaKey;
-          if(mod && k === "v"){
-            cancel(e);
-          }
-        }, true);
-
-        $all("textarea, input[type='text'], input:not([type])").forEach(function(el){
-          el.addEventListener("paste", cancel, true);
-          el.addEventListener("drop", cancel, true);
-        });
-      }
-
-      // Init
-      bindOptionClick();
-      bindMiniChecks();
-      bindMatchChecks();
-      bindFreeChecks();
-      bindCalcChecks();
-      bindMultiChecks();
-      bindSolutions();
-      bindFinal();
-      bindPersistInputs();
-      bindReset();
-      bindRestore();
-      restoreAll();
-      bindNav();
-      bindCopyGuard();
-      bindHardPasteBlock();
-      updateNav();
-      // Ensure lock state applied on load
-      updateFinalLock(loadState());
-      // Panel start
-      (function(){
-        var h = (window.location.hash || '').replace('#','');
-        if(!h) h = 'block1';
-        showPanel(h, true);
-      })();
-      // Solution buttons hidden-gated
-      refreshSolutionButtons();
-
-    })();
+    });
+    if (q.type === 'text') { const t = $('txt'); if (t && !matchMedia('(pointer: coarse)').matches) t.focus(); }
+  }
+
+  function submitFinal() {
+    let pts = 0, max = 0; const res = {};
+    FT.forEach((q) => {
+      const st = fa(q.id), r = evalTask(q, st, 'test');
+      const m = q.type === 'calc' ? q.fields.length : 1;
+      const p = r.empty ? 0 : q.type === 'calc' ? r.marks.filter(Boolean).length : (r.ok ? 1 : 0);
+      pts += p; max += m;
+      res[q.id] = { p, m, miss: r.crit ? r.crit.filter((c) => !c[1]).map((c) => c[0]) : [] };
+    });
+    S.fin.res = { pts, max, d: Date.now(), r: res };
+    R.round({ score: pts, total: max, label: 'Überprüfung', wrong: FT.filter((q) => res[q.id].p < res[q.id].m).map((q) => plain(q.q)) });
+    R.done('Überprüfung');
+    go('fres');
+  }
+
+  function answerText(q, st) {
+    const v = st.v;
+    if (!answered(q, st)) return '– keine Antwort –';
+    if (q.type === 'mc') return plain(q.opts[v]);
+    if (q.type === 'multi') return v.map((k) => plain(q.opts[k])).join('; ');
+    if (q.type === 'match') return q.rows.map((r, i) => plain(r[0]) + ' → ' + q.choices[+v[i]]).join('; ');
+    if (q.type === 'calc') return q.fields.map((f, i) => f[0].split(' =')[0] + ': ' + v[i]).join('; ');
+    return String(v).trim();
+  }
+  function correctText(q) {
+    if (q.type === 'mc') return plain(q.opts[q.a]);
+    if (q.type === 'multi') return q.a.map((k) => plain(q.opts[k])).join('; ');
+    if (q.type === 'match') return q.rows.map((r) => plain(r[0]) + ' → ' + q.choices[r[1]]).join('; ');
+    if (q.type === 'calc') return q.fields.map((f) => f[0].split(' =')[0] + ' = ' + dec(f[1])).join('; ');
+    return '';
+  }
+
+  function vFres() {
+    const res = S.fin.res, pct = Math.round(res.pts / res.max * 100);
+    const list = FT.map((q) => {
+      const r = res.r[q.id] || { p: 0, m: 1, miss: [] }, st = fa(q.id);
+      const full = r.p === r.m, part = r.p > 0 && !full;
+      let sub;
+      if (q.type === 'text') sub = full ? 'automatisch vorgeprüft: vollständig' : 'automatisch vorgeprüft – fehlt: ' + (r.miss.join(', ') || 'Antwort');
+      else sub = full ? 'Deine Antwort: ' + esc(answerText(q, st)) : 'Richtig wäre: ' + esc(correctText(q));
+      return '<div title="' + esc(plain(q.q)) + '"><span class="m ' + (full ? 'y' : part ? 'p' : 'n') + '">' + (full ? '✓' : part ? '½' : '✗') + '</span><span style="min-width:0"><span class="clamp">' + (FT.indexOf(q) + 1) + '. ' + plain(q.q) + '</span><span class="sub clamp">' + sub + '</span></span><span class="pts">' + r.p + ' / ' + r.m + '</span></div>';
+    }).join('');
+    $('qpanel').className = 'hos-panel qpanel';
+    $('qpanel').innerHTML = '<div class="result"><div class="main"><span class="qlabel">Überprüfung · ausgewertet</span>' +
+      '<div class="bigscore">' + res.pts + ' / ' + res.max + ' Punkte <span style="font-size:1.1rem;color:var(--hos-muted)">(' + pct + ' %)</span></div>' +
+      '<div class="reslist two">' + list + '</div>' +
+      '<div class="btnrow"><button type="button" class="hos-btn" id="printBtn">Druckansicht</button><button type="button" class="hos-btn soft" id="redoBtn">Überprüfung wiederholen</button></div></div>' +
+      '<aside class="rules"><b>Das hast du geübt</b>' + goalList() + IMG(pct >= 80 ? 'MiniHoS_Lob_Medaille' : 'MiniHoS_Lob_Checkliste') + '</aside></div>';
+    $('printBtn').addEventListener('click', printView);
+    $('redoBtn').addEventListener('click', () => { S.fin = { ans: {}, i: 0, res: null }; go('final'); });
+    $('side').innerHTML = '';
+    $('pill').innerHTML = 'Ergebnis: <b>' + pct + ' %</b>';
+    bar({ fb: 'Freitext-Antworten werden nur automatisch vorgeprüft. Zeig deiner Lehrperson die Druckansicht oder „Meine Ergebnisse“.', tone: pct >= 50 ? 'good' : 'warn',
+      main: 'Zum Start', onMain: () => go('start') });
+  }
+
+  function printView() {
+    const res = S.fin.res, name = R.name ? R.name() : '';
+    const rows = FT.map((q, i) => {
+      const r = res.r[q.id] || { p: 0, m: 1, miss: [] }, st = fa(q.id);
+      const note = q.type === 'text' ? (r.p ? 'vollständig (vorgeprüft)' : 'fehlt: ' + r.miss.join(', ')) : (r.p === r.m ? 'richtig' : 'richtig wäre: ' + correctText(q));
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(plain(q.q)) + '</b><div class="ans">' + esc(answerText(q, st)) + '</div></td><td>' + r.p + ' / ' + r.m + '<br><small>' + esc(note) + '</small></td></tr>';
+    }).join('');
+    $('printArea').innerHTML = '<h1>KI verstehen – Überprüfung</h1><p class="meta">Name: ' + (name ? esc(name) : '______________________') + ' · Datum: ' + new Date(res.d).toLocaleDateString('de-AT') +
+      ' · Punkte: <b>' + res.pts + ' / ' + res.max + '</b> (' + Math.round(res.pts / res.max * 100) + ' %)</p>' +
+      '<table><tr><th>#</th><th>Frage und Antwort</th><th>Punkte</th></tr>' + rows + '</table>' +
+      '<p class="meta" style="margin-top:12px">Freitext-Antworten wurden nur automatisch auf Vollständigkeit vorgeprüft.</p>';
+    window.print();
+  }
+
+  // =====================================================================================
+  // Bedienung
+  // =====================================================================================
+  $('mainBtn').addEventListener('click', () => ACT.onMain && ACT.onMain());
+  $('backBtn').addEventListener('click', () => ACT.onBack && ACT.onBack());
+  $('tipBtn').addEventListener('click', () => ACT.onTip && ACT.onTip());
+  $('solBtn').addEventListener('click', () => ACT.onSol && !$('solBtn').disabled && ACT.onSol());
+
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('hosr-ov')) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && tag === 'textarea') { e.preventDefault(); if (!$('mainBtn').disabled) $('mainBtn').click(); return; }
+    if (e.key === 'Enter' && tag !== 'textarea' && tag !== 'button' && tag !== 'select' && !e.ctrlKey && !e.metaKey) {
+      if (!$('mainBtn').disabled) { e.preventDefault(); $('mainBtn').click(); }
+      return;
+    }
+    if (/^[1-5]$/.test(e.key) && !['input', 'textarea', 'select'].includes(tag) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const opts = document.querySelectorAll('#qarea .opt');
+      const b = opts[+e.key - 1];
+      if (b && !b.disabled) { e.preventDefault(); b.click(); }
+    }
+  });
+
+  // Kopieren der Aufgabentexte und Einfügen in Antwortfelder ist ausgeschaltet (selbst tippen!)
+  let toastTm = 0;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTm); toastTm = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+  const editable = (el) => !!el && (/^(input|textarea)$/i.test(el.tagName) || el.isContentEditable);
+  const inResults = (el) => !!(el && el.closest && el.closest('#hosr-ov'));
+  document.addEventListener('copy', (e) => { if (editable(document.activeElement) || inResults(e.target)) return; e.preventDefault(); toast('Kopieren ist hier ausgeschaltet.'); });
+  document.addEventListener('cut', (e) => { if (editable(document.activeElement)) return; e.preventDefault(); toast('Ausschneiden ist hier ausgeschaltet.'); });
+  document.addEventListener('paste', (e) => { if (inResults(e.target)) return; e.preventDefault(); toast('Einfügen ist ausgeschaltet – bitte selbst tippen.'); }, true);
+  document.addEventListener('drop', (e) => { if (editable(e.target)) { e.preventDefault(); toast('Einfügen ist ausgeschaltet – bitte selbst tippen.'); } }, true);
+  document.addEventListener('contextmenu', (e) => { if (!editable(e.target) && !inResults(e.target)) e.preventDefault(); });
+
+  render();
+})();
 </script>
 </body>
 </html>
