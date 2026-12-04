@@ -349,7 +349,7 @@
         }
         const t = T[spec.type](def, spec, rng, level);
         rng.dealSub = null;
-        return { title: t.title || spec.title, instr: t.instr || spec.instr || '', body: t.body, sol: t.sol };
+        return { title: t.title || spec.title, instr: t.instr || spec.instr || '', body: t.body, sol: t.sol, plain: !!(t.plain || spec.plain), newPage: !!(t.newPage || spec.newPage) };
       });
     };
     def.pairs = (level, rng, want) => collectPairs(def, level, rng, want || 40);

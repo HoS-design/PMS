@@ -90,6 +90,33 @@
 .story h4 { margin: 0 0 1mm; font-size: 11pt; }
 .ubt.plan.sm td { height: 10mm; }
 .ubt.plan.sm td:first-child { width: 12mm; }
+/* --- Lesen (Leseverständnis) --- */
+.story.lt { text-align: left; hyphens: auto; }
+.story.lt p { position: relative; margin: 0 0 1mm; padding-left: 6mm; }
+.story.lt p:last-child { margin-bottom: 0; }
+.story.lt .pn { position: absolute; left: 0; top: 0.5mm; width: 4mm; height: 4mm; border-radius: 50%; border: 0.3mm solid var(--red); color: var(--red); font-size: 7pt; font-weight: 800; line-height: 1; display: grid; place-items: center; }
+.lmc { margin: 0.8mm 0 1.4mm; }
+.ubt.lrf th:not(:first-child), .ubt.lrf td:not(:first-child) { white-space: normal; width: 17mm; min-width: 17mm; padding-left: 1mm; padding-right: 1mm; }
+.ubt.lrf th:not(:first-child) { font-size: 8.5pt; line-height: 1.1; }
+.ubt.lrf th:last-child, .ubt.lrf td:last-child { width: 19mm; min-width: 19mm; }
+.lmc .opts { margin: 0.6mm 0 0 3mm; }
+.lmc .opts { display: flex; flex-wrap: wrap; gap: 0.6mm 7mm; }
+.lmc .opts .lo { display: inline-block; }
+.story.lt h4 { display: flex; align-items: baseline; gap: 1.5mm; }
+.story.lt .lt-tip { margin-left: auto; font-size: 8.5pt; font-weight: 500; color: #666; }
+.task.plain { margin-top: 3mm; }
+.lmc .cbox.on { border-color: var(--solc); position: relative; }
+.lmc .cbox.on .sol { position: absolute; left: 0.3mm; top: -1.4mm; font-style: normal; }
+.labs { float: right; font-size: 9.5pt; color: #444; }
+.labs .numbox { height: 6mm; width: 8mm; margin-left: 1.5mm; display: inline-grid; place-items: center; }
+.lheads { margin: 1mm 0 1.5mm; }
+.lh-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8mm 6mm; font-size: 10.5pt; }
+.lh-list b { display: inline-block; width: 5mm; color: var(--red); }
+.lh-abs { display: flex; flex-wrap: wrap; gap: 1mm 7mm; margin-top: 2mm; font-size: 10.5pt; align-items: center; }
+.lh-abs .numbox { margin-left: 1mm; height: 6.5mm; width: 8mm; display: inline-grid; place-items: center; }
+.lh-abs .pnum { display: inline-grid; place-items: center; width: 4.4mm; height: 4.4mm; border-radius: 50%; border: 0.3mm solid var(--red); color: var(--red); font-size: 7.5pt; font-weight: 800; vertical-align: 0.3mm; }
+.ubt.lfig td:first-child { width: 34mm; }
+.ubt.lfig td { height: 8.5mm; }
 
 /* --- Merkheft --- */
 .mh-area { font-size: 9.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--red); margin: 3mm 0 1.5mm; border-bottom: 0.3mm solid #e5b4b4; padding-bottom: 0.6mm; }

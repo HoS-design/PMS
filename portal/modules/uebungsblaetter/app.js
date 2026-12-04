@@ -114,22 +114,32 @@
     const rng = UB.makeRng(seedText(b));
     const tasks = t.build(state.level, rng);
     const img = solution ? 'MiniHoS_Lob_Pokal' : t.img;
-    let html = '<article class="sheet fach-' + fachOf(t) + (solution ? ' solution' : '') + '">' +
-      '<header class="sh-head"><div><div class="sh-kicker">' + UB.FACH[fachOf(t)] + ' · ' + state.klasse + '. Klasse</div>' +
-      '<h1>' + esc(t.title) + '</h1><div class="sh-meta">' + esc(blattLabel) + '</div></div>' +
-      '<img class="sh-img" src="' + IMG(img) + '" alt=""></header>';
-    if (!solution) html += t.lang === 'en' ? '<div class="sh-name"><span>Name:</span><span class="short">Class:</span><span class="short">Date:</span></div>' : '<div class="sh-name"><span>Name:</span><span class="short">Klasse:</span><span class="short">Datum:</span></div>';
-    tasks.forEach((task, i) => {
-      html += '<section class="task"><h3><span class="nr">' + (i + 1) + '</span>' + esc(task.title) + '</h3>' +
-        (task.instr ? '<p class="instr">' + esc(task.instr) + '</p>' : '') + (solution ? task.sol : task.body) + '</section>';
-    });
-    html += '<div class="sh-spacer"></div>';
-    if (!solution) {
-      html += '<div class="sh-ichkann"><b>Das kannst du jetzt – kreuze an:</b><table>' +
-        t.levels[state.level].ichkann.map(s => '<tr><td>' + esc(s) + '</td><td class="self">☐ sicher&nbsp; ☐ fast&nbsp; ☐ noch nicht</td></tr>').join('') + '</table></div>';
-    }
-    html += '<footer class="sh-foot"><span>chatisthisreal.at/uebungsblaetter</span><span>Code: ' + esc(code) + '</span></footer></article>';
-    return html;
+    // Aufgaben mit newPage beginnen eine neue A4-Seite (z. B. Lesetext auf Seite 1, Fragen auf Seite 2)
+    const pages = [[]];
+    tasks.forEach(task => { if (task.newPage && pages[pages.length - 1].length) pages.push([]); pages[pages.length - 1].push(task); });
+    let nr = 0;
+    return pages.map((list, pi) => {
+      const last = pi === pages.length - 1;
+      const meta = blattLabel + (pages.length > 1 ? ' · Seite ' + (pi + 1) + ' von ' + pages.length : '');
+      let html = '<article class="sheet fach-' + fachOf(t) + (solution ? ' solution' : '') + '">' +
+        '<header class="sh-head"><div><div class="sh-kicker">' + UB.FACH[fachOf(t)] + ' · ' + state.klasse + '. Klasse</div>' +
+        '<h1>' + esc(t.title) + '</h1><div class="sh-meta">' + esc(meta) + '</div></div>' +
+        '<img class="sh-img" src="' + IMG(img) + '" alt=""></header>';
+      if (!solution) html += t.lang === 'en' ? '<div class="sh-name"><span>Name:</span><span class="short">Class:</span><span class="short">Date:</span></div>' : '<div class="sh-name"><span>Name:</span><span class="short">Klasse:</span><span class="short">Datum:</span></div>';
+      list.forEach((task) => {
+        // plain: Baustein ohne Nummer und Überschrift (z. B. der Lesetext über den Aufgaben)
+        if (task.plain) { html += '<section class="task plain">' + (solution ? task.sol : task.body) + '</section>'; return; }
+        html += '<section class="task"><h3><span class="nr">' + (++nr) + '</span>' + esc(task.title) + '</h3>' +
+          (task.instr ? '<p class="instr">' + esc(task.instr) + '</p>' : '') + (solution ? task.sol : task.body) + '</section>';
+      });
+      html += '<div class="sh-spacer"></div>';
+      if (!solution && last) {
+        html += '<div class="sh-ichkann"><b>Das kannst du jetzt – kreuze an:</b><table>' +
+          t.levels[state.level].ichkann.map(s => '<tr><td>' + esc(s) + '</td><td class="self">☐ sicher&nbsp; ☐ fast&nbsp; ☐ noch nicht</td></tr>').join('') + '</table></div>';
+      }
+      html += '<footer class="sh-foot"><span>chatisthisreal.at/uebungsblaetter</span><span>Code: ' + esc(code) + (pages.length > 1 ? ' · ' + (pi + 1) + '/' + pages.length : '') + '</span></footer></article>';
+      return html;
+    }).join('');
   }
 
   // ------------------------------------------------------------------
