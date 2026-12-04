@@ -116,7 +116,8 @@
       daten: 'Daten und Zufall',
       'e-grammar': 'Grammar',
       'e-words': 'Words and phrases',
-      'e-writing': 'Writing'
+      'e-writing': 'Writing',
+      'e-reading': 'Reading'
     },
     FACH: { deutsch: 'Deutsch', mathe: 'Mathematik', englisch: 'Englisch' },
     LEVEL_NAMES: { 1: 'Stufe 1 · leicht', 2: 'Stufe 2 · mittel', 3: 'Stufe 3 · schwer', 4: 'Stufe 4 · Profi' }
