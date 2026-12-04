@@ -14,11 +14,11 @@
       },
       2: {
         ichkann: ['Du unterscheidest richtig, falsch und „steht nicht im Text“.', 'Du findest zu jedem Absatz eine passende Überschrift.'],
-        tasks: [F(K.text('sach')), F(K.rf('sach', 3, true)), F(K.heads('sach')), F(K.q('sach', 1, 2))]
+        tasks: [F(K.text('sach')), F(K.rf('sach', 3, true, ['h'])), F(K.heads('sach')), F(K.q('sach', 1, 2))]
       },
       3: {
         ichkann: ['Du erschließt die Bedeutung von Wörtern aus dem Zusammenhang.', 'Du findest heraus, in welchem Absatz eine Information steht.'],
-        tasks: [F(K.text('sach')), F(K.rf('sach', 5, true)), P(K.heads('sach')), F(K.words('sach', 3)), F(K.q('sach', 3, 2, true))]
+        tasks: [F(K.text('sach')), F(K.rf('sach', 5, true, ['h'])), P(K.heads('sach')), F(K.words('sach', 3)), F(K.q('sach', 3, 2, true))]
       },
       4: {
         ichkann: ['Du ziehst Schlussfolgerungen aus einem längeren Sachtext.', 'Du begründest deine Antworten mit Informationen aus dem Text.'],

@@ -115,8 +115,10 @@
 .lh-abs { display: flex; flex-wrap: wrap; gap: 1mm 7mm; margin-top: 2mm; font-size: 10.5pt; align-items: center; }
 .lh-abs .numbox { margin-left: 1mm; height: 6.5mm; width: 8mm; display: inline-grid; place-items: center; }
 .lh-abs .pnum { display: inline-grid; place-items: center; width: 4.4mm; height: 4.4mm; border-radius: 50%; border: 0.3mm solid var(--red); color: var(--red); font-size: 7.5pt; font-weight: 800; vertical-align: 0.3mm; }
-.ubt.lfig td:first-child { width: 34mm; }
-.ubt.lfig td { height: 8.5mm; }
+.lfigc { margin: 0.5mm 0 1mm; }
+.lf-row { display: flex; align-items: flex-end; gap: 3mm; min-height: 8mm; font-size: 10.5pt; }
+.lf-row b { flex: none; width: 52mm; padding-bottom: 0.6mm; }
+.lf-row .lf-line { flex: 1; border-bottom: 0.3mm solid #8a8a8a; min-height: 7mm; padding-bottom: 0.6mm; }
 
 /* --- Merkheft --- */
 .mh-area { font-size: 9.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--red); margin: 3mm 0 1.5mm; border-bottom: 0.3mm solid #e5b4b4; padding-bottom: 0.6mm; }
