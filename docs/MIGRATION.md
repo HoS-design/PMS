@@ -14,6 +14,7 @@ Alle bisherigen Root-Links bleiben aktiv. Die alten Dateien leiten auf die neuen
 | `/Lernstudio3plan.html` | `/portal/modules/lernstudio3plan/` |
 | `/Speedrunde.html` | `/portal/modules/speedrunde/` |
 | `/ZeitformenQuiz.html` | `/portal/modules/zeitformenquiz/` |
+| `/ZeitformenWerkstatt.html` | `/portal/modules/zeitformen-werkstatt/` |
 | `/memorypassiv.html` | `/portal/modules/memorypassiv/` |
 | `/montessori-wortarten2.html` | `/portal/modules/montessori-wortarten2/` |
 | `/dreiecke.html` | `/portal/modules/dreiecke/` |

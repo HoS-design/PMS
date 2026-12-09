@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zeitformen-Werkstatt • HoS</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/app-layout.css">
+  <style>
+    /* Layout */
+    .hos-stage.two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .hos-stage.one { grid-template-columns: minmax(0, 1fr); }
+    .view[hidden] { display: none !important; }
+
+    /* Lernen: Zeitstrahl */
+    .tl { position: relative; height: 70px; margin: 4px 4px 0; }
+    .tl-caps { display: flex; justify-content: space-between; margin: 0 4px 10px; }
+    .tl-line { position: absolute; left: 0; right: 14px; top: 34px; height: 4px; background: var(--subject-line); border-radius: 4px; }
+    .tl-line::after { content: ""; position: absolute; right: -14px; top: -6px; border: 8px solid transparent; border-left: 14px solid var(--subject-line); }
+    .tl-now { position: absolute; left: 52%; top: 22px; height: 28px; width: 3px; background: var(--subject); transform: translateX(-50%); }
+    .tl-cap { font-size: .74rem; font-weight: 800; color: var(--hos-muted); text-transform: uppercase; letter-spacing: .03em; }
+    .tl-dot { position: absolute; top: 24px; transform: translateX(-50%); width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--subject); background: #fff; cursor: pointer; padding: 0; }
+    .tl-dot span.low { top: 24px; }
+    .tl-dot.active { background: var(--subject); box-shadow: 0 0 0 4px var(--subject-soft); }
+    .tl-dot span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: .72rem; font-weight: 800; color: var(--subject-strong); }
+
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tiles.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tiles.six .tile b { font-size: .9rem; }
+    .tile { text-align: left; border: 2px solid var(--hos-line); background: #fff; border-radius: 12px; padding: 6px 10px; cursor: pointer; }
+    .tile b { display: block; font-size: .98rem; }
+    .tile i { font-style: normal; color: var(--subject-strong); font-weight: 700; font-size: .86rem; }
+    .tile.active { border-color: var(--subject); background: var(--subject-soft); }
+    .terms { margin-top: 8px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: .86rem; }
+    .terms dt { font-weight: 800; color: var(--subject-strong); }
+    .terms dd { margin: 0; }
+
+    .det-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .det-head h2 { margin: 0; font-size: 1.7rem; color: var(--hos-ink); line-height: 1.1; }
+    .lat { background: var(--subject); color: #fff; border-radius: 999px; padding: 2px 12px; font-weight: 800; font-size: 1.05rem; }
+    .alt { color: var(--hos-muted); font-size: .88rem; font-weight: 700; }
+    .formula { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+    .blk { border-radius: 10px; padding: 5px 10px; font-weight: 800; border: 2px solid; font-size: .95rem; }
+    .blk small { display: block; font-weight: 600; font-size: .74rem; opacity: .85; }
+    .b-aux { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .b-main { background: var(--subject-soft); border-color: var(--subject-line); color: var(--subject-strong); }
+    .b-end { background: #f0f9ff; border-color: #7dd3fc; color: #075985; }
+    .plus { font-weight: 900; color: var(--hos-muted); }
+    .det-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .conj { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    .conj td { padding: 3px 8px; border-bottom: 1px solid var(--hos-line); }
+    .conj td:first-child { color: var(--hos-muted); width: 74px; }
+    .conj .aux { color: #c2410c; font-weight: 800; }
+    .conj .main { color: var(--subject-strong); font-weight: 800; }
+    .verbsel { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-weight: 800; }
+    .verbsel select { padding: 4px 8px; }
+    .infobox { font-size: .92rem; display: grid; gap: 6px; align-content: start; }
+    .infobox div b { color: var(--subject-strong); }
+
+    /* Training */
+    .train { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 18px 28px; }
+    .q-kicker { color: var(--hos-muted); font-weight: 800; text-transform: uppercase; font-size: .8rem; letter-spacing: .04em; }
+    .q-text { margin: 0; font-size: clamp(1.4rem, 2.6vw, 2.1rem); font-weight: 800; line-height: 1.25; }
+    .q-text .mark { background: var(--subject-soft); color: var(--subject-strong); border-radius: 8px; padding: 0 6px; }
+    .q-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .q-tag { border-radius: 999px; padding: 4px 14px; font-weight: 800; font-size: 1.05rem; background: #fafaf9; border: 2px solid var(--hos-line); }
+    .q-tag.t { background: var(--subject); border-color: var(--subject); color: #fff; }
+    .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .opts.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .opt { text-align: left; border-radius: 14px; border: 2px solid var(--hos-line); padding: 12px 14px; background: #fff; color: var(--hos-ink); font-weight: 700; font-size: 1.08rem; cursor: pointer; display: flex; gap: 10px; align-items: center; }
+    .opt .k { flex: none; width: 24px; height: 24px; border-radius: 7px; background: #f1f0ef; color: var(--hos-muted); font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; }
+    .opt:hover:not(:disabled) { border-color: var(--subject-line); background: var(--subject-soft); }
+    .opt:disabled { cursor: default; }
+    .opt.sel { border-color: var(--subject); background: var(--subject-soft); }
+    .opt.ok { border-color: #16a34a; background: var(--hos-good-soft); color: var(--hos-good); }
+    .opt.no { border-color: #dc2626; background: var(--hos-bad-soft); color: var(--hos-bad); }
+    .typing { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .typing .pron { font-size: 1.4rem; font-weight: 800; color: var(--hos-muted); }
+    .typing input { font-size: 1.4rem !important; padding: 8px 12px !important; width: min(460px, 100%); font-weight: 700; }
+    .uml { display: flex; gap: 4px; }
+    .uml button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--hos-line); background: #fafaf9; font-weight: 800; cursor: pointer; font-size: 1.05rem; }
+    .typing input.ok { border-color: #16a34a !important; background: var(--hos-good-soft) !important; }
+    .typing input.no { border-color: #dc2626 !important; background: var(--hos-bad-soft) !important; }
+    .streak { display: flex; gap: 3px; }
+    .streak i { width: 10px; height: 10px; border-radius: 50%; background: #eceae8; }
+    .streak i.on { background: var(--subject); }
+
+    /* Test */
+    .tstart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-content: center; padding: 16px 28px; }
+    .tstart h2 { margin: 0 0 6px; font-size: 1.6rem; }
+    .parts { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .parts td { padding: 4px 6px; border-bottom: 1px solid var(--hos-line); }
+    .parts td:last-child { text-align: right; font-weight: 800; white-space: nowrap; }
+    .res { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 10px; }
+    .grade { text-align: center; padding: 6px 0; }
+    .grade .n { font-size: 4rem; font-weight: 900; line-height: 1; color: var(--subject); }
+    .grade .p { font-size: 1.3rem; font-weight: 800; }
+    .scale { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: 6px; }
+    .scale td, .scale th { border: 1px solid var(--hos-line); padding: 2px 6px; text-align: center; }
+    .scale tr.me td { background: var(--subject-soft); font-weight: 800; }
+    .comp td { padding: 4px 6px; border-bottom: 1px solid var(--hos-line); font-size: .9rem; vertical-align: top; }
+    .comp td.r { text-align: right; white-space: nowrap; font-weight: 800; }
+    .wrongs { margin: 6px 0 0; padding-left: 18px; font-size: .88rem; }
+    .wrongs li { margin-bottom: 3px; }
+    .wrongs em { color: var(--hos-good); font-style: normal; font-weight: 800; }
+    .wrongs s { color: var(--hos-bad); }
+    .c-ok { color: var(--hos-good); } .c-mid { color: #b45309; } .c-no { color: var(--hos-bad); }
+
+    @media (max-width: 700px) { .opts { grid-template-columns: 1fr; } .det-grid, .tstart, .res { grid-template-columns: 1fr; } .train { padding: 14px; } }
+  </style>
+</head>
+<body class="hos-app subject-deutsch">
+  <header class="app-header">
+    <div class="brand-row">
+      <img src="/chatisthisreal.png" alt="Logo" class="logo-img" onerror="this.style.display='none'">
+      <div class="brand-title">
+        <div class="badge-main is-deutsch">Deutsch</div>
+        <h1>Zeitformen-Werkstatt</h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="/index.html" class="header-link">Startseite</a>
+    </div>
+  </header>
+
+  <main class="hos-main">
+    <div class="hos-topbar">
+      <div class="hos-steps" id="steps">
+        <button class="hos-step current" data-v="lernen" type="button">1 Lernen</button>
+        <button class="hos-step" data-v="namen" type="button">2 Namen &amp; Regeln</button>
+        <button class="hos-step" data-v="erkennen" type="button">3 Erkennen</button>
+        <button class="hos-step" data-v="bilden" type="button">4 Bilden</button>
+        <button class="hos-step" data-v="test" type="button">5 Test</button>
+      </div>
+      <span class="hos-spacer"></span>
+      <div class="hos-seg" id="levelSeg" title="Basis: 4 Zeitformen · Profi: alle 6">
+        <button type="button" data-l="basis" class="active">Basis (4)</button>
+        <button type="button" data-l="profi">Profi (6)</button>
+      </div>
+      <span class="hos-pill" id="scorePill">Richtig: <b id="score">0</b></span>
+    </div>
+
+    <!-- LERNEN -->
+    <div class="hos-stage two view" id="v-lernen">
+      <section class="hos-panel scroll">
+        <h3 class="hos-panel-title">Der Zeitstrahl</h3>
+        <div class="tl" id="tl">
+          <div class="tl-line"></div><div class="tl-now"></div>
+        </div>
+        <div class="tl-caps"><span class="tl-cap">Vergangenheit</span><span class="tl-cap">jetzt</span><span class="tl-cap">Zukunft</span></div>
+        <div class="tiles" id="tiles"></div>
+        <dl class="terms">
+          <dt>Grundform</dt><dd>= Infinitiv: <i>spielen, gehen</i></dd>
+          <dt>Mittelwort</dt><dd>= Partizip II: <i>gespielt, gegangen</i></dd>
+          <dt>Hilfsverben</dt><dd><i>haben, sein, werden</i></dd>
+          <dt>Personalendung</dt><dd>ich spiel<b>e</b>, du spiel<b>st</b></dd>
+        </dl>
+      </section>
+      <section class="hos-panel scroll" id="detail"></section>
+    </div>
+
+    <!-- TRAINING (Namen / Erkennen / Bilden) -->
+    <div class="hos-stage one view" id="v-train" hidden>
+      <section class="hos-panel train" id="trainBox"></section>
+    </div>
+
+    <!-- TEST -->
+    <div class="hos-stage one view" id="v-test" hidden>
+      <section class="hos-panel scroll" id="testBox"></section>
+    </div>
+
+    <div class="hos-bottombar">
+      <div class="hos-seg" id="modeSeg" hidden>
+        <button type="button" data-m="mc" class="active">Auswählen</button>
+        <button type="button" data-m="type">Schreiben</button>
+      </div>
+      <div class="hos-feedback" id="fb" aria-live="polite">Klick auf eine Zeitform oder einen Punkt am Zeitstrahl.</div>
+      <div class="streak" id="streak" hidden></div>
+      <button class="hos-btn primary" id="nextBtn" type="button">Weiter zum Training →</button>
+    </div>
+  </main>
+
+  <script src="/js/hos-results.js"></script>
+  <script>
+  {
+    const R = HoSResults.init({ app: 'zeitformen-werkstatt', title: 'Zeitformen-Werkstatt' });
+
+    /* ---------- Daten ---------- */
+    const PERS = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie'];
+    const PSHORT = ['ich', 'du', 'er', 'wir', 'ihr', 'sie'];
+    const HABEN = { pr: 'habe hast hat haben habt haben'.split(' '), pt: 'hatte hattest hatte hatten hattet hatten'.split(' ') };
+    const SEIN = { pr: 'bin bist ist sind seid sind'.split(' '), pt: 'war warst war waren wart waren'.split(' ') };
+    const WERDEN = 'werde wirst wird werden werdet werden'.split(' ');
+
+    const T = [
+      { id: 'praes', de: 'Gegenwart', lat: 'Präsens', alt: '', x: 52, low: true, basis: true,
+        rule: 'Verbstamm + Personalendung',
+        blocks: [['main', 'spiel', 'Verbstamm'], ['end', 'e', 'Endung']],
+        signal: 'jetzt, heute, gerade, immer, oft',
+        use: 'Was jetzt passiert oder immer gilt.' },
+      { id: 'praet', de: 'Mitvergangenheit', lat: 'Präteritum', alt: 'auch: Imperfekt, 1. Vergangenheit', x: 24, low: true, basis: true,
+        rule: 'Verbstamm + te + Endung (oder neuer Stammvokal)',
+        blocks: [['main', 'spiel', 'Verbstamm'], ['end', 'te', '+ te'], ['note', 'ging', 'starke Verben: neuer Vokal']],
+        signal: 'gestern, früher, damals, es war einmal',
+        use: 'Erzählzeit: für Geschichten, Märchen, Berichte.' },
+      { id: 'perf', de: 'Vergangenheit', lat: 'Perfekt', alt: 'auch: 2. Vergangenheit', x: 38, basis: true,
+        rule: 'haben/sein (Gegenwart) + Partizip II',
+        blocks: [['aux', 'habe / bin', 'haben/sein in der Gegenwart'], ['main', 'gespielt', 'Partizip II']],
+        signal: 'gestern, letzte Woche, schon',
+        use: 'Sprechzeit: wenn wir mündlich von Vergangenem erzählen.' },
+      { id: 'plusq', de: 'Vorvergangenheit', lat: 'Plusquamperfekt', alt: 'auch: 3. Vergangenheit', x: 9, basis: false,
+        rule: 'haben/sein (Mitvergangenheit) + Partizip II',
+        blocks: [['aux', 'hatte / war', 'haben/sein in der Mitvergangenheit'], ['main', 'gespielt', 'Partizip II']],
+        signal: 'vorher, zuvor, bereits, nachdem',
+        use: 'Was noch vor einem anderen vergangenen Ereignis passiert war.' },
+      { id: 'fut1', de: 'Zukunft', lat: 'Futur I', alt: 'auch: Futur', x: 88, low: true, basis: true,
+        rule: 'werden (Gegenwart) + Infinitiv',
+        blocks: [['aux', 'werde', 'werden in der Gegenwart'], ['main', 'spielen', 'Infinitiv']],
+        signal: 'morgen, bald, nächste Woche, später',
+        use: 'Was in der Zukunft passieren wird.' },
+      { id: 'fut2', de: 'Vorzukunft', lat: 'Futur II', alt: '', x: 70, basis: false,
+        rule: 'werden (Gegenwart) + Partizip II + haben/sein',
+        blocks: [['aux', 'werde', 'werden'], ['main', 'gespielt', 'Partizip II'], ['aux', 'haben / sein', 'Infinitiv von haben/sein']],
+        signal: 'bis morgen, bis dahin, bald schon',
+        use: 'Was in der Zukunft schon abgeschlossen sein wird.' }
+    ];
+    const TB = Object.fromEntries(T.map(t => [t.id, t]));
+
+    function weak(inf, pa) {
+      const s = inf.slice(0, -2), du = /[sßzx]$/.test(s) ? s + 't' : s + 'st';
+      return { inf, pa, aux: 'h', strong: false,
+        pr: [s + 'e', du, s + 't', inf, s + 't', inf],
+        pt: [s + 'te', s + 'test', s + 'te', s + 'ten', s + 'tet', s + 'ten'] };
+    }
+    function strong(inf, pr, pt, pa, aux) { return { inf, pa, aux, strong: true, pr: pr.split(' '), pt: pt.split(' ') }; }
+    const V = [
+      weak('spielen', 'gespielt'), weak('lachen', 'gelacht'), weak('kaufen', 'gekauft'), weak('malen', 'gemalt'),
+      weak('tanzen', 'getanzt'), weak('kochen', 'gekocht'), weak('lernen', 'gelernt'), weak('machen', 'gemacht'),
+      weak('hören', 'gehört'), weak('sagen', 'gesagt'), weak('wohnen', 'gewohnt'), weak('bauen', 'gebaut'),
+      strong('gehen', 'gehe gehst geht gehen geht gehen', 'ging gingst ging gingen gingt gingen', 'gegangen', 's'),
+      strong('laufen', 'laufe läufst läuft laufen lauft laufen', 'lief liefst lief liefen lieft liefen', 'gelaufen', 's'),
+      strong('essen', 'esse isst isst essen esst essen', 'aß aßest|aßt aß aßen aßt aßen', 'gegessen', 'h'),
+      strong('trinken', 'trinke trinkst trinkt trinken trinkt trinken', 'trank trankst trank tranken trankt tranken', 'getrunken', 'h'),
+      strong('schlafen', 'schlafe schläfst schläft schlafen schlaft schlafen', 'schlief schliefst schlief schliefen schlieft schliefen', 'geschlafen', 'h'),
+      strong('singen', 'singe singst singt singen singt singen', 'sang sangst sang sangen sangt sangen', 'gesungen', 'h'),
+      strong('lesen', 'lese liest liest lesen lest lesen', 'las lasest|last las lasen last lasen', 'gelesen', 'h'),
+      strong('schreiben', 'schreibe schreibst schreibt schreiben schreibt schreiben', 'schrieb schriebst schrieb schrieben schriebt schrieben', 'geschrieben', 'h'),
+      strong('fahren', 'fahre fährst fährt fahren fahrt fahren', 'fuhr fuhrst fuhr fuhren fuhrt fuhren', 'gefahren', 's'),
+      strong('fliegen', 'fliege fliegst fliegt fliegen fliegt fliegen', 'flog flogst flog flogen flogt flogen', 'geflogen', 's'),
+      strong('schwimmen', 'schwimme schwimmst schwimmt schwimmen schwimmt schwimmen', 'schwamm schwammst schwamm schwammen schwammt schwammen', 'geschwommen', 's'),
+      strong('sehen', 'sehe siehst sieht sehen seht sehen', 'sah sahst sah sahen saht sahen', 'gesehen', 'h'),
+      strong('finden', 'finde findest findet finden findet finden', 'fand fandest|fandst fand fanden fandet fanden', 'gefunden', 'h'),
+      strong('kommen', 'komme kommst kommt kommen kommt kommen', 'kam kamst kam kamen kamt kamen', 'gekommen', 's'),
+      strong('springen', 'springe springst springt springen springt springen', 'sprang sprangst sprang sprangen sprangt sprangen', 'gesprungen', 's'),
+      strong('helfen', 'helfe hilfst hilft helfen helft helfen', 'half halfst half halfen halft halfen', 'geholfen', 'h'),
+      strong('rufen', 'rufe rufst ruft rufen ruft rufen', 'rief riefst rief riefen rieft riefen', 'gerufen', 'h'),
+      strong('bleiben', 'bleibe bleibst bleibt bleiben bleibt bleiben', 'blieb bliebst blieb blieben bliebt blieben', 'geblieben', 's'),
+      strong('nehmen', 'nehme nimmst nimmt nehmen nehmt nehmen', 'nahm nahmst nahm nahmen nahmt nahmen', 'genommen', 'h'),
+      strong('geben', 'gebe gibst gibt geben gebt geben', 'gab gabst gab gaben gabt gaben', 'gegeben', 'h'),
+      strong('sprechen', 'spreche sprichst spricht sprechen sprecht sprechen', 'sprach sprachst sprach sprachen spracht sprachen', 'gesprochen', 'h')
+    ];
+    const VB = Object.fromEntries(V.map(v => [v.inf, v]));
+
+    const SENT = {
+      praes: ['Die Katze schläft auf dem Sofa.', 'Wir spielen im Schnee.', 'Lena liest ein spannendes Buch.', 'Du hilfst deiner Oma.', 'Der Bus hält vor der Schule.', 'Ich trinke heißen Tee.', 'Ihr lacht über den Witz.'],
+      praet: ['Der Ritter kämpfte gegen den Drachen.', 'Es war einmal ein König.', 'Tom lief schnell nach Hause.', 'Wir sangen ein Weihnachtslied.', 'Die Kinder bauten eine Sandburg.', 'Plötzlich klingelte das Telefon.', 'Sie fand einen alten Schlüssel.'],
+      perf: ['Ich habe meine Hausübung gemacht.', 'Wir sind nach Graz gefahren.', 'Max ist vom Baum gefallen.', 'Hast du das Buch gelesen?', 'Die Klasse hat ein Lied gesungen.', 'Der Vogel ist weggeflogen.', 'Ihr habt laut gelacht.'],
+      plusq: ['Ich hatte meine Jause vergessen.', 'Der Zug war schon abgefahren.', 'Sie hatte den Kuchen schon gegessen.', 'Wir waren vorher im Kino gewesen.', 'Du hattest den Schlüssel verloren.', 'Die Gäste waren schon gegangen.'],
+      fut1: ['Morgen werde ich lange schlafen.', 'Wir werden ans Meer fahren.', 'Du wirst staunen!', 'Nächste Woche werden wir Kekse backen.', 'Es wird bald schneien.', 'Ihr werdet die Schularbeit schaffen.'],
+      fut2: ['Bis morgen werde ich das Buch gelesen haben.', 'Um acht Uhr wird der Film begonnen haben.', 'Bald werden wir das Rätsel gelöst haben.', 'Bis Sonntag wird sie nach Wien gefahren sein.', 'Bis Mittag werdet ihr die Arbeit erledigt haben.', 'Nächstes Jahr wirst du die Prüfung bestanden haben.']
+    };
+
+    /* ---------- Hilfen ---------- */
+    const $ = s => document.querySelector(s);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rnd = a => a[Math.floor(Math.random() * a.length)];
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const tname = t => t.de + ' (' + t.lat + ')';
+    const first = s => s.split('|')[0];
+
+    // alle akzeptierten Formen (ohne Personalpronomen)
+    function forms(v, tid, p) {
+      const A = v.aux === 's' ? SEIN : HABEN, auxInf = v.aux === 's' ? 'sein' : 'haben';
+      const opts = { praes: v.pr[p], praet: v.pt[p] }[tid];
+      if (opts) return opts.split('|');
+      return [{ perf: A.pr[p] + ' ' + v.pa, plusq: A.pt[p] + ' ' + v.pa, fut1: WERDEN[p] + ' ' + v.inf, fut2: WERDEN[p] + ' ' + v.pa + ' ' + auxInf }[tid]];
+    }
+    const form = (v, tid, p) => forms(v, tid, p)[0];
+
+    // typische Fehlerformen
+    function wrongForms(v, tid, p) {
+      const out = [];
+      const other = v.aux === 's' ? HABEN : SEIN, otherInf = v.aux === 's' ? 'haben' : 'sein';
+      const s = v.inf.slice(0, -2);
+      if (tid === 'perf') out.push(other.pr[p] + ' ' + v.pa, HABEN.pr[p] + ' ge' + s + 't');
+      if (tid === 'plusq') out.push(other.pt[p] + ' ' + v.pa, (v.aux === 's' ? SEIN : HABEN).pr[p] + ' ' + v.pa);
+      if (tid === 'fut2') out.push(WERDEN[p] + ' ' + v.pa + ' ' + otherInf, WERDEN[p] + ' ' + v.inf + ' ' + (v.aux === 's' ? 'sein' : 'haben'));
+      if (tid === 'fut1') out.push(WERDEN[(p + 1) % 6] + ' ' + v.inf, (p === 0 ? 'wurde' : p === 1 ? 'wurdest' : p === 2 ? 'wurde' : p === 4 ? 'wurdet' : 'wurden') + ' ' + v.inf);
+      if (tid === 'praet' && v.strong) out.push(s + ['te', 'test', 'te', 'ten', 'tet', 'ten'][p]);
+      const reg = s + ['e', /[sßzx]$/.test(s) ? 't' : 'st', 't', 'en', 't', 'en'][p];
+      if (tid === 'praes' && v.strong && first(v.pr[p]) !== reg) out.push(reg);
+      return out;
+    }
+
+    /* ---------- Zustand ---------- */
+    let level = R.load('level', 'basis');
+    let view = 'lernen', sel = 'praes', mode = 'mc';
+    let score = 0, streak = 0;
+    const errT = {};            // Fehler je Zeitform (adaptiv)
+    let retry = [];             // falsch beantwortete Aufgaben kommen wieder
+    let q = null, answered = false, count = 0;
+
+    const active = () => T.filter(t => level === 'profi' || t.basis);
+    function pickT() {
+      const ts = active(); let sum = 0;
+      const w = ts.map(t => { const x = 1 + 2 * (errT[t.id] || 0); sum += x; return x; });
+      let r = Math.random() * sum;
+      for (let i = 0; i < ts.length; i++) { r -= w[i]; if (r <= 0) return ts[i]; }
+      return ts[0];
+    }
+
+    /* ---------- Aufgaben-Generatoren ---------- */
+    function mcFrom(correct, pool, n) {
+      const wrong = shuffle([...new Set(pool.filter(x => x !== correct))]).slice(0, n - 1);
+      return shuffle([correct, ...wrong]);
+    }
+
+    const TERMS = [
+      ['Wie heißt die Grundform eines Verbs mit Fachwort?', 'Infinitiv', ['Partizip II', 'Präsens', 'Personalendung']],
+      ['Wie heißt das Mittelwort der Vergangenheit (z. B. gespielt) mit Fachwort?', 'Partizip II', ['Infinitiv', 'Präteritum', 'Perfekt']],
+      ['Welche drei Hilfsverben brauchst du für die Zeitformen?', 'haben, sein, werden', ['haben, machen, tun', 'sein, gehen, werden', 'können, sollen, wollen']],
+      ['Welche Zeitform nennt man auch „Erzählzeit“?', 'Präteritum', ['Perfekt', 'Präsens', 'Futur I']]
+    ];
+
+    function qNamen(forceType) {
+      const ts = active(), t = pickT();
+      const type = forceType || rnd(['de2lat', 'lat2de', 'ex2name', 'rule2lat', 'lat2rule', 'de2lat', 'lat2de', 'term']);
+      if (type === 'term') {
+        const it = rnd(TERMS);
+        return { kind: 'mc', area: 'Namen', kicker: 'Fachwörter', html: esc(it[0]), opts: shuffle([it[1], ...it[2]]), ok: it[1], expl: 'Richtig ist: ' + it[1] + '.' };
+      }
+      if (type === 'de2lat') return { kind: 'mc', area: 'Namen', tid: t.id, kicker: 'Deutsch → Latein', html: 'Wie heißt die <span class="mark">' + esc(t.de) + '</span> mit dem lateinischen Namen?', opts: mcFrom(t.lat, ts.map(x => x.lat), Math.min(4, ts.length)), ok: t.lat, expl: t.de + ' = ' + t.lat + '.' };
+      if (type === 'lat2de') return { kind: 'mc', area: 'Namen', tid: t.id, kicker: 'Latein → Deutsch', html: 'Wie heißt <span class="mark">' + esc(t.lat) + '</span> auf Deutsch?', opts: mcFrom(t.de, ts.map(x => x.de), Math.min(4, ts.length)), ok: t.de, expl: t.lat + ' = ' + t.de + '.' };
+      if (type === 'ex2name') {
+        const v = rnd(V), p = Math.floor(Math.random() * 6);
+        return { kind: 'mc', area: 'Namen', tid: t.id, kicker: 'Beispiel → Name', html: 'Welche Zeitform ist <span class="mark">' + esc(PSHORT[p] + ' ' + form(v, t.id, p)) + '</span>?', opts: mcFrom(tname(t), ts.map(tname), Math.min(4, ts.length)), ok: tname(t), expl: PSHORT[p] + ' ' + form(v, t.id, p) + ' = ' + tname(t) + ': ' + t.rule + '.' };
+      }
+      if (type === 'rule2lat') return { kind: 'mc', area: 'Regeln', tid: t.id, kicker: 'Bildung → Name', html: 'Welche Zeitform wird so gebildet?<br><span class="mark">' + esc(t.rule) + '</span>', opts: mcFrom(tname(t), ts.map(tname), Math.min(4, ts.length)), ok: tname(t), expl: t.rule + ' → ' + tname(t) + '.' };
+      return { kind: 'mc', area: 'Regeln', tid: t.id, kicker: 'Name → Bildung', html: 'Wie bildet man <span class="mark">' + esc(tname(t)) + '</span>?', opts: mcFrom(t.rule, ts.map(x => x.rule), Math.min(4, ts.length)), ok: t.rule, expl: tname(t) + ': ' + t.rule + '.' };
+    }
+
+    function qErkennen() {
+      const ts = active(), t = pickT(), s = rnd(SENT[t.id]);
+      return { kind: 'mc', area: 'Erkennen', tid: t.id, kicker: 'Welche Zeitform ist das?', html: esc(s), opts: ts.map(tname), keep: true, ok: tname(t), expl: 'Das ist ' + tname(t) + ': ' + t.rule + '.' };
+    }
+
+    function explainForm(v, t, p) {
+      let e = PSHORT[p] + ' ' + form(v, t.id, p) + ' – ' + tname(t) + ': ' + t.rule + '.';
+      if (['perf', 'plusq', 'fut2'].includes(t.id)) e += v.aux === 's' ? ' ' + v.inf + ' ist eine Bewegung/Veränderung → sein.' : ' ' + v.inf + ' → haben.';
+      if (t.id === 'praet' && v.strong) e += ' ' + v.inf + ' ist ein starkes Verb: der Vokal ändert sich.';
+      return e;
+    }
+    function qBilden(asType) {
+      const ts = active(), t = pickT(), v = rnd(V), p = Math.floor(Math.random() * 6);
+      const ok = form(v, t.id, p);
+      const head = '<div class="q-tags"><span class="q-tag">' + esc(PERS[p]) + '</span><span class="q-tag">' + esc(v.inf) + '</span><span class="q-tag t">' + esc(tname(t)) + '</span></div>';
+      if (asType) return { kind: 'type', area: 'Bilden', tid: t.id, kicker: 'Schreib die Verbform', html: head, pron: PSHORT[p], accept: forms(v, t.id, p), ok, expl: explainForm(v, t, p) };
+      const pool = [...wrongForms(v, t.id, p), ...shuffle(ts.filter(x => x.id !== t.id)).map(x => form(v, x.id, p))];
+      const opts = shuffle([ok, ...[...new Set(pool)].filter(x => x !== ok).slice(0, 2)]);
+      return { kind: 'mc', area: 'Bilden', tid: t.id, kicker: 'Welche Form ist richtig?', html: head, opts: opts.map(o => PSHORT[p] + ' ' + o), ok: PSHORT[p] + ' ' + ok, expl: explainForm(v, t, p) };
+    }
+
+    function qHatIst() {
+      const v = rnd(V.filter(x => x.strong || Math.random() < .3)), p = Math.floor(Math.random() * 6);
+      const ok = (v.aux === 's' ? SEIN : HABEN).pr[p], no = (v.aux === 's' ? HABEN : SEIN).pr[p];
+      return { kind: 'mc', area: 'hat/ist', tid: 'perf', kicker: 'haben oder sein?', html: esc(PSHORT[p]) + ' ____ ' + esc(v.pa) + ' <span class="hos-muted" style="font-size:.6em">(' + esc(v.inf) + ')</span>', opts: shuffle([ok, no]), ok, expl: PSHORT[p] + ' ' + ok + ' ' + v.pa + (v.aux === 's' ? ' – Bewegung/Veränderung → sein.' : ' – die meisten Verben → haben.') };
+    }
+
+    /* ---------- Lernen ---------- */
+    function renderLernen() {
+      const ts = active();
+      if (!ts.some(t => t.id === sel)) sel = 'praes';
+      $('#tl').querySelectorAll('.tl-dot').forEach(d => d.remove());
+      ts.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'tl-dot' + (t.id === sel ? ' active' : '');
+        b.style.left = t.x + '%'; b.title = tname(t);
+        b.innerHTML = '<span' + (t.low ? ' class="low"' : '') + '>' + esc(t.lat) + '</span>';
+        b.addEventListener('click', () => { sel = t.id; renderLernen(); });
+        $('#tl').appendChild(b);
+      });
+      $('#tiles').classList.toggle('six', ts.length > 4);
+      $('#tiles').innerHTML = ts.map(t => '<button type="button" class="tile' + (t.id === sel ? ' active' : '') + '" data-t="' + t.id + '"><b>' + esc(t.de) + '</b><i>' + esc(t.lat) + '</i></button>').join('');
+      const t = TB[sel], vname = R.load('verb', 'gehen'), v = VB[vname] || VB.gehen;
+      const blocks = t.blocks.map(b => b[0] === 'note'
+        ? '<span class="hos-muted" style="font-weight:700">(' + esc(b[2]) + ': <b>' + esc(b[1]) + '</b>)</span>'
+        : '<span class="blk b-' + b[0] + '">' + esc(b[1]) + '<small>' + esc(b[2]) + '</small></span>').join('<span class="plus">+</span>');
+      const rows = PERS.map((pp, p) => {
+        const f = form(v, t.id, p).split(' ');
+        let html;
+        if (f.length === 1) html = '<span class="main">' + esc(f[0]) + '</span>';
+        else if (t.id === 'fut2') html = '<span class="aux">' + esc(f[0]) + '</span> <span class="main">' + esc(f[1]) + '</span> <span class="aux">' + esc(f[2]) + '</span>';
+        else html = '<span class="aux">' + esc(f[0]) + '</span> <span class="main">' + esc(f[1]) + '</span>';
+        return '<tr><td>' + esc(pp) + '</td><td>' + html + '</td></tr>';
+      }).join('');
+      $('#detail').innerHTML =
+        '<div class="det-head"><h2>' + esc(t.de) + '</h2><span class="lat">' + esc(t.lat) + '</span>' + (t.alt ? '<span class="alt">' + esc(t.alt) + '</span>' : '') + (t.basis ? '' : '<span class="hos-pill warn">Profi</span>') + '</div>' +
+        '<div class="formula">' + blocks + '</div>' +
+        '<div class="det-grid"><div>' +
+        '<div class="verbsel">Verb: <select id="verbSel">' + V.map(x => '<option' + (x.inf === v.inf ? ' selected' : '') + '>' + x.inf + '</option>').join('') + '</select></div>' +
+        '<table class="conj">' + rows + '</table></div>' +
+        '<div class="infobox">' +
+        '<div class="hos-merke"><b>Bildung:</b> ' + esc(t.rule) + '</div>' +
+        '<div><b>Wann?</b> ' + esc(t.use) + '</div>' +
+        '<div><b>Signalwörter:</b> ' + esc(t.signal) + '</div>' +
+        '<div><b>Beispielsatz:</b> <i>' + esc(SENT[t.id][0]) + '</i></div>' +
+        (['perf', 'plusq', 'fut2'].includes(t.id) ? '<div class="hos-merke"><b>haben oder sein?</b> Bewegung von A nach B oder Veränderung (gehen, fahren, einschlafen) → <b>sein</b>. Fast alle anderen → <b>haben</b>.</div>' : '') +
+        (t.id === 'praet' ? '<div class="hos-merke"><b>schwach:</b> spielen → spiel<b>te</b> · <b>stark:</b> gehen → g<b>i</b>ng, finden → f<b>a</b>nd</div>' : '') +
+        '</div></div>';
+      $('#verbSel').addEventListener('change', e => { R.save('verb', e.target.value); renderLernen(); });
+      $('#fb').className = 'hos-feedback';
+      $('#fb').textContent = 'Wähl ein anderes Verb und schau, wie sich die Formen ändern.';
+    }
+    $('#tiles').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) { sel = b.dataset.t; renderLernen(); } });
+
+    /* ---------- Training ---------- */
+    function newQuestion() {
+      answered = false; count++;
+      if (retry.length && count % 3 === 0) { q = retry.shift(); if (!q.keep) q.opts = q.opts ? shuffle(q.opts) : q.opts; }
+      else if (view === 'namen') q = qNamen();
+      else if (view === 'erkennen') q = qErkennen();
+      else q = Math.random() < .15 && mode === 'mc' ? qHatIst() : qBilden(mode === 'type');
+      renderQ($('#trainBox'), q, false);
+      $('#fb').className = 'hos-feedback';
+      $('#fb').textContent = q.kind === 'type' ? 'Schreib die Form ohne Pronomen und drück Enter.' : 'Klick die richtige Antwort oder drück 1–' + q.opts.length + '.';
+      $('#nextBtn').textContent = 'Überspringen';
+    }
+
+    function renderQ(box, qq, testMode) {
+      let h = '<div class="q-kicker">' + esc(qq.kicker) + '</div><div class="q-text">' + qq.html + '</div>';
+      if (qq.kind === 'mc') {
+        h += '<div class="opts' + (qq.opts.length === 2 || qq.opts.length === 4 ? ' c2' : '') + '">' +
+          qq.opts.map((o, i) => '<button type="button" class="opt" data-i="' + i + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>').join('') + '</div>';
+      } else {
+        h += '<div class="typing"><span class="pron">' + esc(qq.pron) + '</span><input type="text" id="typeIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbform">' +
+          '<div class="uml">' + ['ä', 'ö', 'ü', 'ß'].map(c => '<button type="button" data-c="' + c + '">' + c + '</button>').join('') + '</div></div>';
+      }
+      box.innerHTML = (testMode || '') + h;
+      box.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => (testMode ? testPick : pick)(+b.dataset.i)));
+      const inp = box.querySelector('#typeIn');
+      if (inp) {
+        inp.focus();
+        box.querySelectorAll('.uml button').forEach(b => b.addEventListener('click', () => {
+          const s = inp.selectionStart ?? inp.value.length;
+          inp.value = inp.value.slice(0, s) + b.dataset.c + inp.value.slice(inp.selectionEnd ?? s);
+          inp.focus(); inp.setSelectionRange(s + 1, s + 1);
+        }));
+      }
+    }
+
+    const norm = s => s.toLowerCase().replace(/[.!?,]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(ich|du|er|sie|es|wir|ihr|er\/sie\/es) /, '');
+    const typedOk = (val, qq) => qq.accept.map(a => a.toLowerCase()).includes(norm(val));
+
+    function finish(ok) {
+      answered = true;
+      R.answer(ok, q.area);
+      if (q.tid) errT[q.tid] = Math.max(0, (errT[q.tid] || 0) + (ok ? -1 : 1));
+      if (ok) { score++; streak++; } else { streak = 0; retry.push(q); }
+      $('#score').textContent = score;
+      $('#streak').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < streak % 11 ? 'on' : '') + '"></i>').join('');
+      if (streak === 10) { R.done(view === 'namen' ? 'Namen & Regeln: 10 in Folge' : view === 'erkennen' ? 'Erkennen: 10 in Folge' : 'Bilden: 10 in Folge'); }
+      $('#fb').className = 'hos-feedback ' + (ok ? 'good' : 'bad');
+      $('#fb').textContent = (ok ? (streak >= 10 ? '10 in Folge – stark! ' : 'Richtig! ') : 'Leider falsch. ') + q.expl;
+      $('#nextBtn').textContent = 'Weiter →';
+    }
+    function pick(i) {
+      if (answered) return;
+      const btns = [...$('#trainBox').querySelectorAll('.opt')];
+      const ok = q.opts[i] === q.ok;
+      btns.forEach((b, j) => { b.disabled = true; if (q.opts[j] === q.ok) b.classList.add('ok'); });
+      if (!ok) btns[i].classList.add('no');
+      finish(ok);
+    }
+    function checkTyped() {
+      const inp = $('#typeIn'); if (!inp || answered) return;
+      if (!inp.value.trim()) { inp.focus(); return; }
+      const ok = typedOk(inp.value, q);
+      inp.classList.add(ok ? 'ok' : 'no'); inp.readOnly = true;
+      finish(ok);
+      if (!ok) $('#fb').textContent = 'Leider falsch. Richtig: ' + q.expl;
+    }
+
+    /* ---------- Test ---------- */
+    const PARTS = [
+      { id: 'A', name: 'Namen zuordnen', n: 6, comp: 'Du kennst die deutschen und lateinischen Namen der Zeitformen.' },
+      { id: 'B', name: 'Bildungsregeln', n: 4, comp: 'Du kannst erklären, wie die Zeitformen gebildet werden.' },
+      { id: 'C', name: 'Zeitform erkennen', n: 8, comp: 'Du kannst Zeitformen in Sätzen erkennen.' },
+      { id: 'D', name: 'Richtige Form wählen', n: 6, comp: 'Du kannst die richtige Verbform auswählen.' },
+      { id: 'E', name: 'Formen selbst schreiben', n: 8, comp: 'Du kannst Verbformen in allen Zeitformen selbst bilden.' },
+      { id: 'F', name: 'haben oder sein', n: 4, comp: 'Du kennst den Unterschied zwischen haben und sein bei der Vergangenheit.' }
+    ];
+    const TOTAL = PARTS.reduce((s, p) => s + p.n, 0);
+    const GRADES = [[90, 1, 'Sehr gut'], [80, 2, 'Gut'], [65, 3, 'Befriedigend'], [50, 4, 'Genügend'], [0, 5, 'Nicht genügend']];
+    let test = null;
+
+    function buildTest() {
+      const qs = [], seen = new Set();
+      const add = (part, gen) => {
+        for (let k = 0, tries = 0; k < part.n && tries < 200; tries++) {
+          const x = gen(k); const key = x.html + '|' + (x.ok || '');
+          if (seen.has(key)) continue;
+          seen.add(key); x.part = part.id; qs.push(x); k++;
+        }
+      };
+      // gleichmäßig über die Zeitformen verteilen
+      const cyc = k => { const ts = active(); return ts[k % ts.length]; };
+      add(PARTS[0], k => { const t = cyc(k); const ts = active(); return k % 2
+        ? { kind: 'mc', kicker: 'Latein → Deutsch', html: 'Wie heißt <span class="mark">' + esc(t.lat) + '</span> auf Deutsch?', opts: mcFrom(t.de, ts.map(x => x.de), 4), ok: t.de }
+        : { kind: 'mc', kicker: 'Deutsch → Latein', html: 'Wie heißt die <span class="mark">' + esc(t.de) + '</span> mit dem lateinischen Namen?', opts: mcFrom(t.lat, ts.map(x => x.lat), 4), ok: t.lat }; });
+      add(PARTS[1], k => { const t = cyc(k + 1); const ts = active(); return k % 2
+        ? { kind: 'mc', kicker: 'Bildung → Name', html: 'Welche Zeitform wird so gebildet?<br><span class="mark">' + esc(t.rule) + '</span>', opts: mcFrom(tname(t), ts.map(tname), 4), ok: tname(t) }
+        : { kind: 'mc', kicker: 'Name → Bildung', html: 'Wie bildet man <span class="mark">' + esc(tname(t)) + '</span>?', opts: mcFrom(t.rule, ts.map(x => x.rule), 4), ok: t.rule }; });
+      add(PARTS[2], k => { const t = cyc(k), s = rnd(SENT[t.id]); return { kind: 'mc', kicker: 'Welche Zeitform ist das?', html: esc(s), opts: active().map(tname), ok: tname(t) }; });
+      const formQ = (k, typed) => {
+        const t = cyc(k + (typed ? 2 : 1)), v = rnd(V), p = Math.floor(Math.random() * 6), ok = form(v, t.id, p);
+        const head = '<div class="q-tags"><span class="q-tag">' + esc(PERS[p]) + '</span><span class="q-tag">' + esc(v.inf) + '</span><span class="q-tag t">' + esc(tname(t)) + '</span></div>';
+        if (typed) return { kind: 'type', kicker: 'Schreib die Verbform', html: head, pron: PSHORT[p], accept: forms(v, t.id, p), ok };
+        const pool = [...wrongForms(v, t.id, p), ...shuffle(active().filter(x => x.id !== t.id)).map(x => form(v, x.id, p))];
+        const opts = shuffle([ok, ...[...new Set(pool)].filter(x => x !== ok).slice(0, 2)]);
+        return { kind: 'mc', kicker: 'Welche Form ist richtig?', html: head, opts: opts.map(o => PSHORT[p] + ' ' + o), ok: PSHORT[p] + ' ' + ok };
+      };
+      add(PARTS[3], k => formQ(k, false));
+      add(PARTS[4], k => formQ(k, true));
+      add(PARTS[5], () => qHatIst());
+      return qs;
+    }
+
+    function renderTestStart() {
+      const ts = active();
+      $('#testBox').innerHTML =
+        '<div class="tstart"><div>' +
+        '<h2>Der große Zeitformen-Test</h2>' +
+        '<p>' + TOTAL + ' Aufgaben · ' + TOTAL + ' Punkte · Stufe <b>' + (level === 'profi' ? 'Profi (6 Zeitformen)' : 'Basis (4 Zeitformen)') + '</b></p>' +
+        '<p class="hos-muted">Geprüft werden: ' + esc(ts.map(t => t.de + ' / ' + t.lat).join(', ')) + '.<br>Während des Tests gibt es keine Rückmeldung. Am Ende siehst du deine Note und alle Fehler.</p>' +
+        '<label style="font-weight:800;display:flex;gap:8px;align-items:center;margin:10px 0">Dein Name: <input type="text" id="tName" maxlength="40" value="' + esc(R.name()) + '" placeholder="Vor- und Nachname"></label>' +
+        '<button class="hos-btn primary" id="tGo" type="button" style="font-size:1.1rem;padding:10px 20px">Test starten</button>' +
+        '<p class="hos-muted" style="font-size:.85rem">Stufe oben rechts umschalten: Basis oder Profi.</p>' +
+        '</div><div><table class="parts">' + PARTS.map(p => '<tr><td><b>' + p.id + '</b> ' + esc(p.name) + '</td><td>' + p.n + ' P</td></tr>').join('') +
+        '<tr><td><b>Gesamt</b></td><td>' + TOTAL + ' P</td></tr></table>' +
+        '<table class="scale"><tr><th>Note</th><th>Punkte</th></tr>' + gradeRows() + '</table></div></div>';
+      $('#tGo').addEventListener('click', startTest);
+      $('#fb').className = 'hos-feedback';
+      $('#fb').textContent = 'Tipp: Wiederhole vorher die Bereiche 2–4, bis du 10 in Folge schaffst.';
+      $('#nextBtn').hidden = true;
+    }
+    function minPts(pct) { return Math.ceil(TOTAL * pct / 100); }
+    function gradeRows(mine) {
+      return GRADES.map((g, i) => {
+        const lo = minPts(g[0]), hi = i === 0 ? TOTAL : minPts(GRADES[i - 1][0]) - 1;
+        return '<tr' + (mine === g[1] ? ' class="me"' : '') + '><td>' + g[1] + ' – ' + g[2] + '</td><td>' + lo + '–' + hi + '</td></tr>';
+      }).join('');
+    }
+    function startTest() {
+      const n = $('#tName').value.trim();
+      test = { qs: buildTest(), i: 0, ans: [], name: n };
+      $('#nextBtn').hidden = false;
+      showTestQ();
+    }
+    function showTestQ() {
+      const qq = test.qs[test.i], part = PARTS.find(p => p.id === qq.part);
+      const top = '<div class="hos-topbar" style="border:0;padding:0 0 10px;margin-bottom:6px;border-bottom:1px solid var(--hos-line);border-radius:0">' +
+        '<span class="hos-label">Aufgabe ' + (test.i + 1) + ' / ' + test.qs.length + '</span>' +
+        '<div class="hos-progress" style="width:260px"><span style="width:' + (test.i / test.qs.length * 100) + '%"></span></div>' +
+        '<span class="hos-pill">Teil ' + part.id + ': ' + esc(part.name) + '</span></div>';
+      const box = $('#testBox');
+      box.classList.add('train');
+      renderQ(box, qq, top);
+      test.choice = null;
+      $('#nextBtn').textContent = test.i === test.qs.length - 1 ? 'Test abgeben' : 'Weiter →';
+      $('#fb').className = 'hos-feedback';
+      $('#fb').textContent = qq.kind === 'type' ? 'Schreib die Form ohne Pronomen.' : 'Wähle eine Antwort. Du kannst sie ändern, bis du auf Weiter klickst.';
+    }
+    function testPick(i) {
+      test.choice = i;
+      $('#testBox').querySelectorAll('.opt').forEach((b, j) => b.classList.toggle('sel', j === i));
+    }
+    function testNext() {
+      const qq = test.qs[test.i];
+      let given, ok;
+      if (qq.kind === 'type') { given = ($('#typeIn').value || '').trim(); if (!given) { $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = 'Bitte schreib eine Antwort.'; $('#typeIn').focus(); return; } ok = typedOk(given, qq); given = qq.pron + ' ' + norm(given); }
+      else { if (test.choice === null) { $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = 'Bitte wähle zuerst eine Antwort.'; return; } given = qq.opts[test.choice]; ok = given === qq.ok; }
+      test.ans.push({ ok, given });
+      if (++test.i < test.qs.length) showTestQ(); else showResult();
+    }
+    function showResult() {
+      const pts = test.ans.filter(a => a.ok).length, pct = Math.round(pts / TOTAL * 100);
+      const g = GRADES.find(x => pts >= minPts(x[0]));
+      const per = PARTS.map(p => { const idx = test.qs.map((x, i) => x.part === p.id ? i : -1).filter(i => i >= 0); return { p, r: idx.filter(i => test.ans[i].ok).length, n: idx.length }; });
+      const wrong = test.qs.map((x, i) => ({ x, a: test.ans[i] })).filter(o => !o.a.ok);
+      const plain = h => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const wtxt = o => { const pr = o.x.kind === 'type' ? o.x.pron + ' ' : ''; return o.x.part + ': ' + plain(o.x.html) + ' → ' + o.a.given + ' (richtig: ' + pr + o.x.ok + ')'; };
+      R.round({ score: pts, total: TOTAL, label: (test.name ? test.name + ' · ' : '') + 'Test ' + (level === 'profi' ? 'Profi' : 'Basis') + ' · Note ' + g[1], wrong: wrong.map(wtxt) });
+      if (g[1] <= 2) R.done('Test ' + (level === 'profi' ? 'Profi' : 'Basis') + ' bestanden (Note ' + g[1] + ')');
+      const tone = (r, n) => { const q2 = n ? r / n : 0; return q2 >= .8 ? 'c-ok' : q2 >= .5 ? 'c-mid' : 'c-no'; };
+      const box = $('#testBox'); box.classList.remove('train');
+      box.innerHTML = '<div class="res"><div>' +
+        '<div class="grade"><div class="hos-muted" style="font-weight:800">' + esc(test.name || 'Ergebnis') + ' · ' + (level === 'profi' ? 'Profi' : 'Basis') + '</div><div class="n">' + g[1] + '</div><div class="p">' + esc(g[2]) + '</div><div>' + pts + ' von ' + TOTAL + ' Punkten (' + pct + ' %)</div></div>' +
+        '<table class="scale"><tr><th>Note</th><th>Punkte</th></tr>' + gradeRows(g[1]) + '</table>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="hos-btn primary" id="tAgain" type="button">Neuer Test</button><button class="hos-btn soft" id="tRes" type="button">Meine Ergebnisse</button></div>' +
+        '</div><div>' +
+        '<h3 class="hos-panel-title">Das kannst du</h3><table class="comp" style="width:100%">' +
+        per.map(o => '<tr><td>' + esc(o.p.comp) + '</td><td class="r ' + tone(o.r, o.n) + '">' + o.r + ' / ' + o.n + '</td></tr>').join('') + '</table>' +
+        (wrong.length ? '<h3 class="hos-panel-title" style="margin-top:10px">Deine Fehler (' + wrong.length + ')</h3><ul class="wrongs">' +
+          wrong.map(o => '<li><b>' + o.x.part + '</b> ' + esc(plain(o.x.html)) + ' <s>' + esc(o.a.given) + '</s> → <em>' + esc((o.x.kind === 'type' ? o.x.pron + ' ' : '') + o.x.ok) + '</em></li>').join('') + '</ul>'
+          : '<p class="c-ok" style="font-weight:800">Kein einziger Fehler – perfekt!</p>') +
+        '</div></div>';
+      $('#tAgain').addEventListener('click', renderTestStart);
+      $('#tRes').addEventListener('click', () => R.show());
+      $('#nextBtn').hidden = true;
+      $('#fb').className = 'hos-feedback ' + (g[1] <= 3 ? 'good' : 'warn');
+      $('#fb').textContent = g[1] <= 2 ? 'Super gemacht! Dein Ergebnis ist gespeichert.' : 'Dein Ergebnis ist gespeichert. Übe die Bereiche mit wenig Punkten und versuch es noch einmal.';
+      test = null;
+    }
+
+    /* ---------- Navigation ---------- */
+    function go(v) {
+      view = v;
+      document.querySelectorAll('#steps .hos-step').forEach(b => b.classList.toggle('current', b.dataset.v === v));
+      $('#v-lernen').hidden = v !== 'lernen';
+      $('#v-train').hidden = !['namen', 'erkennen', 'bilden'].includes(v);
+      $('#v-test').hidden = v !== 'test';
+      $('#modeSeg').hidden = v !== 'bilden';
+      $('#streak').hidden = !['namen', 'erkennen', 'bilden'].includes(v);
+      $('#nextBtn').hidden = false;
+      retry = []; streak = 0; $('#streak').innerHTML = '';
+      if (v === 'lernen') { renderLernen(); $('#nextBtn').textContent = 'Weiter zum Training →'; }
+      else if (v === 'test') { test = null; $('#testBox').classList.remove('train'); renderTestStart(); }
+      else newQuestion();
+      R.save('view', v);
+    }
+    $('#steps').addEventListener('click', e => { const b = e.target.closest('.hos-step'); if (b) go(b.dataset.v); });
+    $('#levelSeg').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.dataset.l === level) return;
+      if (test && !confirmSwitch()) return;
+      level = b.dataset.l; R.save('level', level);
+      document.querySelectorAll('#levelSeg button').forEach(x => x.classList.toggle('active', x.dataset.l === level));
+      go(view);
+    });
+    function confirmSwitch() { $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = 'Während des Tests kannst du die Stufe nicht wechseln.'; return false; }
+    $('#modeSeg').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      mode = b.dataset.m;
+      document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('active', x.dataset.m === mode));
+      retry = []; newQuestion();
+    });
+    $('#nextBtn').addEventListener('click', () => {
+      if (view === 'lernen') return go('namen');
+      if (view === 'test') { if (test) testNext(); return; }
+      if (!answered && q.kind === 'type' && $('#typeIn').value.trim()) return checkTyped();
+      newQuestion();
+    });
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('hosr-ov')) return;
+      const inField = e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT';
+      if (e.key === 'Enter') {
+        if (view === 'test' && test) { e.preventDefault(); testNext(); return; }
+        if (['namen', 'erkennen', 'bilden'].includes(view)) {
+          e.preventDefault();
+          if (!answered && q.kind === 'type') checkTyped(); else if (answered) newQuestion();
+        }
+        return;
+      }
+      if (inField) return;
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 6) {
+        if (view === 'test' && test && test.qs[test.i].kind === 'mc' && n <= test.qs[test.i].opts.length) testPick(n - 1);
+        else if (['namen', 'erkennen', 'bilden'].includes(view) && q && q.kind === 'mc' && n <= q.opts.length) pick(n - 1);
+      }
+    });
+
+    document.querySelectorAll('#levelSeg button').forEach(x => x.classList.toggle('active', x.dataset.l === level));
+    go('lernen');
+
+    // Selbsttest der Daten (Konsole): jede Zeitform muss für jedes Verb eine Form liefern
+    V.forEach(v => T.forEach(t => PERS.forEach((_, p) => { if (!form(v, t.id, p)) console.warn('Form fehlt', v.inf, t.id, p); })));
+  }
+  </script>
+</body>
+</html>
