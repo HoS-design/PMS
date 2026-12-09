@@ -144,6 +144,7 @@
     save: function (key, value) { if (!cfg) return; data.state[key] = value; touch(); write(); },
     load: function (key, fallback) { return data && data.state[key] !== undefined ? data.state[key] : fallback; },
     name: function () { return data ? data.name : ''; },
+    setName: function (n) { if (!cfg) return; data.name = String(n || '').trim().slice(0, 40); write(); },
     show: show
   };
   window.HoSResults = api;

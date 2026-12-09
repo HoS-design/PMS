@@ -12,6 +12,11 @@
     .hos-stage.two { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
     .hos-stage.one { grid-template-columns: minmax(0, 1fr); }
     .view[hidden] { display: none !important; }
+    .hos-steps .hos-step { padding: 5px 9px; font-size: .86rem; }
+    .hos-step.locked { opacity: .6; border-style: dashed; }
+    .hos-step.free:not(.current) { border-color: var(--subject); color: var(--subject-strong); }
+    .hos-step .cnt { font-weight: 700; opacity: .85; }
+    .hos-seg button.done::after { content: " \2713"; }
 
     /* Lernen: Zeitstrahl */
     .tl { position: relative; height: 70px; margin: 4px 4px 0; }
@@ -28,10 +33,11 @@
     .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .tiles.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .tiles.six .tile b { font-size: .9rem; }
-    .tile { text-align: left; border: 2px solid var(--hos-line); background: #fff; border-radius: 12px; padding: 6px 10px; cursor: pointer; }
+    .tile { text-align: left; border: 2px solid var(--hos-line); background: #fff; border-radius: 12px; padding: 6px 10px; cursor: pointer; position: relative; }
     .tile b { display: block; font-size: .98rem; }
     .tile i { font-style: normal; color: var(--subject-strong); font-weight: 700; font-size: .86rem; }
     .tile.active { border-color: var(--subject); background: var(--subject-soft); }
+    .tile.seen::after { content: "\2713"; position: absolute; right: 8px; top: 4px; color: var(--hos-good); font-weight: 900; }
     .terms { margin-top: 8px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: .86rem; }
     .terms dt { font-weight: 800; color: var(--subject-strong); }
     .terms dd { margin: 0; }
@@ -59,9 +65,9 @@
     .infobox div b { color: var(--subject-strong); }
 
     /* Training */
-    .train { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 18px 28px; }
+    .train { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 28px; overflow: auto; }
     .q-kicker { color: var(--hos-muted); font-weight: 800; text-transform: uppercase; font-size: .8rem; letter-spacing: .04em; }
-    .q-text { margin: 0; font-size: clamp(1.4rem, 2.6vw, 2.1rem); font-weight: 800; line-height: 1.25; }
+    .q-text { margin: 0; font-size: clamp(1.3rem, 2.4vw, 2rem); font-weight: 800; line-height: 1.25; }
     .q-text .mark { background: var(--subject-soft); color: var(--subject-strong); border-radius: 8px; padding: 0 6px; }
     .q-tags { display: flex; gap: 8px; flex-wrap: wrap; }
     .q-tag { border-radius: 999px; padding: 4px 14px; font-weight: 800; font-size: 1.05rem; background: #fafaf9; border: 2px solid var(--hos-line); }
@@ -86,6 +92,61 @@
     .streak i { width: 10px; height: 10px; border-radius: 50%; background: #eceae8; }
     .streak i.on { background: var(--subject); }
 
+    /* Bausteine */
+    .bench-label { font-size: .78rem; font-weight: 800; color: var(--hos-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: -6px; }
+    .bench { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 62px; padding: 8px 12px; border: 2px dashed var(--subject-line); border-radius: 14px; background: var(--subject-soft); }
+    .tray { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 52px; padding: 8px 12px; border: 2px solid var(--hos-line); border-radius: 14px; background: #fafaf9; }
+    .slot { min-width: 84px; height: 44px; border-radius: 10px; border: 2px dashed #d6d3d1; background: #fff; display: inline-flex; align-items: center; justify-content: center; color: #c4c0bb; font-weight: 800; }
+    .blk-b { border: 2px solid; border-radius: 10px; padding: 8px 14px; font-weight: 800; font-size: 1.08rem; cursor: pointer; background: #fff; min-height: 44px; }
+    .blk-b:disabled { cursor: default; opacity: .55; }
+    .blk-b.ok, .blk-b.no { opacity: 1; }
+    .blk-b.aux { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .blk-b.main { background: #fdecec; border-color: #f5c2c2; color: #9f1d1d; }
+    .blk-b.end { background: #f0f9ff; border-color: #7dd3fc; color: #075985; }
+    .blk-b.subj { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    .blk-b.rest { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .blk-b.ok { box-shadow: 0 0 0 3px #86efac; }
+    .blk-b.no { box-shadow: 0 0 0 3px #fca5a5; }
+    .b-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sent { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 1.4rem; font-weight: 700; }
+    .tok { border: 2px solid var(--hos-line); background: #fff; border-radius: 10px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+    .tok:hover:not(:disabled) { border-color: var(--subject-line); background: var(--subject-soft); }
+    .tok.sel { border-color: var(--subject); background: var(--subject-soft); }
+    .tok.no { border-color: #dc2626; background: var(--hos-bad-soft); }
+    .tok.good { border-color: #16a34a; background: var(--hos-good-soft); }
+    .tok:disabled { cursor: default; }
+
+    /* Lernpass */
+    .pass-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .pass-head label { font-weight: 800; display: flex; gap: 6px; align-items: center; }
+    .pass-head input { width: 220px; font-weight: 700; }
+    .pass-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 14px; align-items: start; }
+    .plan-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--hos-line); }
+    .ring { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--hos-line); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: var(--hos-muted); font-size: .85rem; }
+    .plan-row.ok .ring { background: var(--hos-good-soft); border-color: #16a34a; color: var(--hos-good); }
+    .plan-row .what { color: var(--hos-muted); font-size: .86rem; }
+    .crits { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .crit { border-radius: 999px; padding: 1px 9px; font-size: .8rem; font-weight: 700; background: #fafaf9; border: 1px solid var(--hos-line); color: var(--hos-muted); }
+    .crit.ok { background: var(--hos-good-soft); border-color: var(--hos-good-line); color: var(--hos-good); }
+    .bar { height: 5px; background: #eceae8; border-radius: 9px; margin-top: 5px; overflow: hidden; }
+    .bar > span { display: block; height: 100%; background: var(--subject); border-radius: 9px; }
+    .plan-row.ok .bar > span { background: #16a34a; }
+    .testbox { border: 2px solid var(--hos-line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+    .testbox.free { border-color: #16a34a; background: #f0fdf4; }
+    .testbox.locked { background: #fafaf9; }
+    .testbox h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .mx { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    .mx th, .mx td { border: 1px solid var(--hos-line); padding: 4px 6px; text-align: center; }
+    .mx th { background: #fafaf9; font-size: .8rem; }
+    .mx td:first-child { text-align: left; font-weight: 800; white-space: nowrap; }
+    .mx tr.sum td { background: #fafaf9; font-weight: 800; }
+    .mx .g { color: var(--hos-good); font-weight: 800; } .mx .m { color: #b45309; font-weight: 800; } .mx .b { color: var(--hos-bad); font-weight: 800; } .mx .n { color: #c4c0bb; }
+    .scrollx { overflow-x: auto; }
+    details.teach { margin-top: 10px; border: 1px solid var(--hos-line); border-radius: 12px; padding: 6px 10px; font-size: .9rem; }
+    details.teach summary { cursor: pointer; font-weight: 800; }
+    details.teach p { margin: 6px 0; }
+    .printonly { display: none; }
+
     /* Test */
     .tstart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-content: center; padding: 16px 28px; }
     .tstart h2 { margin: 0 0 6px; font-size: 1.6rem; }
@@ -107,7 +168,13 @@
     .wrongs s { color: var(--hos-bad); }
     .c-ok { color: var(--hos-good); } .c-mid { color: #b45309; } .c-no { color: var(--hos-bad); }
 
-    @media (max-width: 700px) { .opts { grid-template-columns: 1fr; } .det-grid, .tstart, .res { grid-template-columns: 1fr; } .train { padding: 14px; } }
+    @media (max-width: 700px) { .opts { grid-template-columns: 1fr; } .det-grid, .tstart, .res, .pass-grid { grid-template-columns: 1fr; } .train { padding: 14px; } .pass-head input { width: 100%; } }
+    @media print {
+      .app-header, .hos-topbar, .hos-bottombar, .noprint { display: none !important; }
+      .hos-main { padding: 0; } .hos-stage { display: block; } .hos-panel { border: 0; overflow: visible !important; }
+      .view[hidden] { display: none !important; } .printonly { display: block; }
+      .pass-grid { grid-template-columns: 1fr; } .scrollx { overflow: visible; }
+    }
   </style>
 </head>
 <body class="hos-app subject-deutsch">
@@ -128,17 +195,20 @@
     <div class="hos-topbar">
       <div class="hos-steps" id="steps">
         <button class="hos-step current" data-v="lernen" type="button">1 Lernen</button>
-        <button class="hos-step" data-v="namen" type="button">2 Namen &amp; Regeln</button>
+        <button class="hos-step" data-v="namen" type="button">2 Namen</button>
         <button class="hos-step" data-v="erkennen" type="button">3 Erkennen</button>
-        <button class="hos-step" data-v="bilden" type="button">4 Bilden</button>
-        <button class="hos-step" data-v="test" type="button">5 Test</button>
+        <button class="hos-step" data-v="bausteine" type="button">4 Bausteine</button>
+        <button class="hos-step" data-v="bilden" type="button">5 Bilden</button>
+        <button class="hos-step" data-v="fehler" type="button">Fehlersuche</button>
+        <button class="hos-step" data-v="pass" type="button">Lernpass <span class="cnt" id="passCnt"></span></button>
+        <button class="hos-step" data-v="test" type="button" id="testStep">Test</button>
       </div>
       <span class="hos-spacer"></span>
       <div class="hos-seg" id="levelSeg" title="Basis: 4 Zeitformen · Profi: alle 6">
         <button type="button" data-l="basis" class="active">Basis (4)</button>
         <button type="button" data-l="profi">Profi (6)</button>
       </div>
-      <span class="hos-pill" id="scorePill">Richtig: <b id="score">0</b></span>
+      <span class="hos-pill" id="goalPill"></span>
     </div>
 
     <!-- LERNEN -->
@@ -160,9 +230,14 @@
       <section class="hos-panel scroll" id="detail"></section>
     </div>
 
-    <!-- TRAINING (Namen / Erkennen / Bilden) -->
+    <!-- TRAINING (Namen / Erkennen / Bausteine / Bilden / Fehlersuche) -->
     <div class="hos-stage one view" id="v-train" hidden>
       <section class="hos-panel train" id="trainBox"></section>
+    </div>
+
+    <!-- LERNPASS -->
+    <div class="hos-stage one view" id="v-pass" hidden>
+      <section class="hos-panel scroll" id="passBox"></section>
     </div>
 
     <!-- TEST -->
@@ -175,6 +250,12 @@
         <button type="button" data-m="mc" class="active">Auswählen</button>
         <button type="button" data-m="type">Schreiben</button>
       </div>
+      <div class="hos-seg" id="bSeg" hidden>
+        <button type="button" data-b="formel" class="active">Bildung</button>
+        <button type="button" data-b="part">Partizip II</button>
+        <button type="button" data-b="wort">Verbform</button>
+        <button type="button" data-b="satz">Satz</button>
+      </div>
       <div class="hos-feedback" id="fb" aria-live="polite">Klick auf eine Zeitform oder einen Punkt am Zeitstrahl.</div>
       <div class="streak" id="streak" hidden></div>
       <button class="hos-btn primary" id="nextBtn" type="button">Weiter zum Training →</button>
@@ -184,14 +265,19 @@
   <script src="/js/hos-results.js"></script>
   <script>
   {
-    const R = HoSResults.init({ app: 'zeitformen-werkstatt', title: 'Zeitformen-Werkstatt' });
+    const TEACHER_CODE = 'HoS-frei';   // Lehrkraft-Code: schaltet den Test auf diesem Gerät frei (hier änderbar)
+    const R = HoSResults.init({ app: 'zeitformen-werkstatt', title: 'Zeitformen-Werkstatt',
+      onReset: () => { P = freshP(); go(view === 'test' ? 'pass' : view); } });
+    let level = R.load('level', 'basis');
 
-    /* ---------- Daten ---------- */
+    /*@logic-start*/
+    /* ================= Daten ================= */
     const PERS = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie'];
     const PSHORT = ['ich', 'du', 'er', 'wir', 'ihr', 'sie'];
     const HABEN = { pr: 'habe hast hat haben habt haben'.split(' '), pt: 'hatte hattest hatte hatten hattet hatten'.split(' ') };
     const SEIN = { pr: 'bin bist ist sind seid sind'.split(' '), pt: 'war warst war waren wart waren'.split(' ') };
     const WERDEN = 'werde wirst wird werden werdet werden'.split(' ');
+    const WUR = 'wurde wurdest wurde wurden wurdet wurden'.split(' ');
 
     const T = [
       { id: 'praes', de: 'Gegenwart', lat: 'Präsens', alt: '', x: 52, low: true, basis: true,
@@ -261,6 +347,13 @@
       strong('sprechen', 'spreche sprichst spricht sprechen sprecht sprechen', 'sprach sprachst sprach sprachen spracht sprachen', 'gesprochen', 'h')
     ];
     const VB = Object.fromEntries(V.map(v => [v.inf, v]));
+    // Stamm für du/er bei Verben mit Vokalwechsel (Präsens)
+    const STEM2 = { laufen: 'läuf', essen: 'iss', schlafen: 'schläf', lesen: 'lies', fahren: 'fähr', sehen: 'sieh', helfen: 'hilf', nehmen: 'nimm', geben: 'gib', sprechen: 'sprich' };
+    // Ergänzung für Sätze (Satzbau-Aufgaben)
+    const OBJ = { spielen: 'Fußball', lachen: 'laut', kaufen: 'ein Eis', malen: 'ein Bild', tanzen: 'auf der Bühne', kochen: 'eine Suppe', lernen: 'Vokabeln', machen: 'die Hausübung', hören: 'Musik', sagen: 'die Wahrheit', wohnen: 'in Graz', bauen: 'eine Sandburg',
+      gehen: 'in die Schule', laufen: 'durch den Park', essen: 'einen Apfel', trinken: 'heißen Tee', schlafen: 'lange', singen: 'ein Lied', lesen: 'ein Buch', schreiben: 'einen Brief', fahren: 'nach Wien', fliegen: 'nach Rom', schwimmen: 'im See', sehen: 'einen Film',
+      finden: 'einen Schlüssel', kommen: 'zu Fuß', springen: 'über den Zaun', helfen: 'dem Opa', rufen: 'den Hund', bleiben: 'zu Hause', nehmen: 'den Bus', geben: 'dem Hund Futter', sprechen: 'mit der Lehrerin' };
+    const SUBJ = [['ich'], ['du'], ['Lena', 'Tom', 'Mia', 'Max', 'mein Opa', 'die Lehrerin'], ['wir'], ['ihr'], ['die Kinder', 'meine Freunde', 'die Katzen']];
 
     const SENT = {
       praes: ['Die Katze schläft auf dem Sofa.', 'Wir spielen im Schnee.', 'Lena liest ein spannendes Buch.', 'Du hilfst deiner Oma.', 'Der Bus hält vor der Schule.', 'Ich trinke heißen Tee.', 'Ihr lacht über den Witz.'],
@@ -271,13 +364,21 @@
       fut2: ['Bis morgen werde ich das Buch gelesen haben.', 'Um acht Uhr wird der Film begonnen haben.', 'Bald werden wir das Rätsel gelöst haben.', 'Bis Sonntag wird sie nach Wien gefahren sein.', 'Bis Mittag werdet ihr die Arbeit erledigt haben.', 'Nächstes Jahr wirst du die Prüfung bestanden haben.']
     };
 
-    /* ---------- Hilfen ---------- */
-    const $ = s => document.querySelector(s);
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    /* ================= Hilfen ================= */
     const rnd = a => a[Math.floor(Math.random() * a.length)];
+    const rint = n => Math.floor(Math.random() * n);
     const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const tname = t => t.de + ' (' + t.lat + ')';
     const first = s => s.split('|')[0];
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const uniqBy = (arr, f) => { const seen = new Set(); return arr.filter(x => { const k = f(x); if (seen.has(k)) return false; seen.add(k); return true; }); };
+    const active = () => T.filter(t => level === 'profi' || t.basis);
+    const stem1 = v => v.inf.slice(0, -2);
+    const stemFor = (v, p) => (p === 1 || p === 2) ? (STEM2[v.inf] || stem1(v)) : stem1(v);
+    const partParts = v => { const suf = v.strong ? 'en' : 't'; return { suf, core: v.pa.slice(2, v.pa.length - suf.length) }; };
+    const badPart = v => 'ge' + stem1(v) + (v.strong ? 't' : 'en');
+    const pickSubj = p => rnd(SUBJ[p]);
 
     // alle akzeptierten Formen (ohne Personalpronomen)
     function forms(v, tid, p) {
@@ -288,7 +389,7 @@
     }
     const form = (v, tid, p) => forms(v, tid, p)[0];
 
-    // typische Fehlerformen
+    // typische Fehlerformen (für Auswahlaufgaben)
     function wrongForms(v, tid, p) {
       const out = [];
       const other = v.aux === 's' ? HABEN : SEIN, otherInf = v.aux === 's' ? 'haben' : 'sein';
@@ -296,65 +397,121 @@
       if (tid === 'perf') out.push(other.pr[p] + ' ' + v.pa, HABEN.pr[p] + ' ge' + s + 't');
       if (tid === 'plusq') out.push(other.pt[p] + ' ' + v.pa, (v.aux === 's' ? SEIN : HABEN).pr[p] + ' ' + v.pa);
       if (tid === 'fut2') out.push(WERDEN[p] + ' ' + v.pa + ' ' + otherInf, WERDEN[p] + ' ' + v.inf + ' ' + (v.aux === 's' ? 'sein' : 'haben'));
-      if (tid === 'fut1') out.push(WERDEN[(p + 1) % 6] + ' ' + v.inf, (p === 0 ? 'wurde' : p === 1 ? 'wurdest' : p === 2 ? 'wurde' : p === 4 ? 'wurdet' : 'wurden') + ' ' + v.inf);
+      if (tid === 'fut1') out.push(WERDEN[(p + 1) % 6] + ' ' + v.inf, WUR[p] + ' ' + v.inf);
       if (tid === 'praet' && v.strong) out.push(s + ['te', 'test', 'te', 'ten', 'tet', 'ten'][p]);
       const reg = s + ['e', /[sßzx]$/.test(s) ? 't' : 'st', 't', 'en', 't', 'en'][p];
       if (tid === 'praes' && v.strong && first(v.pr[p]) !== reg) out.push(reg);
       return out;
     }
 
-    /* ---------- Zustand ---------- */
-    let level = R.load('level', 'basis');
-    let view = 'lernen', sel = 'praes', mode = 'mc';
-    let score = 0, streak = 0;
-    const errT = {};            // Fehler je Zeitform (adaptiv)
-    let retry = [];             // falsch beantwortete Aufgaben kommen wieder
-    let q = null, answered = false, count = 0;
+    /* ================= Fortschritt (Lernpass) ================= */
+    const STN = {
+      namen:    { name: 'Namen & Regeln', what: 'Deutsche und lateinische Namen der Zeitformen, Bildungsregeln, Fachwörter' },
+      erkennen: { name: 'Zeitformen erkennen', what: 'Die Zeitform in Sätzen bestimmen' },
+      formel:   { name: 'Bausteine: Bildung', what: 'Die Bildung jeder Zeitform aus Bausteinen zusammensetzen (z. B. haben/sein + Partizip II)' },
+      part:     { name: 'Bausteine: Partizip II', what: 'Das Partizip II aus ge- + Stamm + -t/-en bauen' },
+      wort:     { name: 'Bausteine: Verbformen', what: 'Konkrete Verbformen aus Stamm, Endung und Hilfsverb bauen' },
+      satz:     { name: 'Bausteine: Sätze', what: 'Sätze in eine andere Zeitform umbauen (Satzklammer)' },
+      bilden:   { name: 'Verbformen bilden', what: 'Formen auswählen und selbst schreiben, haben oder sein' },
+      fehler:   { name: 'Fehlersuche (Bonus)', what: 'Falsche Zeitformen im Satz finden und verbessern' }
+    };
+    // Bedingungen für die Freischaltung des Tests (hier änderbar)
+    const REQ = {
+      namen:    { min: 10, per: 0 },
+      erkennen: { min: 12, per: 2 },
+      formel:   { min: 8,  per: 2 },
+      part:     { min: 8,  per: 0 },
+      wort:     { min: 12, per: 2 },
+      satz:     { min: 8,  per: 1 },
+      bilden:   { min: 12, per: 2, typed: 5 }
+    };
+    const REQ_ORDER = ['namen', 'erkennen', 'formel', 'part', 'wort', 'satz', 'bilden'];
+    const WINDOW = 10, HITS = 8;
 
-    const active = () => T.filter(t => level === 'profi' || t.basis);
-    function pickT() {
-      const ts = active(); let sum = 0;
-      const w = ts.map(t => { const x = 1 + 2 * (errT[t.id] || 0); sum += x; return x; });
-      let r = Math.random() * sum;
+    const freshP = () => ({ seen: {}, st: {}, days: {}, ok: {}, tests: [] });
+    let P = R.load('prog', null) || freshP();
+    ['seen', 'st', 'days', 'ok'].forEach(k => { P[k] = P[k] || {}; }); P.tests = P.tests || [];
+    const S = st => P.st[st] || (P.st[st] = { r: 0, w: 0, last: [], tt: {}, typed: 0, hints: 0 });
+    function dayKey() { const d = new Date(), z = n => (n < 10 ? '0' : '') + n; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+    function rec(st, tid, ok, typed) {
+      const s = S(st);
+      if (ok) s.r++; else s.w++;
+      s.last.push(ok ? 1 : 0); if (s.last.length > WINDOW) s.last.shift();
+      if (tid) { const a = s.tt[tid] || (s.tt[tid] = [0, 0]); a[ok ? 0 : 1]++; }
+      if (typed && ok) s.typed++;
+      const k = dayKey(); P.days[k] = (P.days[k] || 0) + 1;
+      R.save('prog', P);
+    }
+    function chk(st) {
+      const rq = REQ[st], s = S(st), ts = active(), n = ts.length;
+      const need = Math.max(rq.min, (rq.per || 0) * n);
+      const parts = [{ k: 'n', have: s.r, need, txt: s.r + ' / ' + need + ' richtig' }];
+      if (rq.per) { const h = ts.filter(t => ((s.tt[t.id] || [0])[0]) >= rq.per).length; parts.push({ k: 't', have: h, need: n, txt: 'Zeitformen ' + h + ' / ' + n + ' (je ' + rq.per + '× richtig)' }); }
+      if (rq.typed) parts.push({ k: 'y', have: s.typed, need: rq.typed, txt: 'selbst geschrieben ' + s.typed + ' / ' + rq.typed });
+      const hit = s.last.reduce((a, b) => a + b, 0);
+      parts.push({ k: 'q', have: hit, need: HITS, win: s.last.length, txt: 'letzte ' + WINDOW + ': ' + hit + ' richtig (nötig ' + HITS + ')' });
+      parts.forEach(p => { p.ok = p.k === 'q' ? (p.win >= WINDOW && hit >= HITS) : p.have >= p.need; });
+      const fr = parts.map(p => p.k === 'q' ? Math.min(1, hit / HITS) * (p.win >= WINDOW ? 1 : .9) : Math.min(1, p.have / p.need));
+      const ok = parts.every(p => p.ok);
+      return { st, ok, parts, frac: ok ? 1 : Math.min(.98, fr.reduce((a, b) => a + b, 0) / fr.length) };
+    }
+    function plan() {
+      const ts = active(), seen = ts.filter(t => P.seen[t.id]).length, ok = seen >= ts.length;
+      const L = { st: 'lernen', ok, frac: seen / ts.length, parts: [{ k: 'n', have: seen, need: ts.length, ok, txt: seen + ' / ' + ts.length + ' Zeitformen angesehen' }] };
+      return [L, ...REQ_ORDER.map(chk)];
+    }
+    const planTitle = st => st === 'lernen' ? 'Lernen: Zeitformen ansehen' : STN[st].name;
+    const planWhat = st => st === 'lernen' ? 'Zeitstrahl, Bildung, Signalwörter und Konjugationstabelle jeder Zeitform ansehen' : STN[st].what;
+    const testUnlocked = () => !!R.load('tfree', false) || plan().every(x => x.ok);
+    function bonusOk() { const s = S('fehler'); return s.last.length >= WINDOW && s.last.reduce((a, b) => a + b, 0) >= HITS; }
+
+    // adaptiv: Zeitformen mit vielen Fehlern oder wenig Richtigen kommen öfter dran
+    function pickT(st) {
+      const ts = active(), rq = st && REQ[st], s = st && S(st);
+      const w = ts.map(t => {
+        let r = 0, wr = 0;
+        for (const k in P.st) { const a = P.st[k].tt && P.st[k].tt[t.id]; if (a) { r += a[0]; wr += a[1]; } }
+        let x = 1 + 3 * (wr / (r + wr + 2));
+        if (rq && rq.per && ((s.tt[t.id] || [0])[0]) < rq.per) x += 3;
+        return x;
+      });
+      let r = Math.random() * w.reduce((a, b) => a + b, 0);
       for (let i = 0; i < ts.length; i++) { r -= w[i]; if (r <= 0) return ts[i]; }
       return ts[0];
     }
 
-    /* ---------- Aufgaben-Generatoren ---------- */
+    /* ================= Aufgaben: Auswahl / Schreiben ================= */
     function mcFrom(correct, pool, n) {
       const wrong = shuffle([...new Set(pool.filter(x => x !== correct))]).slice(0, n - 1);
       return shuffle([correct, ...wrong]);
     }
-
     const TERMS = [
       ['Wie heißt die Grundform eines Verbs mit Fachwort?', 'Infinitiv', ['Partizip II', 'Präsens', 'Personalendung']],
       ['Wie heißt das Mittelwort der Vergangenheit (z. B. gespielt) mit Fachwort?', 'Partizip II', ['Infinitiv', 'Präteritum', 'Perfekt']],
       ['Welche drei Hilfsverben brauchst du für die Zeitformen?', 'haben, sein, werden', ['haben, machen, tun', 'sein, gehen, werden', 'können, sollen, wollen']],
       ['Welche Zeitform nennt man auch „Erzählzeit“?', 'Präteritum', ['Perfekt', 'Präsens', 'Futur I']]
     ];
-
-    function qNamen(forceType) {
-      const ts = active(), t = pickT();
-      const type = forceType || rnd(['de2lat', 'lat2de', 'ex2name', 'rule2lat', 'lat2rule', 'de2lat', 'lat2de', 'term']);
+    function qNamen() {
+      const ts = active(), t = pickT('namen');
+      const type = rnd(['de2lat', 'lat2de', 'ex2name', 'rule2lat', 'lat2rule', 'de2lat', 'lat2de', 'term']);
+      const base = { kind: 'mc', st: 'namen', area: STN.namen.name };
       if (type === 'term') {
         const it = rnd(TERMS);
-        return { kind: 'mc', area: 'Namen', kicker: 'Fachwörter', html: esc(it[0]), opts: shuffle([it[1], ...it[2]]), ok: it[1], expl: 'Richtig ist: ' + it[1] + '.' };
+        return { ...base, kicker: 'Fachwörter', html: esc(it[0]), opts: shuffle([it[1], ...it[2]]), ok: it[1], expl: 'Richtig ist: ' + it[1] + '.' };
       }
-      if (type === 'de2lat') return { kind: 'mc', area: 'Namen', tid: t.id, kicker: 'Deutsch → Latein', html: 'Wie heißt die <span class="mark">' + esc(t.de) + '</span> mit dem lateinischen Namen?', opts: mcFrom(t.lat, ts.map(x => x.lat), Math.min(4, ts.length)), ok: t.lat, expl: t.de + ' = ' + t.lat + '.' };
-      if (type === 'lat2de') return { kind: 'mc', area: 'Namen', tid: t.id, kicker: 'Latein → Deutsch', html: 'Wie heißt <span class="mark">' + esc(t.lat) + '</span> auf Deutsch?', opts: mcFrom(t.de, ts.map(x => x.de), Math.min(4, ts.length)), ok: t.de, expl: t.lat + ' = ' + t.de + '.' };
+      if (type === 'de2lat') return { ...base, tid: t.id, kicker: 'Deutsch → Latein', html: 'Wie heißt die <span class="mark">' + esc(t.de) + '</span> mit dem lateinischen Namen?', opts: mcFrom(t.lat, ts.map(x => x.lat), Math.min(4, ts.length)), ok: t.lat, expl: t.de + ' = ' + t.lat + '.' };
+      if (type === 'lat2de') return { ...base, tid: t.id, kicker: 'Latein → Deutsch', html: 'Wie heißt <span class="mark">' + esc(t.lat) + '</span> auf Deutsch?', opts: mcFrom(t.de, ts.map(x => x.de), Math.min(4, ts.length)), ok: t.de, expl: t.lat + ' = ' + t.de + '.' };
       if (type === 'ex2name') {
-        const v = rnd(V), p = Math.floor(Math.random() * 6);
-        return { kind: 'mc', area: 'Namen', tid: t.id, kicker: 'Beispiel → Name', html: 'Welche Zeitform ist <span class="mark">' + esc(PSHORT[p] + ' ' + form(v, t.id, p)) + '</span>?', opts: mcFrom(tname(t), ts.map(tname), Math.min(4, ts.length)), ok: tname(t), expl: PSHORT[p] + ' ' + form(v, t.id, p) + ' = ' + tname(t) + ': ' + t.rule + '.' };
+        const v = rnd(V), p = rint(6);
+        return { ...base, tid: t.id, kicker: 'Beispiel → Name', html: 'Welche Zeitform ist <span class="mark">' + esc(PSHORT[p] + ' ' + form(v, t.id, p)) + '</span>?', opts: mcFrom(tname(t), ts.map(tname), Math.min(4, ts.length)), ok: tname(t), expl: PSHORT[p] + ' ' + form(v, t.id, p) + ' = ' + tname(t) + ': ' + t.rule + '.' };
       }
-      if (type === 'rule2lat') return { kind: 'mc', area: 'Regeln', tid: t.id, kicker: 'Bildung → Name', html: 'Welche Zeitform wird so gebildet?<br><span class="mark">' + esc(t.rule) + '</span>', opts: mcFrom(tname(t), ts.map(tname), Math.min(4, ts.length)), ok: tname(t), expl: t.rule + ' → ' + tname(t) + '.' };
-      return { kind: 'mc', area: 'Regeln', tid: t.id, kicker: 'Name → Bildung', html: 'Wie bildet man <span class="mark">' + esc(tname(t)) + '</span>?', opts: mcFrom(t.rule, ts.map(x => x.rule), Math.min(4, ts.length)), ok: t.rule, expl: tname(t) + ': ' + t.rule + '.' };
+      if (type === 'rule2lat') return { ...base, tid: t.id, kicker: 'Bildung → Name', html: 'Welche Zeitform wird so gebildet?<br><span class="mark">' + esc(t.rule) + '</span>', opts: mcFrom(tname(t), ts.map(tname), Math.min(4, ts.length)), ok: tname(t), expl: t.rule + ' → ' + tname(t) + '.' };
+      return { ...base, tid: t.id, kicker: 'Name → Bildung', html: 'Wie bildet man <span class="mark">' + esc(tname(t)) + '</span>?', opts: mcFrom(t.rule, ts.map(x => x.rule), Math.min(4, ts.length)), ok: t.rule, expl: tname(t) + ': ' + t.rule + '.' };
     }
-
     function qErkennen() {
-      const ts = active(), t = pickT(), s = rnd(SENT[t.id]);
-      return { kind: 'mc', area: 'Erkennen', tid: t.id, kicker: 'Welche Zeitform ist das?', html: esc(s), opts: ts.map(tname), keep: true, ok: tname(t), expl: 'Das ist ' + tname(t) + ': ' + t.rule + '.' };
+      const ts = active(), t = pickT('erkennen'), s = rnd(SENT[t.id]);
+      return { kind: 'mc', st: 'erkennen', area: STN.erkennen.name, tid: t.id, kicker: 'Welche Zeitform ist das?', html: esc(s), opts: ts.map(tname), keep: true, ok: tname(t), expl: 'Das ist ' + tname(t) + ': ' + t.rule + '.' };
     }
-
     function explainForm(v, t, p) {
       let e = PSHORT[p] + ' ' + form(v, t.id, p) + ' – ' + tname(t) + ': ' + t.rule + '.';
       if (['perf', 'plusq', 'fut2'].includes(t.id)) e += v.aux === 's' ? ' ' + v.inf + ' ist eine Bewegung/Veränderung → sein.' : ' ' + v.inf + ' → haben.';
@@ -362,25 +519,211 @@
       return e;
     }
     function qBilden(asType) {
-      const ts = active(), t = pickT(), v = rnd(V), p = Math.floor(Math.random() * 6);
+      const ts = active(), t = pickT('bilden'), v = rnd(V), p = rint(6);
       const ok = form(v, t.id, p);
       const head = '<div class="q-tags"><span class="q-tag">' + esc(PERS[p]) + '</span><span class="q-tag">' + esc(v.inf) + '</span><span class="q-tag t">' + esc(tname(t)) + '</span></div>';
-      if (asType) return { kind: 'type', area: 'Bilden', tid: t.id, kicker: 'Schreib die Verbform', html: head, pron: PSHORT[p], accept: forms(v, t.id, p), ok, expl: explainForm(v, t, p) };
+      const base = { st: 'bilden', area: STN.bilden.name, tid: t.id };
+      if (asType) return { ...base, kind: 'type', kicker: 'Schreib die Verbform', html: head, pron: PSHORT[p], accept: forms(v, t.id, p), ok, expl: explainForm(v, t, p) };
       const pool = [...wrongForms(v, t.id, p), ...shuffle(ts.filter(x => x.id !== t.id)).map(x => form(v, x.id, p))];
       const opts = shuffle([ok, ...[...new Set(pool)].filter(x => x !== ok).slice(0, 2)]);
-      return { kind: 'mc', area: 'Bilden', tid: t.id, kicker: 'Welche Form ist richtig?', html: head, opts: opts.map(o => PSHORT[p] + ' ' + o), ok: PSHORT[p] + ' ' + ok, expl: explainForm(v, t, p) };
+      return { ...base, kind: 'mc', kicker: 'Welche Form ist richtig?', html: head, opts: opts.map(o => PSHORT[p] + ' ' + o), ok: PSHORT[p] + ' ' + ok, expl: explainForm(v, t, p) };
     }
-
     function qHatIst() {
-      const v = rnd(V.filter(x => x.strong || Math.random() < .3)), p = Math.floor(Math.random() * 6);
+      const v = rnd(V.filter(x => x.strong || Math.random() < .3)), p = rint(6);
       const ok = (v.aux === 's' ? SEIN : HABEN).pr[p], no = (v.aux === 's' ? HABEN : SEIN).pr[p];
-      return { kind: 'mc', area: 'hat/ist', tid: 'perf', kicker: 'haben oder sein?', html: esc(PSHORT[p]) + ' ____ ' + esc(v.pa) + ' <span class="hos-muted" style="font-size:.6em">(' + esc(v.inf) + ')</span>', opts: shuffle([ok, no]), ok, expl: PSHORT[p] + ' ' + ok + ' ' + v.pa + (v.aux === 's' ? ' – Bewegung/Veränderung → sein.' : ' – die meisten Verben → haben.') };
+      return { kind: 'mc', st: 'bilden', area: 'haben oder sein', tid: 'perf', kicker: 'haben oder sein?', html: esc(PSHORT[p]) + ' ____ ' + esc(v.pa) + ' <span class="hos-muted" style="font-size:.6em">(' + esc(v.inf) + ')</span>', opts: shuffle([ok, no]), ok, expl: PSHORT[p] + ' ' + ok + ' ' + v.pa + (v.aux === 's' ? ' – Bewegung/Veränderung → sein.' : ' – die meisten Verben → haben.') };
     }
 
-    /* ---------- Lernen ---------- */
+    /* ================= Aufgaben: Bausteine ================= */
+    const M = (t, k) => ({ t, k });
+    function mkBlocks(target, dist, n) {
+      const tt = new Set(target.map(x => x.t.toLowerCase()));
+      const d = uniqBy(dist.filter(x => x && x.t && !tt.has(x.t.toLowerCase())), x => x.t.toLowerCase()).slice(0, n);
+      return [...target, ...d].map((b, i) => ({ t: b.t, k: b.k, id: i }));
+    }
+    const PAL = {
+      stamm: M('Verbstamm', 'main'), endung: M('Personalendung', 'end'), te: M('-te', 'end'),
+      hsPr: M('haben/sein (Gegenwart)', 'aux'), hsPt: M('haben/sein (Mitvergangenheit)', 'aux'), wer: M('werden (Gegenwart)', 'aux'),
+      pa: M('Partizip II', 'main'), inf: M('Infinitiv', 'main'), hsInf: M('haben/sein (Infinitiv)', 'aux')
+    };
+    const FORMEL = { praes: ['stamm', 'endung'], praet: ['stamm', 'te', 'endung'], perf: ['hsPr', 'pa'], plusq: ['hsPt', 'pa'], fut1: ['wer', 'inf'], fut2: ['wer', 'pa', 'hsInf'] };
+
+    function qFormel(tt) {
+      const t = tt || pickT('formel'), keys = FORMEL[t.id], target = keys.map(k => PAL[k]);
+      const dist = shuffle(Object.keys(PAL).filter(k => !keys.includes(k))).map(k => PAL[k]);
+      const v = rnd(V), p = rint(6), names = target.map(x => x.t);
+      return { kind: 'build', st: 'formel', tid: t.id, area: STN.formel.name, kicker: 'Bausteine: Bildung',
+        html: 'Baue die Bildung: <span class="mark">' + esc(tname(t)) + '</span>',
+        blocks: mkBlocks(target, dist, 3), target: names, sep: ' + ', plus: true, pre: '', post: '', ok: names.join(' + '),
+        hint: 'Schau im Reiter „Lernen“ bei ' + tname(t) + ' nach.',
+        expl: tname(t) + ': ' + t.rule + '. Beispiel: ' + PSHORT[p] + ' ' + form(v, t.id, p) + '.' + (t.id === 'praet' ? ' Starke Verben ändern den Stammvokal (gehen → ging).' : '') };
+    }
+    function qPart() {
+      const v = rnd(V), { suf, core } = partParts(v), wrongSuf = v.strong ? 't' : 'en';
+      const others = shuffle(V.filter(x => x !== v)).map(x => partParts(x).core);
+      const dist = [M(wrongSuf, 'end'), M(stem1(v), 'main'), ...others.map(c => M(c, 'main'))];
+      const target = [M('ge', 'aux'), M(core, 'main'), M(suf, 'end')];
+      return { kind: 'build', st: 'part', tid: null, area: STN.part.name, kicker: 'Bausteine: Partizip II',
+        html: 'Baue das Partizip II von <span class="mark">' + esc(v.inf) + '</span>',
+        blocks: mkBlocks(target, dist, 3), target: ['ge', core, suf], sep: '', plus: false, pre: '', post: '', ok: v.pa,
+        hint: 'Partizip II = ge + Stamm + t (regelmäßige Verben) oder ge + Stamm + en (starke Verben, der Stamm ändert sich oft).',
+        expl: v.inf + ' → ' + v.pa + ' = ge + ' + core + ' + ' + suf + (v.strong ? ' (starkes Verb: -en, Stamm ändert sich oft).' : ' (regelmäßiges Verb: -t).') };
+    }
+    function mkWort(v, t, p) {
+      if (forms(v, t.id, p).length > 1) return null;
+      const f = form(v, t.id, p);
+      let target, dist, sep = '';
+      if (t.id === 'praes') {
+        const s = stemFor(v, p), e = f.slice(s.length);
+        if (!f.startsWith(s) || !e) return null;
+        target = [M(s, 'main'), M(e, 'end')];
+        const alt = STEM2[v.inf] ? (s === STEM2[v.inf] ? stem1(v) : STEM2[v.inf]) : null;
+        dist = [alt && M(alt, 'main'), ...shuffle(['e', 'st', 't', 'en', 'est', 'et'].filter(x => x !== e)).map(x => M(x, 'end'))];
+      } else if (t.id === 'praet' && !v.strong) {
+        const s = stem1(v), e = f.slice(s.length + 2);
+        if (f !== s + 'te' + e) return null;
+        target = [M(s, 'main'), M('te', 'end')]; if (e) target.push(M(e, 'end'));
+        dist = [M('ge', 'main'), ...shuffle(['st', 'n', 'e'].filter(x => x !== e)).map(x => M(x, 'end'))];   // kein 't'/'en'/'est': sonst gäbe es zwei Lösungen (te+n = t+en)
+      } else if (t.id === 'praet') {
+        const s = first(v.pt[0]), e = f.slice(s.length);
+        if (!f.startsWith(s)) return null;
+        target = [M(s, 'main')]; if (e) target.push(M(e, 'end'));
+        dist = [M(stem1(v), 'main'), M('te', 'end'), ...shuffle(['st', 'est', 'en', 't', 'et'].filter(x => x !== e)).map(x => M(x, 'end'))];
+      } else {
+        sep = ' ';
+        const parts = f.split(' '), A = v.aux === 's' ? SEIN : HABEN, B = v.aux === 's' ? HABEN : SEIN;
+        if (t.id === 'perf') { target = [M(parts[0], 'aux'), M(parts[1], 'main')]; dist = [M(B.pr[p], 'aux'), M(badPart(v), 'main'), M(A.pr[(p + 1) % 6], 'aux')]; }
+        else if (t.id === 'plusq') { target = [M(parts[0], 'aux'), M(parts[1], 'main')]; dist = [M(B.pt[p], 'aux'), M(badPart(v), 'main'), M(A.pr[p], 'aux')]; }
+        else if (t.id === 'fut1') { target = [M(parts[0], 'aux'), M(parts[1], 'main')]; dist = [M(WERDEN[(p + 1) % 6], 'aux'), M(v.pa, 'main'), M(WUR[p], 'aux')]; }
+        else { target = [M(parts[0], 'aux'), M(parts[1], 'main'), M(parts[2], 'aux')]; dist = [M(v.aux === 's' ? 'haben' : 'sein', 'aux'), M(v.inf, 'main'), M(WERDEN[(p + 1) % 6], 'aux')]; }
+      }
+      const names = target.map(x => x.t), pre = PSHORT[p] + ' ';
+      const head = '<div class="q-tags"><span class="q-tag">' + esc(PERS[p]) + '</span><span class="q-tag">' + esc(v.inf) + '</span><span class="q-tag t">' + esc(tname(t)) + '</span></div>';
+      return { kind: 'build', st: 'wort', tid: t.id, area: STN.wort.name, kicker: 'Bausteine: Verbform', html: 'Baue die Verbform.' + head,
+        blocks: mkBlocks(target, dist, 3), target: names, sep, plus: false, pre, post: '', pron: PSHORT[p], ok: pre + names.join(sep),
+        hint: 'Bildung: ' + t.rule + (t.id === 'praet' && v.strong ? ' – ' + v.inf + ' ist ein starkes Verb: der Stammvokal ändert sich.' : '') + (['perf', 'plusq', 'fut2'].includes(t.id) ? (v.aux === 's' ? ' ' + v.inf + ' → sein.' : ' ' + v.inf + ' → haben.') : ''),
+        expl: explainForm(v, t, p) };
+    }
+    function qWort(tt) {
+      for (let i = 0; i < 80; i++) { const t = tt || pickT('wort'), task = mkWort(rnd(V), t, rint(6)); if (task) return task; }
+      return qBilden(false);
+    }
+    function sentToks(v, tid, p, subj) {
+      const f = form(v, tid, p).split(' '), rest = M(OBJ[v.inf], 'rest'), S0 = M(cap(subj), 'subj');
+      if (tid === 'praes' || tid === 'praet') return [S0, M(f[0], 'main'), rest];
+      if (tid === 'fut2') return [S0, M(f[0], 'aux'), rest, M(f[1], 'main'), M(f[2], 'aux')];
+      return [S0, M(f[0], 'aux'), rest, M(f[1], 'main')];
+    }
+    const KLAMMER = {
+      praes: 'Das gebeugte Verb steht an zweiter Stelle.', praet: 'Das gebeugte Verb steht an zweiter Stelle.',
+      perf: 'Das Hilfsverb steht an zweiter Stelle, das Partizip II am Satzende.', plusq: 'Das Hilfsverb steht an zweiter Stelle, das Partizip II am Satzende.',
+      fut1: 'werden steht an zweiter Stelle, der Infinitiv am Satzende.', fut2: 'werden steht an zweiter Stelle, am Satzende stehen Partizip II und haben/sein.'
+    };
+    function qSatz(tt) {
+      for (let i = 0; i < 80; i++) {
+        const ts = active(), t = tt || pickT('satz'), u = rnd(ts.filter(x => x.id !== t.id)), v = rnd(V), p = rint(6), subj = pickSubj(p);
+        if (forms(v, t.id, p).length > 1 || forms(v, u.id, p).length > 1) continue;
+        const tgt = sentToks(v, t.id, p, subj), src = sentToks(v, u.id, p, subj), have = new Set(tgt.map(x => x.t.toLowerCase()));
+        const pool = [];
+        ts.filter(x => x.id !== t.id).forEach(x => sentToks(v, x.id, p, subj).forEach(k => { if (k.k !== 'subj' && k.k !== 'rest' && !have.has(k.t.toLowerCase())) pool.push(k); }));
+        const dist = shuffle(pool);
+        if (tgt.some(x => x.t === v.pa)) dist.unshift(M(badPart(v), 'main'));
+        const text = a => a.map(x => x.t).join(' ') + '.';
+        return { kind: 'build', st: 'satz', tid: t.id, area: STN.satz.name, kicker: 'Bausteine: Satz',
+          html: '<span class="hos-muted" style="font-size:.7em;font-weight:700">Ausgangssatz (' + esc(u.de) + '):</span><br>' + esc(text(src)) + '<br><span style="font-size:.75em;font-weight:700">Baue den Satz in der Zeitform </span><span class="mark" style="font-size:.75em">' + esc(tname(t)) + '</span>',
+          blocks: mkBlocks(tgt, dist, 3), target: tgt.map(x => x.t), sep: ' ', plus: false, pre: '', post: '.', ok: text(tgt),
+          hint: KLAMMER[t.id] + ' Bildung: ' + t.rule + '.', expl: text(tgt) + ' – ' + KLAMMER[t.id] };
+      }
+      return qErkennen();
+    }
+    const qBaustein = (bm, tt) => ({ formel: qFormel, part: qPart, wort: qWort, satz: qSatz })[bm](tt);
+
+    /* ================= Aufgaben: Fehlersuche ================= */
+    const KINDS = { praes: ['person'], praet: ['person', 'strong'], perf: ['aux', 'part', 'tense'], plusq: ['tense', 'aux', 'part'], fut1: ['werden', 'inf'], fut2: ['hs', 'werden', 'part'] };
+    function qFehler(tt) {
+      for (let g = 0; g < 100; g++) {
+        const t = tt || pickT('fehler'), v = rnd(V), p = rint(6);
+        if (forms(v, t.id, p).length > 1) continue;
+        const toks = sentToks(v, t.id, p, pickSubj(p)).map(x => ({ ...x }));
+        const A = v.aux === 's' ? SEIN : HABEN, B = v.aux === 's' ? HABEN : SEIN;
+        const head = 'Dieser Satz soll in der Zeitform <span class="mark">' + esc(tname(t)) + '</span> stehen.';
+        const base = { kind: 'find', st: 'fehler', tid: t.id, area: STN.fehler.name, kicker: 'Fehlersuche', toks };
+        if (Math.random() < .2) return { ...base, html: head + ' Finde den Fehler – oder entscheide, dass alles stimmt.', bad: -1, expl: 'Der Satz ist richtig: ' + toks.map(x => x.t).join(' ') + '.' };
+        const kind = rnd(KINDS[t.id]);
+        let i, wrong, third, why;
+        const fp = form(v, t.id, p);
+        if (kind === 'person') {
+          const qs = [0, 1, 2, 3, 4, 5].filter(x => x !== p && form(v, t.id, x) !== fp); if (!qs.length) continue;
+          const q2 = rnd(qs), others = [0, 1, 2, 3, 4, 5].map(x => form(v, t.id, x)).filter(x => x !== fp && x !== form(v, t.id, q2));
+          i = 1; wrong = form(v, t.id, q2); third = others[0] || v.inf; why = 'Das Verb muss zur Person passen (' + PSHORT[p] + '): ' + fp + '.';
+        } else if (kind === 'strong') { i = 1; wrong = stem1(v) + ['te', 'test', 'te', 'ten', 'tet', 'ten'][p]; third = v.pa; why = v.inf + ' ist ein starkes Verb: Der Stammvokal ändert sich → ' + fp + '.'; }
+        else if (kind === 'aux') { i = 1; wrong = t.id === 'perf' ? B.pr[p] : B.pt[p]; third = WERDEN[p]; why = v.aux === 's' ? v.inf + ' bildet die Vergangenheit mit sein (Bewegung/Veränderung).' : v.inf + ' bildet die Vergangenheit mit haben.'; }
+        else if (kind === 'tense') { i = 1; wrong = t.id === 'plusq' ? A.pr[p] : A.pt[p]; third = B.pr[p]; why = tname(t) + ' braucht haben/sein in der ' + (t.id === 'plusq' ? 'Mitvergangenheit (hatte/war).' : 'Gegenwart (habe/bin).'); }
+        else if (kind === 'part') { i = 3; wrong = badPart(v); third = v.inf; why = 'Das Partizip II von ' + v.inf + ' heißt ' + v.pa + '.'; }
+        else if (kind === 'werden') { i = 1; wrong = WERDEN[(p + 1) % 6]; third = WUR[p]; why = 'werden muss zur Person passen: ' + toks[1].t + '.'; }
+        else if (kind === 'inf') { i = 3; wrong = v.pa; third = first(v.pt[p]); why = 'Nach werden steht der Infinitiv: ' + toks[1].t + ' ' + v.inf + '.'; }
+        else { i = 4; wrong = v.aux === 's' ? 'haben' : 'sein'; third = 'werden'; why = 'Das Futur II endet mit ' + toks[4].t + ': ' + v.pa + ' ' + toks[4].t + '.'; }
+        const right = toks[i].t, opts = [right, wrong, third];
+        if (new Set(opts.map(x => x.toLowerCase())).size < 3) continue;
+        toks[i].t = wrong;
+        return { ...base, html: head + ' Klick auf das falsche Wort.', bad: i, right, opts: shuffle(opts), expl: why };
+      }
+      return qErkennen();
+    }
+    /*@logic-end*/
+
+    /*@debug*/
+    const $ = s => document.querySelector(s);
+    const fmtD = ms => { const d = new Date(ms); return d.toLocaleDateString('de-AT') + ', ' + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }); };
+
+    /* ================= Zustand ================= */
+    let view = 'lernen', sel = 'praes', mode = 'mc', bmode = 'formel';
+    let streak = 0, retry = [], q = null, answered = false, count = 0, B = null, test = null;
+    const TRAIN = ['namen', 'erkennen', 'bausteine', 'bilden', 'fehler'];
+    const trainSt = () => ({ namen: 'namen', erkennen: 'erkennen', bausteine: bmode, bilden: 'bilden', fehler: 'fehler' })[view];
+
+    /* ================= Fortschritt prüfen / Anzeige ================= */
+    function progress() {
+      const pl = plan(), newly = [];
+      pl.forEach(x => {
+        const key = level + ':' + x.st;
+        if (x.ok && !P.ok[key]) { P.ok[key] = Date.now(); newly.push(planTitle(x.st)); R.done(planTitle(x.st) + ' geschafft' + (level === 'profi' ? ' (Profi)' : '')); }
+      });
+      let unlocked = false;
+      if (pl.every(x => x.ok) && !P.ok[level + ':test']) { P.ok[level + ':test'] = Date.now(); unlocked = true; R.done('Übungsplan geschafft – Test freigeschaltet' + (level === 'profi' ? ' (Profi)' : '')); }
+      if (newly.length || unlocked) R.save('prog', P);
+      refreshSteps();
+      return { newly, unlocked };
+    }
+    function refreshSteps() {
+      const pl = plan(), by = Object.fromEntries(pl.map(x => [x.st, x]));
+      const done = { lernen: by.lernen.ok, namen: by.namen.ok, erkennen: by.erkennen.ok, bausteine: by.formel.ok && by.part.ok && by.wort.ok && by.satz.ok, bilden: by.bilden.ok, fehler: bonusOk() };
+      document.querySelectorAll('#steps .hos-step').forEach(b => { const d = b.dataset.v; b.classList.toggle('current', d === view); b.classList.toggle('done', !!done[d]); });
+      const n = pl.filter(x => x.ok).length;
+      $('#passCnt').textContent = n + '/' + pl.length;
+      const un = testUnlocked(), ts = $('#testStep');
+      ts.classList.toggle('locked', !un); ts.classList.toggle('free', un);
+      ts.textContent = un ? 'Test' : 'Test (gesperrt)';
+      ts.title = un ? 'Der Test ist freigeschaltet.' : 'Der Test wird freigeschaltet, wenn alle Punkte im Lernpass geschafft sind.';
+      document.querySelectorAll('#bSeg button').forEach(b => b.classList.toggle('done', by[b.dataset.b].ok));
+      refreshGoal(by);
+    }
+    function refreshGoal(by) {
+      const el = $('#goalPill'), st = TRAIN.includes(view) ? trainSt() : null;
+      by = by || Object.fromEntries(plan().map(x => [x.st, x]));
+      if (!st) { const n = Object.values(by).filter(x => x.ok).length; el.className = 'hos-pill' + (n === Object.keys(by).length ? ' good' : ''); el.innerHTML = 'Lernpass: <b>' + n + ' / ' + Object.keys(by).length + '</b>'; el.title = ''; return; }
+      if (st === 'fehler') { el.className = 'hos-pill' + (bonusOk() ? ' good' : ''); el.innerHTML = 'Bonus: <b>' + S('fehler').r + '</b> richtig'; el.title = 'Zusatzübung, für den Test nicht nötig.'; return; }
+      const c = by[st]; el.className = 'hos-pill' + (c.ok ? ' good' : '');
+      const open = c.parts.find(p => !p.ok);
+      el.innerHTML = c.ok ? 'Ziel erreicht' : 'Noch offen: <b>' + esc(open.txt) + '</b>';
+      el.title = c.parts.map(p => p.txt).join('\n');
+    }
+
+    /* ================= Lernen ================= */
     function renderLernen() {
       const ts = active();
       if (!ts.some(t => t.id === sel)) sel = 'praes';
+      if (!P.seen[sel]) { P.seen[sel] = Date.now(); R.save('prog', P); }
       $('#tl').querySelectorAll('.tl-dot').forEach(d => d.remove());
       ts.forEach(t => {
         const b = document.createElement('button');
@@ -391,7 +734,7 @@
         $('#tl').appendChild(b);
       });
       $('#tiles').classList.toggle('six', ts.length > 4);
-      $('#tiles').innerHTML = ts.map(t => '<button type="button" class="tile' + (t.id === sel ? ' active' : '') + '" data-t="' + t.id + '"><b>' + esc(t.de) + '</b><i>' + esc(t.lat) + '</i></button>').join('');
+      $('#tiles').innerHTML = ts.map(t => '<button type="button" class="tile' + (t.id === sel ? ' active' : '') + (P.seen[t.id] ? ' seen' : '') + '" data-t="' + t.id + '"><b>' + esc(t.de) + '</b><i>' + esc(t.lat) + '</i></button>').join('');
       const t = TB[sel], vname = R.load('verb', 'gehen'), v = VB[vname] || VB.gehen;
       const blocks = t.blocks.map(b => b[0] === 'note'
         ? '<span class="hos-muted" style="font-weight:700">(' + esc(b[2]) + ': <b>' + esc(b[1]) + '</b>)</span>'
@@ -419,25 +762,35 @@
         (t.id === 'praet' ? '<div class="hos-merke"><b>schwach:</b> spielen → spiel<b>te</b> · <b>stark:</b> gehen → g<b>i</b>ng, finden → f<b>a</b>nd</div>' : '') +
         '</div></div>';
       $('#verbSel').addEventListener('change', e => { R.save('verb', e.target.value); renderLernen(); });
+      const left = ts.filter(x => !P.seen[x.id]).length;
       $('#fb').className = 'hos-feedback';
-      $('#fb').textContent = 'Wähl ein anderes Verb und schau, wie sich die Formen ändern.';
+      $('#fb').textContent = left ? 'Schau dir alle Zeitformen an – noch ' + left + ' offen (ein Häkchen zeigt, was du gesehen hast).' : 'Alle Zeitformen gesehen. Weiter zu Namen & Regeln, dann zu den Bausteinen.';
+      progress();
     }
     $('#tiles').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) { sel = b.dataset.t; renderLernen(); } });
 
-    /* ---------- Training ---------- */
+    /* ================= Training ================= */
     function newQuestion() {
       answered = false; count++;
-      if (retry.length && count % 3 === 0) { q = retry.shift(); if (!q.keep) q.opts = q.opts ? shuffle(q.opts) : q.opts; }
+      if (retry.length && count % 3 === 0) { q = retry.shift(); if (q.opts && !q.keep) q.opts = shuffle(q.opts); }
       else if (view === 'namen') q = qNamen();
       else if (view === 'erkennen') q = qErkennen();
+      else if (view === 'bausteine') q = qBaustein(bmode);
+      else if (view === 'fehler') q = qFehler();
       else q = Math.random() < .15 && mode === 'mc' ? qHatIst() : qBilden(mode === 'type');
-      renderQ($('#trainBox'), q, false);
+      renderQ($('#trainBox'), q, '');
       $('#fb').className = 'hos-feedback';
-      $('#fb').textContent = q.kind === 'type' ? 'Schreib die Form ohne Pronomen und drück Enter.' : 'Klick die richtige Antwort oder drück 1–' + q.opts.length + '.';
+      $('#fb').textContent = q.kind === 'type' ? 'Schreib die Form ohne Pronomen und drück Enter.'
+        : q.kind === 'build' ? 'Klick die Bausteine in der richtigen Reihenfolge an. Ein Klick auf einen verbauten Baustein nimmt ihn zurück.'
+        : q.kind === 'find' ? 'Klick auf das Wort, das nicht stimmt.' : 'Klick die richtige Antwort oder drück 1–' + q.opts.length + '.';
       $('#nextBtn').textContent = 'Überspringen';
+      refreshGoal();
     }
 
-    function renderQ(box, qq, testMode) {
+    function renderQ(box, qq, top) {
+      box.onclick = null;
+      if (qq.kind === 'build') return renderBuild(box, qq, top);
+      if (qq.kind === 'find') return renderFind(box, qq);
       let h = '<div class="q-kicker">' + esc(qq.kicker) + '</div><div class="q-text">' + qq.html + '</div>';
       if (qq.kind === 'mc') {
         h += '<div class="opts' + (qq.opts.length === 2 || qq.opts.length === 4 ? ' c2' : '') + '">' +
@@ -446,8 +799,8 @@
         h += '<div class="typing"><span class="pron">' + esc(qq.pron) + '</span><input type="text" id="typeIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbform">' +
           '<div class="uml">' + ['ä', 'ö', 'ü', 'ß'].map(c => '<button type="button" data-c="' + c + '">' + c + '</button>').join('') + '</div></div>';
       }
-      box.innerHTML = (testMode || '') + h;
-      box.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => (testMode ? testPick : pick)(+b.dataset.i)));
+      box.innerHTML = (top || '') + h;
+      box.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => (top ? testPick : pick)(+b.dataset.i)));
       const inp = box.querySelector('#typeIn');
       if (inp) {
         inp.focus();
@@ -459,19 +812,100 @@
       }
     }
 
+    /* --- Bausteine --- */
+    function renderBuild(box, qq, top) {
+      B = { q: qq, box, placed: [], tray: shuffle(qq.blocks), res: null, hinted: false };
+      box.innerHTML = (top || '') + '<div class="q-kicker">' + esc(qq.kicker) + '</div><div class="q-text">' + qq.html + '</div>' +
+        '<div class="bench-label">Dein Bauplatz</div><div class="bench"></div>' +
+        '<div class="bench-label">Baustein-Kiste</div><div class="tray"></div>' +
+        '<div class="b-actions">' + (top ? '' : '<button type="button" class="hos-btn primary" id="bCheck">Prüfen</button>') +
+        '<button type="button" class="hos-btn soft" id="bReset">Zurücksetzen</button>' +
+        (top ? '' : '<button type="button" class="hos-btn soft" id="bHint">Hilfe</button>') + '</div>';
+      box.onclick = e => {
+        const t = e.target.closest('button'); if (!t || !B || B.res) return;
+        if (t.dataset.i !== undefined) { if (B.placed.length < qq.target.length) { B.placed.push(B.tray.find(x => x.id === +t.dataset.i)); drawBuild(); } }
+        else if (t.dataset.p !== undefined) { B.placed.splice(+t.dataset.p, 1); drawBuild(); }
+        else if (t.id === 'bReset') { B.placed = []; drawBuild(); }
+        else if (t.id === 'bCheck') checkBuild();
+        else if (t.id === 'bHint') showHint();
+      };
+      drawBuild();
+    }
+    function drawBuild() {
+      const b = B, qq = b.q, plus = qq.plus ? '<span class="plus">+</span>' : '';
+      b.box.querySelector('.bench').innerHTML = qq.target.map((_, i) => {
+        const x = b.placed[i];
+        return x ? '<button type="button" class="blk-b ' + x.k + (b.res ? (b.res[i] ? ' ok' : ' no') : '') + '" data-p="' + i + '"' + (b.res ? ' disabled' : '') + '>' + esc(x.t) + '</button>'
+          : '<span class="slot">' + (i + 1) + '</span>';
+      }).join(plus);
+      const full = b.placed.length >= qq.target.length, rest = b.tray.filter(x => !b.placed.includes(x));
+      b.box.querySelector('.tray').innerHTML = rest.map(x => '<button type="button" class="blk-b ' + x.k + '" data-i="' + x.id + '"' + (full || b.res ? ' disabled' : '') + '>' + esc(x.t) + '</button>').join('') || '<span class="hos-muted">alle Bausteine verbaut</span>';
+    }
+    const buildGiven = () => B.q.pre + B.placed.map(x => x.t).join(B.q.sep) + B.q.post;
+    const buildOk = () => B.placed.length === B.q.target.length && B.placed.map(x => x.t).join(B.q.sep) === B.q.target.join(B.q.sep);
+    function checkBuild() {
+      if (!B || B.res || answered || view === 'test') return;
+      if (B.placed.length < B.q.target.length) { $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = 'Setze zuerst alle Bausteine ein (' + B.placed.length + ' von ' + B.q.target.length + ').'; return; }
+      const ok = buildOk();
+      B.res = B.placed.map((x, i) => ok || x.t === B.q.target[i]);
+      drawBuild();
+      finish(ok, ok ? q.expl : 'Richtig wäre: ' + q.ok + ' – ' + q.expl);
+    }
+    function showHint() {
+      if (!B || B.res) return;
+      if (!B.hinted) { B.hinted = true; S(B.q.st).hints++; R.save('prog', P); }
+      $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = 'Hilfe: ' + B.q.hint;
+    }
+
+    /* --- Fehlersuche --- */
+    function renderFind(box, qq) {
+      box.innerHTML = '<div class="q-kicker">' + esc(qq.kicker) + '</div><div class="q-text">' + qq.html + '</div>' +
+        '<div class="sent">' + qq.toks.map((x, i) => '<button type="button" class="tok" data-i="' + i + '">' + esc(x.t) + '</button>').join('') + '<span>.</span></div>' +
+        '<div class="b-actions"><button type="button" class="hos-btn soft" id="fAll">Alles richtig – kein Fehler</button></div><div id="fix"></div>';
+      const toks = () => [...box.querySelectorAll('.tok')], lock = () => { toks().forEach(b => { b.disabled = true; }); box.querySelectorAll('#fAll, #fix button').forEach(b => { b.disabled = true; }); };
+      box.onclick = e => {
+        if (answered) return;
+        const t = e.target.closest('button'); if (!t) return;
+        if (t.id === 'fAll') {
+          lock();
+          if (qq.bad === -1) return finish(true, qq.expl);
+          toks()[qq.bad].classList.add('good');
+          return finish(false, 'Doch, hier steckt ein Fehler bei „' + qq.toks[qq.bad].t + '“. ' + qq.expl);
+        }
+        if (t.classList.contains('tok')) {
+          const i = +t.dataset.i;
+          if (qq.bad === -1) { lock(); t.classList.add('no'); return finish(false, 'Dieser Satz war richtig – es gab keinen Fehler.'); }
+          if (i !== qq.bad) { lock(); t.classList.add('no'); toks()[qq.bad].classList.add('good'); return finish(false, 'Dieses Wort stimmt. Der Fehler steckt bei „' + qq.toks[qq.bad].t + '“. ' + qq.expl); }
+          toks().forEach(b => { b.disabled = true; }); t.classList.add('sel'); box.querySelector('#fAll').disabled = true;
+          box.querySelector('#fix').innerHTML = '<div class="q-kicker" style="margin:8px 0">Wie muss das Wort richtig heißen?</div><div class="opts">' + qq.opts.map((o, k) => '<button type="button" class="opt" data-o="' + k + '"><span class="k">' + (k + 1) + '</span>' + esc(o) + '</button>').join('') + '</div>';
+          $('#fb').className = 'hos-feedback'; $('#fb').textContent = 'Richtig erkannt! Jetzt die Verbesserung wählen.';
+          return;
+        }
+        if (t.dataset.o !== undefined) {
+          const pickd = qq.opts[+t.dataset.o], ok = pickd === qq.right;
+          lock(); box.querySelectorAll('#fix .opt').forEach((b, k) => { if (qq.opts[k] === qq.right) b.classList.add('ok'); });
+          if (!ok) t.classList.add('no'); else toks()[qq.bad].textContent = qq.right;
+          toks()[qq.bad].classList.add(ok ? 'good' : 'no');
+          finish(ok, ok ? qq.expl : 'Richtig heißt es „' + qq.right + '“. ' + qq.expl);
+        }
+      };
+    }
+
     const norm = s => s.toLowerCase().replace(/[.!?,]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(ich|du|er|sie|es|wir|ihr|er\/sie\/es) /, '');
     const typedOk = (val, qq) => qq.accept.map(a => a.toLowerCase()).includes(norm(val));
 
-    function finish(ok) {
+    function finish(ok, msg) {
       answered = true;
+      rec(q.st, q.tid, ok, q.kind === 'type');
       R.answer(ok, q.area);
-      if (q.tid) errT[q.tid] = Math.max(0, (errT[q.tid] || 0) + (ok ? -1 : 1));
-      if (ok) { score++; streak++; } else { streak = 0; retry.push(q); }
-      $('#score').textContent = score;
+      if (ok) streak++; else { streak = 0; if (q.kind === 'build') q.blocks = shuffle(q.blocks); retry.push(q); }
       $('#streak').innerHTML = Array.from({ length: 10 }, (_, i) => '<i class="' + (i < streak % 11 ? 'on' : '') + '"></i>').join('');
-      if (streak === 10) { R.done(view === 'namen' ? 'Namen & Regeln: 10 in Folge' : view === 'erkennen' ? 'Erkennen: 10 in Folge' : 'Bilden: 10 in Folge'); }
+      const pr = progress();
+      let t = (ok ? (streak >= 10 ? '10 in Folge – stark! ' : 'Richtig! ') : 'Leider falsch. ') + (msg || q.expl);
+      if (pr.unlocked) t += '  ★ Alles geschafft – der Test ist freigeschaltet!';
+      else if (pr.newly.length) t += '  ★ Ziel erreicht: ' + pr.newly.join(', ') + '.';
       $('#fb').className = 'hos-feedback ' + (ok ? 'good' : 'bad');
-      $('#fb').textContent = (ok ? (streak >= 10 ? '10 in Folge – stark! ' : 'Richtig! ') : 'Leider falsch. ') + q.expl;
+      $('#fb').textContent = t;
       $('#nextBtn').textContent = 'Weiter →';
     }
     function pick(i) {
@@ -487,43 +921,110 @@
       if (!inp.value.trim()) { inp.focus(); return; }
       const ok = typedOk(inp.value, q);
       inp.classList.add(ok ? 'ok' : 'no'); inp.readOnly = true;
-      finish(ok);
-      if (!ok) $('#fb').textContent = 'Leider falsch. Richtig: ' + q.expl;
+      finish(ok, ok ? q.expl : 'Richtig: ' + q.expl);
     }
 
-    /* ---------- Test ---------- */
+    /* ================= Lernpass ================= */
+    const GO = { lernen: 'lernen', namen: 'namen', erkennen: 'erkennen', formel: 'bausteine:formel', part: 'bausteine:part', wort: 'bausteine:wort', satz: 'bausteine:satz', bilden: 'bilden' };
+    const MX = [['namen', 'Namen'], ['erkennen', 'Erkennen'], ['formel', 'Bildung'], ['part', 'Partizip II'], ['wort', 'Verbform'], ['satz', 'Satz'], ['bilden', 'Bilden'], ['fehler', 'Fehler']];
+    function mxCell(a) { if (!a || !(a[0] + a[1])) return '<td class="n">–</td>'; const r = a[0] / (a[0] + a[1]); return '<td class="' + (r >= .8 ? 'g' : r >= .5 ? 'm' : 'b') + '">' + a[0] + '/' + (a[0] + a[1]) + '</td>'; }
+    function passStats() {
+      let r = 0, w = 0, h = 0; Object.values(P.st).forEach(s => { r += s.r; w += s.w; h += s.hints || 0; });
+      return { r, w, n: r + w, hints: h, days: Object.keys(P.days).sort() };
+    }
+    function testsFor(lv) { return P.tests.filter(x => x.level === lv); }
+    function renderPass(msg) {
+      const pl = plan(), done = pl.filter(x => x.ok).length, st = passStats(), un = testUnlocked(), free = !!R.load('tfree', false);
+      const tl = testsFor(level), best = tl.length ? tl.reduce((a, b) => (b.pts > a.pts ? b : a)) : null;
+      const rows = pl.map(x => '<div class="plan-row' + (x.ok ? ' ok' : '') + '"><span class="ring">' + (x.ok ? '✓' : '') + '</span><div><b>' + esc(planTitle(x.st)) + '</b> <span class="what">' + esc(planWhat(x.st)) + '</span>' +
+        '<div class="crits">' + x.parts.map(p => '<span class="crit' + (p.ok ? ' ok' : '') + '">' + esc(p.txt) + '</span>').join('') + (x.ok && P.ok[level + ':' + x.st] ? '<span class="crit ok">geschafft am ' + esc(fmtD(P.ok[level + ':' + x.st])) + '</span>' : '') + '</div>' +
+        '<div class="bar"><span style="width:' + Math.round(x.frac * 100) + '%"></span></div></div>' +
+        '<button type="button" class="hos-btn small noprint" data-go="' + GO[x.st] + '">' + (x.ok ? 'Weiter üben' : 'Üben') + '</button></div>').join('');
+      const ts = active();
+      const mx = '<table class="mx"><tr><th>Zeitform</th><th>Gesehen</th>' + MX.map(m => '<th>' + m[1] + '</th>').join('') + '</tr>' +
+        ts.map(t => '<tr><td>' + esc(tname(t)) + '</td><td class="' + (P.seen[t.id] ? 'g' : 'n') + '">' + (P.seen[t.id] ? '✓' : '–') + '</td>' + MX.map(m => mxCell(P.st[m[0]] && P.st[m[0]].tt && P.st[m[0]].tt[t.id])).join('') + '</tr>').join('') +
+        '<tr class="sum"><td>Insgesamt</td><td></td>' + MX.map(m => { const s = P.st[m[0]]; return mxCell(s ? [s.r, s.w] : null); }).join('') + '</tr></table>';
+      const missing = pl.filter(x => !x.ok).map(x => planTitle(x.st));
+      $('#passBox').innerHTML =
+        '<div class="printonly"><h2 style="margin:0">Lernpass: Zeitformen-Werkstatt (' + (level === 'profi' ? 'Profi' : 'Basis') + ')</h2><div>' + esc(R.name() || 'ohne Namen') + ' · Stand ' + esc(fmtD(Date.now())) + '</div></div>' +
+        (msg ? '<div class="hos-merke noprint" style="margin-bottom:10px"><b>Test gesperrt:</b> ' + esc(msg) + '</div>' : '') +
+        '<div class="pass-head"><label>Name: <input type="text" id="pName" maxlength="40" placeholder="Vor- und Nachname" value="' + esc(R.name()) + '"></label>' +
+        '<span class="hos-pill">Aufgaben: <b>' + st.n + '</b></span><span class="hos-pill">Richtig: <b>' + (st.n ? Math.round(st.r / st.n * 100) : 0) + ' %</b></span>' +
+        '<span class="hos-pill">Übungstage: <b>' + st.days.length + '</b></span><span class="hos-pill">Hilfen: <b>' + st.hints + '</b></span><span class="hos-spacer"></span>' +
+        '<button type="button" class="hos-btn small noprint" data-act="copy">Text kopieren</button><button type="button" class="hos-btn small noprint" data-act="print">Drucken</button></div>' +
+        '<div class="pass-grid"><div><h3 class="hos-panel-title">Übungsplan: ' + done + ' von ' + pl.length + ' geschafft (' + (level === 'profi' ? 'Profi' : 'Basis') + ')</h3>' + rows + '</div>' +
+        '<div><div class="testbox ' + (un ? 'free' : 'locked') + '"><h3>Test: ' + (un ? 'freigeschaltet' : 'noch gesperrt') + '</h3>' +
+        (un ? '<div class="what">' + (free && !pl.every(x => x.ok) ? 'Von der Lehrkraft freigeschaltet.' : 'Alle Punkte im Übungsplan sind geschafft.') + '</div><button type="button" class="hos-btn primary noprint" style="margin-top:8px" data-go="test">Test starten</button>'
+          : '<div class="what">Noch offen: ' + esc(missing.join(', ')) + '.</div>') +
+        (tl.length ? '<div class="what" style="margin-top:6px">Bisher ' + tl.length + ' Test(s). Bestes Ergebnis: <b>Note ' + best.note + '</b> (' + best.pts + ' / ' + best.total + ' Punkte, ' + esc(fmtD(best.d)) + ')</div>' : '') + '</div>' +
+        '<div class="hos-merke">Gespeichert wird nur auf diesem Gerät. Zeig diesen Lernpass deiner Lehrerin oder deinem Lehrer.</div>' +
+        '<details class="teach noprint"><summary>Für Lehrkräfte</summary>' +
+        '<p>Der Test wird frei, wenn in jedem Punkt des Übungsplans gilt: genug richtige Aufgaben, jede Zeitform mehrmals richtig und von den letzten ' + WINDOW + ' Aufgaben mindestens ' + HITS + ' richtig. Die Werte stehen im Skript unter <code>REQ</code>.</p>' +
+        (free ? '<p><b>Auf diesem Gerät freigeschaltet.</b> <button type="button" class="hos-btn small" data-act="unfree">Freischaltung zurücknehmen</button></p>'
+          : '<p><label>Lehrkraft-Code: <input type="password" id="tCode" autocomplete="off" style="width:130px"></label> <button type="button" class="hos-btn small" data-act="free">Test freischalten</button> <span id="tMsg" class="hos-muted"></span></p>') + '</details></div></div>' +
+        '<h3 class="hos-panel-title" style="margin-top:14px">Was wurde in welcher Zeitform geübt? (richtig / Aufgaben)</h3><div class="scrollx">' + mx + '</div>';
+      $('#pName').addEventListener('input', e => { if (R.setName) R.setName(e.target.value); });
+      $('#fb').className = 'hos-feedback'; $('#fb').textContent = un ? 'Der Test ist freigeschaltet.' : 'Der Test wird frei, sobald alle Punkte geschafft sind. Klick bei einem Punkt auf „Üben“.';
+      refreshGoal();
+    }
+    function passText() {
+      const pl = plan(), st = passStats(), tl = testsFor(level), L = [];
+      L.push('Lernpass Zeitformen-Werkstatt (' + (level === 'profi' ? 'Profi' : 'Basis') + ')', 'Name: ' + (R.name() || '(ohne Namen)'), 'Stand: ' + fmtD(Date.now()),
+        'Aufgaben: ' + st.n + ' (' + (st.n ? Math.round(st.r / st.n * 100) : 0) + ' % richtig), Übungstage: ' + st.days.length + ', Hilfen: ' + st.hints, '');
+      pl.forEach(x => L.push((x.ok ? '[x] ' : '[ ] ') + planTitle(x.st) + ': ' + x.parts.map(p => p.txt).join('; ')));
+      L.push('', 'Test: ' + (testUnlocked() ? 'freigeschaltet' : 'gesperrt') + (tl.length ? '; ' + tl.map(x => 'Note ' + x.note + ' (' + x.pts + '/' + x.total + ', ' + fmtD(x.d) + ')').join(', ') : '; noch keiner gemacht'));
+      return L.join('\n');
+    }
+    $('#v-pass').addEventListener('click', e => {
+      const g = e.target.closest('[data-go]');
+      if (g) { const [vw, sub] = g.dataset.go.split(':'); if (sub) setBmode(sub); return go(vw); }
+      const a = e.target.closest('[data-act]'); if (!a) return;
+      if (a.dataset.act === 'print') { window.print(); return; }
+      if (a.dataset.act === 'copy') {
+        const txt = passText();
+        const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (er) { /* ignorieren */ } ta.remove(); };
+        try { navigator.clipboard.writeText(txt).catch(fallback); } catch (er) { fallback(); }
+        a.textContent = 'Kopiert'; setTimeout(() => { a.textContent = 'Text kopieren'; }, 1500); return;
+      }
+      if (a.dataset.act === 'free') { if ($('#tCode').value.trim() === TEACHER_CODE) { R.save('tfree', true); refreshSteps(); renderPass(); } else { $('#tMsg').textContent = 'Code stimmt nicht.'; } return; }
+      if (a.dataset.act === 'unfree') { R.save('tfree', false); refreshSteps(); renderPass(); }
+    });
+
+    /* ================= Test ================= */
     const PARTS = [
       { id: 'A', name: 'Namen zuordnen', n: 6, comp: 'Du kennst die deutschen und lateinischen Namen der Zeitformen.' },
       { id: 'B', name: 'Bildungsregeln', n: 4, comp: 'Du kannst erklären, wie die Zeitformen gebildet werden.' },
       { id: 'C', name: 'Zeitform erkennen', n: 8, comp: 'Du kannst Zeitformen in Sätzen erkennen.' },
       { id: 'D', name: 'Richtige Form wählen', n: 6, comp: 'Du kannst die richtige Verbform auswählen.' },
       { id: 'E', name: 'Formen selbst schreiben', n: 8, comp: 'Du kannst Verbformen in allen Zeitformen selbst bilden.' },
-      { id: 'F', name: 'haben oder sein', n: 4, comp: 'Du kennst den Unterschied zwischen haben und sein bei der Vergangenheit.' }
+      { id: 'F', name: 'haben oder sein', n: 4, comp: 'Du kennst den Unterschied zwischen haben und sein bei der Vergangenheit.' },
+      { id: 'G', name: 'Zusammenbauen', n: 4, comp: 'Du kannst Zeitformen, Verbformen und Sätze aus Bausteinen richtig zusammenbauen.' }
     ];
     const TOTAL = PARTS.reduce((s, p) => s + p.n, 0);
     const GRADES = [[90, 1, 'Sehr gut'], [80, 2, 'Gut'], [65, 3, 'Befriedigend'], [50, 4, 'Genügend'], [0, 5, 'Nicht genügend']];
-    let test = null;
 
     function buildTest() {
       const qs = [], seen = new Set();
       const add = (part, gen) => {
-        for (let k = 0, tries = 0; k < part.n && tries < 200; tries++) {
-          const x = gen(k); const key = x.html + '|' + (x.ok || '');
+        let k = 0;
+        for (let tries = 0; k < part.n && tries < 300; tries++) {
+          const x = gen(tries); const key = x.html + '|' + (x.ok || '');
           if (seen.has(key)) continue;
           seen.add(key); x.part = part.id; qs.push(x); k++;
         }
+        while (k < part.n) { const x = gen(k); x.part = part.id; qs.push(x); k++; }   // Notfall: lieber eine Wiederholung als zu wenige Aufgaben
       };
-      // gleichmäßig über die Zeitformen verteilen
       const cyc = k => { const ts = active(); return ts[k % ts.length]; };
-      add(PARTS[0], k => { const t = cyc(k); const ts = active(); return k % 2
+      const flip = (k, n) => (k + Math.floor(k / n)) % 2;   // wechselt die Richtung, sobald alle Zeitformen einmal dran waren
+      add(PARTS[0], k => { const t = cyc(k), ts = active(); return flip(k, ts.length)
         ? { kind: 'mc', kicker: 'Latein → Deutsch', html: 'Wie heißt <span class="mark">' + esc(t.lat) + '</span> auf Deutsch?', opts: mcFrom(t.de, ts.map(x => x.de), 4), ok: t.de }
         : { kind: 'mc', kicker: 'Deutsch → Latein', html: 'Wie heißt die <span class="mark">' + esc(t.de) + '</span> mit dem lateinischen Namen?', opts: mcFrom(t.lat, ts.map(x => x.lat), 4), ok: t.lat }; });
-      add(PARTS[1], k => { const t = cyc(k + 1); const ts = active(); return k % 2
+      add(PARTS[1], k => { const t = cyc(k + 1), ts = active(); return flip(k, ts.length)
         ? { kind: 'mc', kicker: 'Bildung → Name', html: 'Welche Zeitform wird so gebildet?<br><span class="mark">' + esc(t.rule) + '</span>', opts: mcFrom(tname(t), ts.map(tname), 4), ok: tname(t) }
         : { kind: 'mc', kicker: 'Name → Bildung', html: 'Wie bildet man <span class="mark">' + esc(tname(t)) + '</span>?', opts: mcFrom(t.rule, ts.map(x => x.rule), 4), ok: t.rule }; });
       add(PARTS[2], k => { const t = cyc(k), s = rnd(SENT[t.id]); return { kind: 'mc', kicker: 'Welche Zeitform ist das?', html: esc(s), opts: active().map(tname), ok: tname(t) }; });
       const formQ = (k, typed) => {
-        const t = cyc(k + (typed ? 2 : 1)), v = rnd(V), p = Math.floor(Math.random() * 6), ok = form(v, t.id, p);
+        const t = cyc(k + (typed ? 2 : 1)), v = rnd(V), p = rint(6), ok = form(v, t.id, p);
         const head = '<div class="q-tags"><span class="q-tag">' + esc(PERS[p]) + '</span><span class="q-tag">' + esc(v.inf) + '</span><span class="q-tag t">' + esc(tname(t)) + '</span></div>';
         if (typed) return { kind: 'type', kicker: 'Schreib die Verbform', html: head, pron: PSHORT[p], accept: forms(v, t.id, p), ok };
         const pool = [...wrongForms(v, t.id, p), ...shuffle(active().filter(x => x.id !== t.id)).map(x => form(v, x.id, p))];
@@ -533,11 +1034,13 @@
       add(PARTS[3], k => formQ(k, false));
       add(PARTS[4], k => formQ(k, true));
       add(PARTS[5], () => qHatIst());
+      add(PARTS[6], k => [qFormel, qWort, qSatz, qSatz][k % 4](cyc(k + 1)));
       return qs;
     }
 
     function renderTestStart() {
       const ts = active();
+      $('#testBox').classList.remove('train');
       $('#testBox').innerHTML =
         '<div class="tstart"><div>' +
         '<h2>Der große Zeitformen-Test</h2>' +
@@ -550,8 +1053,8 @@
         '<tr><td><b>Gesamt</b></td><td>' + TOTAL + ' P</td></tr></table>' +
         '<table class="scale"><tr><th>Note</th><th>Punkte</th></tr>' + gradeRows() + '</table></div></div>';
       $('#tGo').addEventListener('click', startTest);
-      $('#fb').className = 'hos-feedback';
-      $('#fb').textContent = 'Tipp: Wiederhole vorher die Bereiche 2–4, bis du 10 in Folge schaffst.';
+      $('#fb').className = 'hos-feedback good';
+      $('#fb').textContent = 'Der Test ist freigeschaltet. Viel Erfolg!';
       $('#nextBtn').hidden = true;
     }
     function minPts(pct) { return Math.ceil(TOTAL * pct / 100); }
@@ -563,6 +1066,7 @@
     }
     function startTest() {
       const n = $('#tName').value.trim();
+      if (n && R.setName) R.setName(n);
       test = { qs: buildTest(), i: 0, ans: [], name: n };
       $('#nextBtn').hidden = false;
       showTestQ();
@@ -579,17 +1083,18 @@
       test.choice = null;
       $('#nextBtn').textContent = test.i === test.qs.length - 1 ? 'Test abgeben' : 'Weiter →';
       $('#fb').className = 'hos-feedback';
-      $('#fb').textContent = qq.kind === 'type' ? 'Schreib die Form ohne Pronomen.' : 'Wähle eine Antwort. Du kannst sie ändern, bis du auf Weiter klickst.';
+      $('#fb').textContent = qq.kind === 'type' ? 'Schreib die Form ohne Pronomen.' : qq.kind === 'build' ? 'Klick die Bausteine in der richtigen Reihenfolge an, dann auf Weiter.' : 'Wähle eine Antwort. Du kannst sie ändern, bis du auf Weiter klickst.';
     }
     function testPick(i) {
       test.choice = i;
       $('#testBox').querySelectorAll('.opt').forEach((b, j) => b.classList.toggle('sel', j === i));
     }
     function testNext() {
-      const qq = test.qs[test.i];
+      const qq = test.qs[test.i], warn = t => { $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = t; };
       let given, ok;
-      if (qq.kind === 'type') { given = ($('#typeIn').value || '').trim(); if (!given) { $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = 'Bitte schreib eine Antwort.'; $('#typeIn').focus(); return; } ok = typedOk(given, qq); given = qq.pron + ' ' + norm(given); }
-      else { if (test.choice === null) { $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = 'Bitte wähle zuerst eine Antwort.'; return; } given = qq.opts[test.choice]; ok = given === qq.ok; }
+      if (qq.kind === 'type') { given = ($('#typeIn').value || '').trim(); if (!given) { warn('Bitte schreib eine Antwort.'); $('#typeIn').focus(); return; } ok = typedOk(given, qq); given = qq.pron + ' ' + norm(given); }
+      else if (qq.kind === 'build') { if (B.placed.length < qq.target.length) { warn('Setze zuerst alle Bausteine ein (' + B.placed.length + ' von ' + qq.target.length + ').'); return; } ok = buildOk(); given = buildGiven(); }
+      else { if (test.choice === null) { warn('Bitte wähle zuerst eine Antwort.'); return; } given = qq.opts[test.choice]; ok = given === qq.ok; }
       test.ans.push({ ok, given });
       if (++test.i < test.qs.length) showTestQ(); else showResult();
     }
@@ -601,13 +1106,15 @@
       const plain = h => h.replace(/<br>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
       const wtxt = o => { const pr = o.x.kind === 'type' ? o.x.pron + ' ' : ''; return o.x.part + ': ' + plain(o.x.html) + ' → ' + o.a.given + ' (richtig: ' + pr + o.x.ok + ')'; };
       R.round({ score: pts, total: TOTAL, label: (test.name ? test.name + ' · ' : '') + 'Test ' + (level === 'profi' ? 'Profi' : 'Basis') + ' · Note ' + g[1], wrong: wrong.map(wtxt) });
+      P.tests.push({ d: Date.now(), pts, total: TOTAL, note: g[1], level, name: test.name || R.name() }); if (P.tests.length > 30) P.tests.shift();
+      R.save('prog', P);
       if (g[1] <= 2) R.done('Test ' + (level === 'profi' ? 'Profi' : 'Basis') + ' bestanden (Note ' + g[1] + ')');
       const tone = (r, n) => { const q2 = n ? r / n : 0; return q2 >= .8 ? 'c-ok' : q2 >= .5 ? 'c-mid' : 'c-no'; };
       const box = $('#testBox'); box.classList.remove('train');
       box.innerHTML = '<div class="res"><div>' +
         '<div class="grade"><div class="hos-muted" style="font-weight:800">' + esc(test.name || 'Ergebnis') + ' · ' + (level === 'profi' ? 'Profi' : 'Basis') + '</div><div class="n">' + g[1] + '</div><div class="p">' + esc(g[2]) + '</div><div>' + pts + ' von ' + TOTAL + ' Punkten (' + pct + ' %)</div></div>' +
         '<table class="scale"><tr><th>Note</th><th>Punkte</th></tr>' + gradeRows(g[1]) + '</table>' +
-        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="hos-btn primary" id="tAgain" type="button">Neuer Test</button><button class="hos-btn soft" id="tRes" type="button">Meine Ergebnisse</button></div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="hos-btn primary" id="tAgain" type="button">Neuer Test</button><button class="hos-btn soft" id="tRes" type="button">Meine Ergebnisse</button><button class="hos-btn soft" id="tPass" type="button">Lernpass</button></div>' +
         '</div><div>' +
         '<h3 class="hos-panel-title">Das kannst du</h3><table class="comp" style="width:100%">' +
         per.map(o => '<tr><td>' + esc(o.p.comp) + '</td><td class="r ' + tone(o.r, o.n) + '">' + o.r + ' / ' + o.n + '</td></tr>').join('') + '</table>' +
@@ -617,42 +1124,51 @@
         '</div></div>';
       $('#tAgain').addEventListener('click', renderTestStart);
       $('#tRes').addEventListener('click', () => R.show());
+      $('#tPass').addEventListener('click', () => go('pass'));
       $('#nextBtn').hidden = true;
       $('#fb').className = 'hos-feedback ' + (g[1] <= 3 ? 'good' : 'warn');
       $('#fb').textContent = g[1] <= 2 ? 'Super gemacht! Dein Ergebnis ist gespeichert.' : 'Dein Ergebnis ist gespeichert. Übe die Bereiche mit wenig Punkten und versuch es noch einmal.';
       test = null;
     }
 
-    /* ---------- Navigation ---------- */
-    function go(v) {
-      view = v;
-      document.querySelectorAll('#steps .hos-step').forEach(b => b.classList.toggle('current', b.dataset.v === v));
+    /* ================= Navigation ================= */
+    function setBmode(m) { bmode = m; document.querySelectorAll('#bSeg button').forEach(x => x.classList.toggle('active', x.dataset.b === m)); }
+    function go(v, msg) {
+      if (v === 'test' && !testUnlocked()) { v = 'pass'; msg = 'Der Test wird freigeschaltet, wenn alle Punkte im Übungsplan geschafft sind.'; }
+      view = v; test = test && v === 'test' ? test : null;
       $('#v-lernen').hidden = v !== 'lernen';
-      $('#v-train').hidden = !['namen', 'erkennen', 'bilden'].includes(v);
+      $('#v-train').hidden = !TRAIN.includes(v);
+      $('#v-pass').hidden = v !== 'pass';
       $('#v-test').hidden = v !== 'test';
       $('#modeSeg').hidden = v !== 'bilden';
-      $('#streak').hidden = !['namen', 'erkennen', 'bilden'].includes(v);
+      $('#bSeg').hidden = v !== 'bausteine';
+      $('#streak').hidden = !TRAIN.includes(v);
       $('#nextBtn').hidden = false;
-      retry = []; streak = 0; $('#streak').innerHTML = '';
-      if (v === 'lernen') { renderLernen(); $('#nextBtn').textContent = 'Weiter zum Training →'; }
-      else if (v === 'test') { test = null; $('#testBox').classList.remove('train'); renderTestStart(); }
+      retry = []; streak = 0; $('#streak').innerHTML = ''; B = null;
+      refreshSteps();
+      if (v === 'lernen') { renderLernen(); $('#nextBtn').textContent = 'Weiter zu Namen & Regeln →'; }
+      else if (v === 'pass') { renderPass(msg); $('#nextBtn').hidden = true; }
+      else if (v === 'test') { $('#testBox').classList.remove('train'); renderTestStart(); }
       else newQuestion();
-      R.save('view', v);
+      refreshSteps();
     }
     $('#steps').addEventListener('click', e => { const b = e.target.closest('.hos-step'); if (b) go(b.dataset.v); });
     $('#levelSeg').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b || b.dataset.l === level) return;
-      if (test && !confirmSwitch()) return;
+      if (test) { $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = 'Während des Tests kannst du die Stufe nicht wechseln.'; return; }
       level = b.dataset.l; R.save('level', level);
       document.querySelectorAll('#levelSeg button').forEach(x => x.classList.toggle('active', x.dataset.l === level));
       go(view);
     });
-    function confirmSwitch() { $('#fb').className = 'hos-feedback warn'; $('#fb').textContent = 'Während des Tests kannst du die Stufe nicht wechseln.'; return false; }
     $('#modeSeg').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       mode = b.dataset.m;
       document.querySelectorAll('#modeSeg button').forEach(x => x.classList.toggle('active', x.dataset.m === mode));
       retry = []; newQuestion();
+    });
+    $('#bSeg').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      setBmode(b.dataset.b); retry = []; newQuestion();
     });
     $('#nextBtn').addEventListener('click', () => {
       if (view === 'lernen') return go('namen');
@@ -662,28 +1178,28 @@
     });
     document.addEventListener('keydown', e => {
       if (document.getElementById('hosr-ov')) return;
-      const inField = e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT';
+      const tag = e.target.tagName, inField = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
       if (e.key === 'Enter') {
+        if (tag === 'BUTTON') return;
         if (view === 'test' && test) { e.preventDefault(); testNext(); return; }
-        if (['namen', 'erkennen', 'bilden'].includes(view)) {
+        if (TRAIN.includes(view) && q) {
           e.preventDefault();
-          if (!answered && q.kind === 'type') checkTyped(); else if (answered) newQuestion();
+          if (answered) newQuestion(); else if (q.kind === 'type') checkTyped(); else if (q.kind === 'build') checkBuild();
         }
         return;
       }
       if (inField) return;
+      if (e.key === 'Backspace' && B && !B.res && B.placed.length && (view === 'bausteine' || (view === 'test' && test))) { e.preventDefault(); B.placed.pop(); drawBuild(); return; }
       const n = parseInt(e.key, 10);
       if (n >= 1 && n <= 6) {
         if (view === 'test' && test && test.qs[test.i].kind === 'mc' && n <= test.qs[test.i].opts.length) testPick(n - 1);
-        else if (['namen', 'erkennen', 'bilden'].includes(view) && q && q.kind === 'mc' && n <= q.opts.length) pick(n - 1);
+        else if (TRAIN.includes(view) && q && q.kind === 'mc' && !answered && n <= q.opts.length) pick(n - 1);
       }
     });
 
     document.querySelectorAll('#levelSeg button').forEach(x => x.classList.toggle('active', x.dataset.l === level));
+    if (/[?&]zwdebug\b/.test(location.search)) window.__zw = { get q() { return q; }, get test() { return test; }, get B() { return B; }, plan, testUnlocked, get P() { return P; }, S, go, buildTest };
     go('lernen');
-
-    // Selbsttest der Daten (Konsole): jede Zeitform muss für jedes Verb eine Form liefern
-    V.forEach(v => T.forEach(t => PERS.forEach((_, p) => { if (!form(v, t.id, p)) console.warn('Form fehlt', v.inf, t.id, p); })));
   }
   </script>
 </body>
