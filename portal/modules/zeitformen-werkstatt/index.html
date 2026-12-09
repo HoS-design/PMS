@@ -18,6 +18,22 @@
     .hos-step .cnt { font-weight: 700; opacity: .85; }
     .hos-seg button.done::after { content: " \2713"; }
 
+    /* Mini HoS */
+    .mini-fb { flex: none; width: 56px; height: 56px; margin: -12px 0 -8px; object-fit: contain; }
+    .mini-fb[hidden] { display: none; }
+    .train { position: relative; }
+    .mini-corner { position: absolute; right: 22px; top: 8px; width: 84px; height: 84px; object-fit: contain; pointer-events: none; }
+    .train.mini-on .q-text, .train.mini-on .q-kicker { padding-right: 96px; }
+    .termrow { display: flex; gap: 10px; align-items: flex-end; margin-top: 8px; }
+    .termrow .terms { margin-top: 0; flex: 1; }
+    .termrow img { flex: none; width: 92px; height: 92px; object-fit: contain; }
+    .testbox { position: relative; padding-right: 84px !important; }
+    .mini-box { position: absolute; right: 6px; top: 6px; width: 72px; height: 72px; object-fit: contain; }
+    .head-row { display: flex; align-items: center; gap: 12px; }
+    .head-row img { width: 72px; height: 72px; object-fit: contain; flex: none; }
+    .grade-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .grade-row img { width: 92px; height: 92px; object-fit: contain; }
+
     /* Lernen: Zeitstrahl */
     .tl { position: relative; height: 70px; margin: 4px 4px 0; }
     .tl-caps { display: flex; justify-content: space-between; margin: 0 4px 10px; }
@@ -65,7 +81,7 @@
     .infobox div b { color: var(--subject-strong); }
 
     /* Training */
-    .train { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 16px 28px; overflow: auto; }
+    .train { display: flex; flex-direction: column; justify-content: center; justify-content: safe center; gap: 12px; padding: 16px 28px; overflow: auto; }
     .q-kicker { color: var(--hos-muted); font-weight: 800; text-transform: uppercase; font-size: .8rem; letter-spacing: .04em; }
     .q-text { margin: 0; font-size: clamp(1.3rem, 2.4vw, 2rem); font-weight: 800; line-height: 1.25; }
     .q-text .mark { background: var(--subject-soft); color: var(--subject-strong); border-radius: 8px; padding: 0 6px; }
@@ -148,17 +164,17 @@
     .printonly { display: none; }
 
     /* Test */
-    .tstart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-content: center; padding: 16px 28px; }
+    .tstart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-content: center; align-content: safe center; padding: 8px 24px; }
     .tstart h2 { margin: 0 0 6px; font-size: 1.6rem; }
     .parts { width: 100%; border-collapse: collapse; font-size: .92rem; }
-    .parts td { padding: 4px 6px; border-bottom: 1px solid var(--hos-line); }
+    .parts td { padding: 3px 6px; border-bottom: 1px solid var(--hos-line); }
     .parts td:last-child { text-align: right; font-weight: 800; white-space: nowrap; }
     .res { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 10px; }
     .grade { text-align: center; padding: 6px 0; }
     .grade .n { font-size: 4rem; font-weight: 900; line-height: 1; color: var(--subject); }
     .grade .p { font-size: 1.3rem; font-weight: 800; }
     .scale { width: 100%; border-collapse: collapse; font-size: .86rem; margin-top: 6px; }
-    .scale td, .scale th { border: 1px solid var(--hos-line); padding: 2px 6px; text-align: center; }
+    .scale td, .scale th { border: 1px solid var(--hos-line); padding: 1px 6px; text-align: center; }
     .scale tr.me td { background: var(--subject-soft); font-weight: 800; }
     .comp td { padding: 4px 6px; border-bottom: 1px solid var(--hos-line); font-size: .9rem; vertical-align: top; }
     .comp td.r { text-align: right; white-space: nowrap; font-weight: 800; }
@@ -168,7 +184,7 @@
     .wrongs s { color: var(--hos-bad); }
     .c-ok { color: var(--hos-good); } .c-mid { color: #b45309; } .c-no { color: var(--hos-bad); }
 
-    @media (max-width: 700px) { .opts { grid-template-columns: 1fr; } .det-grid, .tstart, .res, .pass-grid { grid-template-columns: 1fr; } .train { padding: 14px; } .pass-head input { width: 100%; } }
+    @media (max-width: 700px) { .mini-corner { width: 56px; height: 56px; right: 10px; } .train.mini-on .q-text, .train.mini-on .q-kicker { padding-right: 62px; } .mini-fb { width: 44px; height: 44px; margin: -6px 0; } .opts, .opts.c2 { grid-template-columns: 1fr; } .det-grid, .tstart, .res, .pass-grid { grid-template-columns: 1fr; } .train { padding: 14px; } .pass-head input { width: 100%; } }
     @media print {
       .app-header, .hos-topbar, .hos-bottombar, .noprint { display: none !important; }
       .hos-main { padding: 0; } .hos-stage { display: block; } .hos-panel { border: 0; overflow: visible !important; }
@@ -220,12 +236,15 @@
         </div>
         <div class="tl-caps"><span class="tl-cap">Vergangenheit</span><span class="tl-cap">jetzt</span><span class="tl-cap">Zukunft</span></div>
         <div class="tiles" id="tiles"></div>
-        <dl class="terms">
-          <dt>Grundform</dt><dd>= Infinitiv: <i>spielen, gehen</i></dd>
-          <dt>Mittelwort</dt><dd>= Partizip II: <i>gespielt, gegangen</i></dd>
-          <dt>Hilfsverben</dt><dd><i>haben, sein, werden</i></dd>
-          <dt>Personalendung</dt><dd>ich spiel<b>e</b>, du spiel<b>st</b></dd>
-        </dl>
+        <div class="termrow">
+          <dl class="terms">
+            <dt>Grundform</dt><dd>= Infinitiv: <i>spielen, gehen</i></dd>
+            <dt>Mittelwort</dt><dd>= Partizip II: <i>gespielt, gegangen</i></dd>
+            <dt>Hilfsverben</dt><dd><i>haben, sein, werden</i></dd>
+            <dt>Personalendung</dt><dd>ich spiel<b>e</b>, du spiel<b>st</b></dd>
+          </dl>
+          <img src="/assets/minihos/MiniHoS_Erklaeren_Tafel-Idee.webp?v=2" alt="" aria-hidden="true">
+        </div>
       </section>
       <section class="hos-panel scroll" id="detail"></section>
     </div>
@@ -256,6 +275,7 @@
         <button type="button" data-b="wort">Verbform</button>
         <button type="button" data-b="satz">Satz</button>
       </div>
+      <img class="mini-fb" id="miniFb" alt="" aria-hidden="true" hidden>
       <div class="hos-feedback" id="fb" aria-live="polite">Klick auf eine Zeitform oder einen Punkt am Zeitstrahl.</div>
       <div class="streak" id="streak" hidden></div>
       <button class="hos-btn primary" id="nextBtn" type="button">Weiter zum Training →</button>
@@ -674,6 +694,13 @@
 
     /*@debug*/
     const $ = s => document.querySelector(s);
+    const MINI = n => '/assets/minihos/MiniHoS_' + n + '.webp?v=2';
+    const MOOD = { hi: ['Geste_Winken'], think: ['Gesicht_Nachdenken-Frage-HoS'], ok: ['Lob_Daumen-Hoch-2', 'Lob_Daumen-Hoch'], streak: ['Jubeln_HoS', 'Jubeln_Sprung'], no: ['Geste_Ratlos'], goal: ['Lob_Medaille'], unlock: ['Lob_Pokal'] };
+    const CORNER = { namen: 'Ordnen_Ordner', erkennen: 'Forschen_Lupe', bausteine: 'Basteln_Schere', bilden: 'Schreiben_Stift-Heft', fehler: 'Korrigieren_Rotstift' };
+    const GRADE_IMG = { 1: 'Lob_Pokal', 2: 'Jubeln_Sprung', 3: 'Lob_Daumen-Hoch-2', 4: 'Korrigieren_Rotstift', 5: 'Korrigieren_Rotstift' };
+    function mood(k) { const el = $('#miniFb'); if (!k) { el.hidden = true; return; } el.src = MINI(rnd(MOOD[k])); el.hidden = false; }
+    // Bilder vorladen, damit beim Wechsel nichts flackert
+    setTimeout(() => { [].concat(...Object.values(MOOD), Object.values(CORNER), Object.values(GRADE_IMG), ['Lob_Klemmbrett', 'Lob_Ziel', 'Pose_Selbstbewusst']).forEach(n => { new Image().src = MINI(n); }); }, 800);
     const fmtD = ms => { const d = new Date(ms); return d.toLocaleDateString('de-AT') + ', ' + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }); };
 
     /* ================= Zustand ================= */
@@ -779,6 +806,9 @@
       else if (view === 'fehler') q = qFehler();
       else q = Math.random() < .15 && mode === 'mc' ? qHatIst() : qBilden(mode === 'type');
       renderQ($('#trainBox'), q, '');
+      const bx = $('#trainBox'); bx.classList.add('mini-on');
+      bx.insertAdjacentHTML('afterbegin', '<img class="mini-corner" alt="" aria-hidden="true" src="' + MINI(CORNER[view]) + '">');
+      mood('think');
       $('#fb').className = 'hos-feedback';
       $('#fb').textContent = q.kind === 'type' ? 'Schreib die Form ohne Pronomen und drück Enter.'
         : q.kind === 'build' ? 'Klick die Bausteine in der richtigen Reihenfolge an. Ein Klick auf einen verbauten Baustein nimmt ihn zurück.'
@@ -907,6 +937,7 @@
       $('#fb').className = 'hos-feedback ' + (ok ? 'good' : 'bad');
       $('#fb').textContent = t;
       $('#nextBtn').textContent = 'Weiter →';
+      mood(pr.unlocked ? 'unlock' : pr.newly.length ? 'goal' : ok ? (streak % 5 === 0 ? 'streak' : 'ok') : 'no');
     }
     function pick(i) {
       if (answered) return;
@@ -953,7 +984,7 @@
         '<span class="hos-pill">Übungstage: <b>' + st.days.length + '</b></span><span class="hos-pill">Hilfen: <b>' + st.hints + '</b></span><span class="hos-spacer"></span>' +
         '<button type="button" class="hos-btn small noprint" data-act="copy">Text kopieren</button><button type="button" class="hos-btn small noprint" data-act="print">Drucken</button></div>' +
         '<div class="pass-grid"><div><h3 class="hos-panel-title">Übungsplan: ' + done + ' von ' + pl.length + ' geschafft (' + (level === 'profi' ? 'Profi' : 'Basis') + ')</h3>' + rows + '</div>' +
-        '<div><div class="testbox ' + (un ? 'free' : 'locked') + '"><h3>Test: ' + (un ? 'freigeschaltet' : 'noch gesperrt') + '</h3>' +
+        '<div><div class="testbox ' + (un ? 'free' : 'locked') + '"><img class="mini-box" alt="" aria-hidden="true" src="' + MINI(un ? 'Lob_Ziel' : 'Lob_Klemmbrett') + '"><h3>Test: ' + (un ? 'freigeschaltet' : 'noch gesperrt') + '</h3>' +
         (un ? '<div class="what">' + (free && !pl.every(x => x.ok) ? 'Von der Lehrkraft freigeschaltet.' : 'Alle Punkte im Übungsplan sind geschafft.') + '</div><button type="button" class="hos-btn primary noprint" style="margin-top:8px" data-go="test">Test starten</button>'
           : '<div class="what">Noch offen: ' + esc(missing.join(', ')) + '.</div>') +
         (tl.length ? '<div class="what" style="margin-top:6px">Bisher ' + tl.length + ' Test(s). Bestes Ergebnis: <b>Note ' + best.note + '</b> (' + best.pts + ' / ' + best.total + ' Punkte, ' + esc(fmtD(best.d)) + ')</div>' : '') + '</div>' +
@@ -1043,7 +1074,7 @@
       $('#testBox').classList.remove('train');
       $('#testBox').innerHTML =
         '<div class="tstart"><div>' +
-        '<h2>Der große Zeitformen-Test</h2>' +
+        '<div class="head-row"><h2>Der große Zeitformen-Test</h2><img alt="" aria-hidden="true" src="' + MINI('Pose_Selbstbewusst') + '"></div>' +
         '<p>' + TOTAL + ' Aufgaben · ' + TOTAL + ' Punkte · Stufe <b>' + (level === 'profi' ? 'Profi (6 Zeitformen)' : 'Basis (4 Zeitformen)') + '</b></p>' +
         '<p class="hos-muted">Geprüft werden: ' + esc(ts.map(t => t.de + ' / ' + t.lat).join(', ')) + '.<br>Während des Tests gibt es keine Rückmeldung. Am Ende siehst du deine Note und alle Fehler.</p>' +
         '<label style="font-weight:800;display:flex;gap:8px;align-items:center;margin:10px 0">Dein Name: <input type="text" id="tName" maxlength="40" value="' + esc(R.name()) + '" placeholder="Vor- und Nachname"></label>' +
@@ -1079,6 +1110,7 @@
         '<span class="hos-pill">Teil ' + part.id + ': ' + esc(part.name) + '</span></div>';
       const box = $('#testBox');
       box.classList.add('train');
+      mood(null);
       renderQ(box, qq, top);
       test.choice = null;
       $('#nextBtn').textContent = test.i === test.qs.length - 1 ? 'Test abgeben' : 'Weiter →';
@@ -1112,7 +1144,7 @@
       const tone = (r, n) => { const q2 = n ? r / n : 0; return q2 >= .8 ? 'c-ok' : q2 >= .5 ? 'c-mid' : 'c-no'; };
       const box = $('#testBox'); box.classList.remove('train');
       box.innerHTML = '<div class="res"><div>' +
-        '<div class="grade"><div class="hos-muted" style="font-weight:800">' + esc(test.name || 'Ergebnis') + ' · ' + (level === 'profi' ? 'Profi' : 'Basis') + '</div><div class="n">' + g[1] + '</div><div class="p">' + esc(g[2]) + '</div><div>' + pts + ' von ' + TOTAL + ' Punkten (' + pct + ' %)</div></div>' +
+        '<div class="grade"><div class="hos-muted" style="font-weight:800">' + esc(test.name || 'Ergebnis') + ' · ' + (level === 'profi' ? 'Profi' : 'Basis') + '</div><div class="grade-row"><div class="n">' + g[1] + '</div><img alt="" aria-hidden="true" src="' + MINI(GRADE_IMG[g[1]]) + '"></div><div class="p">' + esc(g[2]) + '</div><div>' + pts + ' von ' + TOTAL + ' Punkten (' + pct + ' %)</div></div>' +
         '<table class="scale"><tr><th>Note</th><th>Punkte</th></tr>' + gradeRows(g[1]) + '</table>' +
         '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="hos-btn primary" id="tAgain" type="button">Neuer Test</button><button class="hos-btn soft" id="tRes" type="button">Meine Ergebnisse</button><button class="hos-btn soft" id="tPass" type="button">Lernpass</button></div>' +
         '</div><div>' +
@@ -1145,6 +1177,8 @@
       $('#streak').hidden = !TRAIN.includes(v);
       $('#nextBtn').hidden = false;
       retry = []; streak = 0; $('#streak').innerHTML = ''; B = null;
+      $('#trainBox').classList.remove('mini-on'); document.querySelectorAll('.mini-corner').forEach(e => e.remove());
+      mood(v === 'lernen' ? 'hi' : null);
       refreshSteps();
       if (v === 'lernen') { renderLernen(); $('#nextBtn').textContent = 'Weiter zu Namen & Regeln →'; }
       else if (v === 'pass') { renderPass(msg); $('#nextBtn').hidden = true; }
