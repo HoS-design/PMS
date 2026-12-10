@@ -326,3 +326,21 @@ svg.dia text { font-family: 'Atkinson Hyperlegible', Arial, sans-serif; }
 .ubt.dia-t.sm { width: auto; min-width: 80mm; }
 .ubt.dia-t.wk td:not(:first-child), .ubt.dia-t.wk th:not(:first-child) { min-width: 0; padding-left: 1mm; padding-right: 1mm; }
 .dia-qs .item { margin: 1.4mm 0; }
+/* Mathe – Sachaufgaben */
+.sa-q { font-size: 11pt; line-height: 1.45; margin: 0.8mm 0; }
+.sa-plan { width: 100%; border-collapse: collapse; margin: 1.5mm 0 1mm; }
+.sa-plan th { width: 22mm; text-align: left; vertical-align: top; padding: 1.4mm 2mm; background: #f6f6f6; border: 0.3mm solid #bbb; font-size: 10pt; }
+.sa-plan td { border: 0.3mm solid #bbb; padding: 1.2mm 2mm; height: 8mm; font-size: 10.5pt; line-height: 1.4; }
+.sa-plan td .sa-steps { margin: 0; }
+.sa-plan svg.karo { margin: 0; }
+.sa-mc { margin: 1mm 0 2.8mm; break-inside: avoid; }
+.sa-opts { display: flex; gap: 9mm; margin: 1.2mm 0 0 5mm; font-size: 11pt; flex-wrap: wrap; }
+.sa-opt { white-space: nowrap; }
+.sa-opt .cbox { margin-right: 1mm; }
+.sa-res { margin: 0.8mm 0 0 5mm; font-size: 10pt; }
+.sa-item { margin: 1mm 0 3.5mm; break-inside: avoid; }
+.sa-steps { margin: 1mm 0 0 5mm; font-size: 10.5pt; line-height: 1.35; }
+.sa-antw { display: flex; gap: 2mm; align-items: flex-end; margin-top: 1.6mm; font-size: 10.5pt; }
+.sa-antw > span:first-child { width: 16mm; flex: none; }
+.sa-line { flex: 1; border-bottom: 0.3mm solid #999; height: 5mm; }
+.sa-antw.s { display: block; margin-left: 5mm; }
