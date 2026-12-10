@@ -307,7 +307,7 @@ The flight was late {because of|because} the fog.
 I don't eat meat, {whereas|so} my brother eats it every day.
 {Unless|If} you hurry, we'll be late.
 {In spite of|Although} her bad leg, she won the race.
-He studied a lot. {Nevertheless|Therefore not}, he failed the test.
+He studied a lot. {Nevertheless|Therefore}, he failed the test.
 Many shops were closed {because of|because} the holiday.
 {Despite|Despite of} the price, they bought the car.`
   } });

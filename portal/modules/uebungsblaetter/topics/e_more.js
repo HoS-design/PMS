@@ -604,7 +604,7 @@ I'll call you [if] I have time.
 She passed the test [although] she didn't study much.
 [If] you need help, ask me.
 Wash your hands [before] you eat.
-I'll tell him [when] I see him.`,
+I'll tell him [when|if|as soon as] I see him.`,
       text: `{However|Because}, the hotel was very expensive.
 {First|Finally}, put the water in the pot. Then add the pasta.
 {In my opinion|For example}, school should start later.

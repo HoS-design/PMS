@@ -261,7 +261,7 @@ they >> are >> often >> tired after school
 she >> sometimes >> forgets >> her keys
 I >> never >> drink >> coffee
 Tom >> is >> always >> hungry`,
-      fix: `On Monday I play football. => I play football on Monday.
+      fix: `On Monday play I football. => I play football on Monday.
 Every day we go to school. => We go to school every day.
 I play often tennis. => I often play tennis.
 She is late always. => She is always late.
@@ -309,14 +309,14 @@ Yesterday was I at home. => I was at home yesterday.`
 [How old] are you? – I'm eleven.
 [Why] are you late? – Because I missed the bus.
 [How many] brothers have you got? – Two.
-[What time] does the film start? – At eight.
+[What time|When] does the film start? – At eight.
 [Whose] bag is this? – It's Tom's.
 [How] do you get to school? – By bike.
 [Which] T-shirt do you like, the red one or the blue one? – The red one.
 [How much] is the ice cream? – Two euros.
 [Where] are my keys? – On the table.
 [Who] is that boy? – That's my cousin.
-[When] do you get up? – At half past six.
+[When|What time] do you get up? – At half past six.
 [What] are you doing? – I'm reading.`,
       choose: `{Where|When|Who} is the station? – Next to the park.
 {When|Where|Why} does school start? – At 7.45.
@@ -521,7 +521,7 @@ I always forget my homework. :: write it down => You should write it down.
 My phone battery is empty. :: charge it => You should charge it.`,
       mix: `Look at the clouds. It {might|must} rain later.
 When I was five, I {could|can} ride a bike.
-You {should|must} try this cake. It's delicious!
+It's cold outside. You {should|mustn't} wear a warm jacket.
 {May|Must} I come in?
 I'm not sure. I {might|must} go to the party.
 You {mustn't|don't have to} touch the paintings in the museum.

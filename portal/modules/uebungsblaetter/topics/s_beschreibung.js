@@ -68,7 +68,7 @@ Beschreibe ein **Tier aus dem Zoo** für ein Tierlexikon. => Größe und Körper
         tasks: [
           { type: 'gap', pool: 'verben', n: 5, wordbox: true, title: 'Treffende Verben', instr: 'Setze das passende Verb aus dem Kasten ein.' },
           { type: 'ab', pool: 'besser', n: 3, title: 'Welcher Satz ist besser?', instr: 'Kreuze an.' },
-          { type: 'write', pool: 'auftrag', lines: 5, title: 'Schreibe den Anfang.', instr: 'Schreibe nur die Einleitung: Was ist es? Wie wirkt es auf den ersten Blick?' }
+          { type: 'write', pool: 'auftrag', lines: 5, title: 'Schreibe den Anfang.', instr: 'Schreibe nur die Einleitung: Was ist es? Wie wirkt es auf den ersten Blick?', solHint: ['Was ist es? (Gegenstand oder Tier benennen)', 'erster Eindruck: Größe, Form, Farbe', 'Präsens', 'sachlich, ohne Bewertung'] }
         ]
       },
       3: {
@@ -132,7 +132,7 @@ Beschreibe einen **erfundenen Räuber** für ein Fahndungsplakat. => Größe, Ge
         ichkann: ['Du beschreibst sachlich und genau.', 'Du verwendest treffende Adjektive und Verben.'],
         tasks: [
           { type: 'ab', pool: 'besser', n: 4, title: 'Welcher Satz ist besser?', instr: 'Kreuze an.' },
-          { type: 'write', pool: 'auftrag', lines: 6, title: 'Beschreibe den Kopf.', instr: 'Schreibe nur den Teil über Gesicht und Haare – mindestens vier genaue Sätze.' }
+          { type: 'write', pool: 'auftrag', lines: 6, title: 'Beschreibe den Kopf.', instr: 'Schreibe nur den Teil über Gesicht und Haare – mindestens vier genaue Sätze.', solHint: ['Gesichtsform', 'Haare: Farbe, Länge, Frisur', 'Augen, Nase, Mund', 'genaue Adjektive statt „schön“ oder „normal“', 'Präsens'] }
         ]
       },
       3: {
@@ -199,7 +199,7 @@ Beschreibe, wie man eine **Schultasche richtig packt**. => Was braucht man? ; Re
         tasks: [
           { type: 'pair', pool: 'form', n: 4, filter: x => !/Passiv/.test(x.hint), title: 'Einheitliche Form', instr: 'Schreibe den Satz in der angegebenen Form.' },
           { type: 'order', pool: 'schritte', n: 1, title: 'Reihenfolge', instr: 'Nummeriere von 1 bis 5 und unterstreiche die Verbindungswörter.' },
-          { type: 'write', pool: 'auftrag', lines: 4, title: 'Material und Zutaten', instr: 'Schreibe nur auf, was man braucht (Material/Zutaten).' }
+          { type: 'write', pool: 'auftrag', lines: 4, title: 'Material und Zutaten', instr: 'Schreibe nur auf, was man braucht (Material/Zutaten).', solHint: ['vollständige Liste: alle Materialien bzw. Zutaten', 'Mengenangaben, wo sie wichtig sind', 'Werkzeuge und Geräte nicht vergessen', 'als Liste untereinander'] }
         ]
       },
       3: {

@@ -293,7 +293,7 @@ The two friends hugged [each other].`
       1: {
         ichkann: ['Du kannst Nomen durch he, she, it, we oder they ersetzen.', 'Du kannst Objektpronomen (me, him, her, us, them) verwenden.'],
         tasks: [
-          { type: 'pair', pool: 'subj', n: 6, inline: true, head: 'Noun', col: 'Pronoun', title: 'Which pronoun?', instr: 'Write he, she, it, we or they.' },
+          { type: 'pair', pool: 'subj', n: 6, inline: true, head: 'Noun', col: 'Pronoun', title: 'Which pronoun?', instr: 'Write he, she, it, we, you or they.' },
           { type: 'gap', pool: 'obj', n: 8, title: 'me, him, her, it, us, them', instr: 'Fill in the object pronoun.' },
           { type: 'gap', pool: 'choose', n: 4, filter: x => /\{(me|We|them|They|him|He)\|/.test(x.q) && !/my|My/.test(x.q), title: 'Circle the correct word.', instr: 'Subject or object?' }
         ]
@@ -303,7 +303,7 @@ The two friends hugged [each other].`
         tasks: [
           { type: 'gap', pool: 'poss', n: 6, title: 'my, your, his, her …', instr: 'Fill in the possessive word.' },
           { type: 'pair', pool: 'mine', n: 4, title: 'mine, yours, hers …', instr: 'Write the sentences again. Use mine, yours, his, hers, ours or theirs.' },
-          { type: 'gap', pool: 'choose', n: 6, title: 'Circle the correct word.', instr: 'my or mine? your or yours?' }
+          { type: 'gap', pool: 'choose', n: 6, title: 'Circle the correct word.', instr: 'Choose the correct pronoun.' }
         ]
       },
       3: {

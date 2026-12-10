@@ -288,9 +288,9 @@ They {have been talking|have talked} on the phone for ages.
 I {have lost|have been losing} my keys. Can you help me find them?
 It {has been raining|has rained} for three days now.
 She {has written|has been writing} two emails today.
-I {have been learning|have learned} English for four years.
+I {have been reading|have read} this book for two hours, but I'm only on page 30.
 We {have finished|have been finishing} the project. Here it is!
-How long {have you been living|have you lived} here? (still living)
+Your hands are dirty. {Have you been gardening|Have you gardened}?
 He {has eaten|has been eating} five pancakes!
 You look hot. {Have you been running|Have you run}?
 I {have known|have been knowing} Lisa for years.`,

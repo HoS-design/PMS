@@ -196,7 +196,7 @@
         ['Daniel never became a pilot. Was he disappointed? Give reasons from the text.', 'No. He said he had had a wonderful life, he laughed about his letter and he still has his best friend.'],
         ['Why did the class put their letters into the same metal box?', 'They wanted to continue the idea of the time capsule and connect their letters with Daniel’s.'],
         ['What does the story show about friendship?', 'Real friendship can last a lifetime – Daniel and Pete are still best friends after more than fifty years.']],
-      m: ['Write a short letter for the new time capsule. Tell a student in fifty years about your life today.', 'letter form (Dear …, Best wishes), information about school, hobbies, friends, technology and dreams for the future.', 'k'] },
+      m: ['Write a short letter for the new time capsule. Tell a student in fifty years about your life today.', 'letter form (Dear …, Best wishes), information about school, hobbies, friends, technology and dreams for the future.', 'k', 'Write 4–5 sentences in letter form.'] },
 
     { s: 4, t: 'Living in space', src: 'article',
       p: ['About 400 kilometres above our heads, the International Space Station (ISS) flies around the Earth. It is about as big as a football field and travels at around 28,000 kilometres per hour. That means it goes around the Earth once every 90 minutes, so the astronauts on board see about 16 sunrises and sunsets every day.',

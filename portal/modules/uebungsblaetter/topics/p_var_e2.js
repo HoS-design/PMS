@@ -282,7 +282,7 @@ It [was] very hot yesterday.
 [Was] Tom at school on Monday?
 We [weren't] at home last night.
 You [were] very lucky!
-I [wasn't] tired after the trip.
+I [wasn't] tired after the trip. I felt great!
 The shops [were] closed on Sunday.`,
     ed: `dance => danced
 cry => cried

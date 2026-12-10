@@ -216,11 +216,11 @@ We bought bread [and] milk.
 He was tired, [so] he went to bed.
 I can't come [because] I have to babysit my sister.`,
     time: `[Before] you cross the road, look left and right.
-I'll call you [when] I arrive.
+I'll call you [when|as soon as] I arrive.
 We waited [until] the rain stopped.
-[While] we were eating, the lights went out.
-[As soon as] the bell rings, we can go home.
-[After] the film, we went for a pizza.
+[While|When|As] we were eating, the lights went out.
+[As soon as|When] the bell rings, we can go home.
+[After|Before] the film, we went for a pizza.
 I haven't seen him [since] Monday.`,
     mid: `[Although] it was cold, we went swimming.
 [When] I was little, I lived in Linz.`,

@@ -26,7 +26,7 @@
       const unit = rng.pick(['€', 'kg', 'km', 'Kinder', 'l']);
       const G = R(rng, 2, 40) * (p % 10 === 0 || p === 25 || p === 75 ? 20 : 100) / (unit === 'Kinder' ? 10 : 1);
       const Gi = unit === 'Kinder' ? Math.round(G) * (100 / gcdP(p)) : G;
-      return { q: p + ' % von ' + F(Gi) + ' ' + unit, a: F(Gi * p / 100) + ' ' + unit, key: p + 'v' + Gi + unit };
+      return { q: p + ' % von ' + F(Gi) + ' ' + (unit === 'Kinder' ? 'Kindern' : unit), a: F(Gi * p / 100) + ' ' + unit, key: p + 'v' + Gi + unit };
     }
   });
   function gcdP(p) { let a = p, b = 100; while (b) { [a, b] = [b, a % b]; } return a; }
@@ -62,7 +62,7 @@
   // ---------------------------------------------------------------- Schlussrechnung
   const DIR = [
     (r) => { const n = R(r, 2, 6), p = r.pick([0.8, 1.2, 1.5, 2.5, 3.4, 0.9]), m = R(r, 7, 15); return { q: n + ' Hefte kosten ' + E(n * p) + ' €. Wie viel kosten ' + m + ' Hefte?', a: '1 Heft: ' + E(n * p) + ' : ' + n + ' = ' + E(p) + ' €, ' + m + ' Hefte: ' + E(p) + ' · ' + m + ' = ' + E(p * m) + ' €' }; },
-    (r) => { const l = R(r, 4, 9), km = l * R(r, 12, 18), x = R(r, 20, 60); return { q: 'Ein Auto braucht für ' + km + ' km ' + l + ' l Benzin. Wie viel braucht es für ' + (x * 10) + ' km?', a: '1 km: ' + l + ' : ' + km + ' l, ' + (x * 10) + ' km: ' + l + ' · ' + (x * 10) + ' : ' + km + ' = ' + F(round(l * x * 10 / km, 2)) + ' l (gerundet)' }; },
+    (r) => { const l = R(r, 4, 9), km = l * R(r, 12, 18), x = R(r, 20, 60); return { q: 'Ein Auto braucht für ' + km + ' km ' + l + ' l Benzin. Wie viel braucht es für ' + (x * 10) + ' km?', a: '1 km: ' + l + ' : ' + km + ' l, ' + (x * 10) + ' km: ' + l + ' · ' + (x * 10) + ' : ' + km + ' = ' + F(round(l * x * 10 / km, 2)) + (Math.abs(l * x * 10 / km - round(l * x * 10 / km, 2)) > 1e-9 ? ' l (gerundet)' : ' l') }; },
     (r) => { const h = R(r, 3, 6), lohn = R(r, 9, 14), m = R(r, 7, 20); return { q: 'Für ' + h + ' Stunden Babysitten bekommt Mia ' + h * lohn + ' €. Wie viel bekommt sie für ' + m + ' Stunden?', a: '1 h: ' + h * lohn + ' : ' + h + ' = ' + lohn + ' €, ' + m + ' h: ' + lohn + ' · ' + m + ' = ' + lohn * m + ' €' }; },
     (r) => { const kg = R(r, 2, 5), p = r.pick([1.8, 2.4, 3.2, 4.5]), m = R(r, 6, 12); return { q: kg + ' kg Äpfel kosten ' + E(kg * p) + ' €. Wie viel kosten ' + m + ' kg?', a: '1 kg: ' + E(p) + ' €, ' + m + ' kg: ' + E(p * m) + ' €' }; }
   ];
@@ -115,7 +115,7 @@
         return { q: a + 'x' + sgn(b) + ' = ' + (a * x + b), a: 'x = ' + x };
       }
       const a = R(rng, 3, 9), c = R(rng, 1, a - 1), b = R(rng, 1, 20), d = (a - c) * x + b;
-      if (rng.int(2)) return { q: a + 'x + ' + b + ' = ' + c + 'x + ' + d, a: 'x = ' + x };
+      if (rng.int(2)) return { q: a + 'x + ' + b + ' = ' + (c === 1 ? '' : c) + 'x + ' + d, a: 'x = ' + x };
       const k = R(rng, 2, 5), m = R(rng, 1, 9); const rhs = k * (x + m) - (k > 2 ? 0 : 0);
       return { q: k + ' · (x + ' + m + ') = ' + rhs, a: 'x = ' + x };
   }

@@ -49,7 +49,7 @@ Have your neighbours got a car? – No, [they haven't].`,
     text: `My aunt [has got] a farm. She [has got] cows and horses, but she [hasn't got] any sheep.
 "[Have] you [got] a pen?" – "No, I [haven't]. But Lisa [has got] one."
 Our flat [hasn't got] a garden, but it [has got] a big balcony.
-"[Has] your dog [got] a name?" – "Yes, it [has]. His name is Bello."`,
+"[Has] your dog [got] a name?" – "Yes, it [has]. Its name is Bello."`,
     err: `I has got a new bike. => I have got a new bike.
 Our dog have got a long tail. => Our dog has got a long tail.
 They hasn't got a garden. => They haven't got a garden.`

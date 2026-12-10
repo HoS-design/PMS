@@ -159,7 +159,7 @@ Do you and your sister share a room? – Yes, [we do].`
 [Why] do you like summer? – Because it's warm.
 [How long] does the journey take? – Three hours.
 [Who] is your favourite teacher? – Mr Huber.
-[When] does the shop close? – At six.
+[When|What time] does the shop close? – At six.
 [How] is your grandma? – She's fine, thanks.`,
     tags: `She can't swim, [can she]?
 You're new here, [aren't you]?

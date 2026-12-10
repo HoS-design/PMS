@@ -162,20 +162,20 @@ Would you like to stay [or] go?`,
     join: `He was tired. He went to bed. :: so => He was tired, so he went to bed.
 I like Lisa. She's funny. :: because => I like Lisa because she's funny.
 The test was hard. I passed it. :: but => The test was hard, but I passed it.`,
-    mid: `[Before] you leave, close the window.
-[When] the film ended, we went home.
+    mid: `[Before|When] you leave, close the window.
+[When|After] the film ended, we went home.
 I'll help you [if] you help me.
-[While] we were walking, it started to rain.
+[While|When|As] we were walking, it started to rain.
 [Although] he was tired, he kept running.
 [After] school, I usually go home.
-We'll go to the lake [if] it's sunny.
+We'll go to the lake [if|when] it's sunny.
 [When] I'm older, I want to be a pilot.
 Read the question carefully [before] you answer.
 [Although] she's only ten, she speaks three languages.
-I always listen to music [while] I'm doing my homework.
-[After] we had eaten, we went for a walk.
-[If] you're cold, put on a jumper.
-Call me [when] you get home.`,
+I always listen to music [while|when] I'm doing my homework.
+[After|When|As soon as] we had eaten, we went for a walk.
+[If|When] you're cold, put on a jumper.
+Call me [when|as soon as] you get home.`,
     text: `{Then|Because} we went home.
 It was a nice day. {However|So}, it was very windy.
 There are easy ways to help the environment. {For example|However}, you could ride a bike to school.

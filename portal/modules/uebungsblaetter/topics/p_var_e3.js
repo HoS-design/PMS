@@ -433,18 +433,18 @@ I love summer [because] I can swim in the lake.`,
     join: `I was thirsty. I drank some water. :: so => I was thirsty, so I drank some water.
 We were late. The bus didn't come. :: because => We were late because the bus didn't come.
 I like pizza. My sister doesn't. :: but => I like pizza, but my sister doesn't.`,
-    time: `[Before] you leave, close the windows.
-[Then] I went to bed.
-She called me [as soon as] she arrived.
-We had lunch. [Later], we went to the museum.
-[When] the film ended, we went home.
-I read a book [while] I was waiting.
-[After that], we played cards.
+    time: `[Before|When] you leave, close the windows.
+[Then|After that|Later] I went to bed.
+She called me [as soon as|when|after] she arrived.
+We had lunch. [Later|After that|Then], we went to the museum.
+[When|After] the film ended, we went home.
+I read a book [while|when] I was waiting.
+[After that|Then|Later], we played cards.
 [Finally], the teacher arrived.
 [First] I had breakfast, then I brushed my teeth.
-[After] school, I usually meet my friends.
-The phone rang [while] I was having a shower.
-[As soon as] the film starts, please switch off your phone.
+[After|Before] school, I usually meet my friends.
+The phone rang [while|when|as] I was having a shower.
+[As soon as|When|Before] the film starts, please switch off your phone.
 [Before] the test, I was very nervous.
 [When] I was little, I lived in Linz.`,
     text: `{Although|Because} it was cold, we went swimming.

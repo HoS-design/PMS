@@ -63,7 +63,9 @@
     const check = ['Präteritum', 'Reihenfolge einhalten', 'eigene Worte', 'nichts dazuerfinden', 'wichtige wörtliche Rede übernehmen', 'Überschrift'];
     const body = '<div class="checklist"><b>Checkliste:</b> ' + check.map(c => '☐ ' + esc(c)).join('&nbsp;&nbsp; ') + '</div>' +
       (level === 2 ? lines(4) : '<div class="item"><b>Lege das Blatt um und erzähle die Fabel in deinem Heft nach – nur mit Hilfe deines Stichwortzettels.</b></div>');
-    return { title: 'Erzähle nach.', instr: level === 2 ? 'Erzähle den Anfang der Fabel (den ersten Schritt) in eigenen Worten nach.' : '', body, sol: '<ul class="solist">' + f.steps.map(s => '<li>' + sol(esc(s)) + '</li>').join('') + '</ul>' };
+    return { title: 'Erzähle nach.', instr: level === 2 ? 'Erzähle den Anfang der Fabel (den ersten Schritt) in eigenen Worten nach.' : '', body,
+      sol: level === 2 ? '<div class="item"><b>Inhalt des ersten Schritts:</b> ' + sol(esc(f.steps[0])) + '</div><ul class="solist">' + ['Präteritum', 'eigene Worte', 'nichts dazuerfinden'].map(s => '<li>' + sol(s) + '</li>').join('') + '</ul>'
+        : '<ul class="solist">' + f.steps.map(s => '<li>' + sol(esc(s)) + '</li>').join('') + '</ul>' };
   }
 
   UB.simple({

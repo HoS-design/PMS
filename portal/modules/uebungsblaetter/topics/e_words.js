@@ -61,7 +61,7 @@ Which month comes after April? – [May].`
         ichkann: ['Du kannst Zahlen bis 100 auf Englisch schreiben.', 'Du kennst die Wochentage und Monate.'],
         tasks: [
           { type: 'pair', pool: 'num', n: 8, filter: x => +x.q.split(' ')[0] <= 100, inline: true, head: 'Number', col: 'In words', title: 'Write the numbers.', instr: 'Write the numbers in words.' },
-          { type: 'order', pool: 'days', n: 2, title: 'Days and months', instr: 'Number them in the right order.' }
+          { type: 'order', pool: 'days', n: 2, title: 'In the right order', instr: 'Number them in the right order.' }
         ]
       },
       2: {

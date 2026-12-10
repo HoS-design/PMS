@@ -8,8 +8,7 @@ den Inhalt vollständig wiedergeben|J
 Gefühle der Figuren wiedergeben|J
 eine Fortsetzung dazuschreiben|N
 alle Namen weglassen|N`,
-    perspektive: `Erzähle die Geschichte oben **so, als wärst du selbst dabei gewesen** (Ich-Form, als Beobachterin oder Beobachter). => Ich-Form ; was du siehst und hörst ; Reihenfolge bleibt gleich ; Präteritum
-Erzähle die Geschichte oben **mit einem anderen Schluss** nach. Der Anfang bleibt gleich, nur das Ende änderst du. => Anfang und Hauptteil wie im Original ; neuer, passender Schluss ; Präteritum ; wörtliche Rede`
+    perspektive: `Erzähle die Geschichte oben **so, als wärst du selbst dabei gewesen** (Ich-Form, als Beobachterin oder Beobachter). => Ich-Form ; was du siehst und hörst ; Reihenfolge bleibt gleich ; Präteritum ; wörtliche Rede`
   } });
 
   ext('inhaltsangabe', { more: {

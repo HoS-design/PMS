@@ -20,7 +20,7 @@
   const zwischen = (n) => task({ title: 'Zwischen welchen ganzen Zahlen?', instr: 'Ergänze die beiden benachbarten ganzen Zahlen.', n, cols: 2, w: 2,
     gen: (rng) => { let m; do { m = R(rng, 3, 200); } while (Number.isInteger(Math.sqrt(m))); const f = Math.floor(Math.sqrt(m)); return { q: '{?} < √' + m + ' < {?}', a: [String(f), String(f + 1)], key: m }; } });
   const naeherung = (n) => task({ title: 'Näherungswerte', instr: 'Berechne mit dem Taschenrechner und runde auf zwei Dezimalstellen.', n, cols: 3, w: 3,
-    gen: (rng) => { let m; do { m = R(rng, 2, 99); } while (Number.isInteger(Math.sqrt(m))); return { q: '√' + m + ' ≈ {?}', a: F2(Math.sqrt(m)), key: m }; } });
+    gen: (rng) => { let m; do { m = R(rng, 2, 99); } while (Number.isInteger(Math.sqrt(m))); return { q: '√' + m + ' ≈ {?}', a: fmt(round(Math.sqrt(m), 2), 2), key: m }; } });
   const RAT = [
     (r) => { const b = R(r, 2, 12); return ['√' + (b * b), 'rational (= ' + b + ')']; }, (r) => { let m; do { m = R(r, 2, 50); } while (Number.isInteger(Math.sqrt(m))); return ['√' + m, 'irrational']; },
     (r) => { const z = R(r, 1, 8), n = R(r, 2, 9); return [frac(z, n), 'rational']; }, () => ['π', 'irrational'], (r) => { const d = R(r, 1, 9); return ['0,' + d + d + d + '…  (Periode ' + d + ')', 'rational (= ' + d + '/9)']; },
@@ -105,7 +105,7 @@
   }
   const solve = (A) => { const [[a, b, c], [d, e, f]] = A, D = a * e - b * d; return [(c * e - b * f) / D, (a * f - c * d) / D]; };
   const pruefen = (n) => task({ title: 'Ist das eine Lösung?', instr: 'Setze ein und prüfe beide Gleichungen. Schreibe ja oder nein.', n, cols: 2, w: 3,
-    gen: (rng) => { const s = randSys(rng, true), ok = rng.int(2); const px = ok ? s.x : s.x + nz(rng, -2, 2), py = s.y; const ok2 = s.A.every(([a, b, c]) => a * px + b * py === c);
+    gen: (rng) => { const s = randSys(rng, true); const c = rng._pruef = rng._pruef || { j: 0, n: 0 }; let ok = rng.int(2); if (c.j >= Math.ceil(n / 2)) ok = 0; if (c.n >= Math.ceil(n / 2)) ok = 1; ok ? c.j++ : c.n++; const px = ok ? s.x : s.x + nz(rng, -2, 2), py = s.y; const ok2 = s.A.every(([a, b, c]) => a * px + b * py === c);
       return { q: sys(s.e1, s.e2) + '<br>(' + fmt(px) + ' | ' + fmt(py) + '): {?}', a: ok2 ? 'ja' : 'nein', key: s.e1 + px }; } });
   const gleichsetzen = (n) => task({ title: 'Gleichsetzungsverfahren', instr: 'Setze die beiden rechten Seiten gleich, löse nach x und berechne dann y.', n, cols: 2, w: 3,
     gen: (rng) => { let k1, k2; do { k1 = nz(rng, -4, 4); k2 = nz(rng, -4, 4); } while (k1 === k2); const x = R(rng, -5, 5), y = R(rng, -6, 6), d1 = y - k1 * x, d2 = y - k2 * x;

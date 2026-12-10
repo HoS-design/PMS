@@ -361,7 +361,7 @@ Ich trinke jeden Morgen Milch. => I drink milk every morning.`
 [Why] are you sad? – Because I lost my phone.
 [How many] brothers have you got? – Two.
 [How much] is this T-shirt? – Ten euros.
-[What time] does the film start? – At eight.
+[What time|When] does the film start? – At eight.
 [How] do you get to school? – By bus.`,
     subj: `Something broke the window. :: What? => What broke the window?
 Lisa called someone. :: Who? => Who did Lisa call?

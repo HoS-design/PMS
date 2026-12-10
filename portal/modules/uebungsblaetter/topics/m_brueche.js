@@ -106,10 +106,11 @@
     title: 'Vollständig kürzen', instr: 'Kürze so weit wie möglich.', n, cols: 4, w: 3,
     gen: (rng) => { let nn, z, k; do { nn = R(rng, 2, 12); z = R(rng, 1, nn - 1); } while (gcd(z, nn) !== 1); k = R(rng, 2, 8); return { q: frac(z * k, nn * k), a: frac(z, nn) }; }
   });
+  const gcdB = (x, y) => { while (y) { [x, y] = [y, x % y]; } return x; };
   const gemischt = (n) => task({
     title: 'Gemischte Zahlen', instr: 'Verwandle: unechter Bruch ↔ gemischte Zahl.', n, cols: 3, w: 3.5,
     gen: (rng) => {
-      const nn = R(rng, 2, 9), w = R(rng, 1, 5), r = R(rng, 1, nn - 1), z = w * nn + r;
+      const nn = R(rng, 2, 9), w = R(rng, 1, 5); let r; do { r = R(rng, 1, nn - 1); } while (gcdB(r, nn) !== 1); const z = w * nn + r;
       return rng.int(2) ? { q: frac(z, nn), a: w + '&#8239;' + frac(r, nn) } : { q: w + '&#8239;' + frac(r, nn), a: frac(z, nn) };
     }
   });
@@ -200,7 +201,7 @@
   const TX_D4 = [
     (r) => { const p1 = R(r, 89, 349) / 100, n1 = R(r, 2, 4), p2 = R(r, 109, 599) / 100, n2 = R(r, 2, 3), p3 = R(r, 49, 299) / 100; const s = round(p1 * n1 + p2 * n2 + p3, 2); return { q: 'Mia kauft ' + n1 + ' Packungen Nudeln zu je ' + F2(p1) + ' €, ' + n2 + ' Gläser Sugo zu je ' + F2(p2) + ' € und einen Parmesan um ' + F2(p3) + ' €. Sie zahlt mit einem 50-€-Schein. Wie viel bekommt sie zurück?', a: n1 + ' · ' + F2(p1) + ' + ' + n2 + ' · ' + F2(p2) + ' + ' + F2(p3) + ' = ' + F2(s) + ' €; 50 − ' + F2(s) + ' = ' + F2(round(50 - s, 2)) + ' €' }; },
     (r) => { const l = round(R(r, 250, 550) / 10, 1), p = R(r, 1459, 1799) / 1000; return { q: 'Herr Kern tankt ' + F(l) + ' l Benzin. Ein Liter kostet ' + fmt(p, 3) + ' €. Wie viel muss er zahlen (auf Cent gerundet)?', a: F(l) + ' · ' + fmt(p, 3) + ' = ' + F(round(l * p, 4)) + ' ≈ ' + F2(round(l * p, 2)) + ' €' }; },
-    (r) => { const m = R(r, 2, 6) * 0.5 + 0.5, p = R(r, 590, 1490) / 100; return { q: 'Ein Meter Stoff kostet ' + F2(p) + ' €. Wie viel kosten ' + F(m) + ' m?', a: F(m) + ' · ' + F2(p) + ' = ' + F(round(m * p, 3)) + ' ≈ ' + F2(round(m * p, 2)) + ' €' }; },
+    (r) => { const m = R(r, 2, 6) * 0.5 + 0.5, p = R(r, 590, 1490) / 100; return { q: 'Ein Meter Stoff kostet ' + F2(p) + ' €. Wie viel kosten ' + F(m) + ' m?', a: F(m) + ' · ' + F2(p) + ' = ' + (round(m * p, 3) === round(m * p, 2) ? F2(round(m * p, 2)) : F(round(m * p, 3)) + ' ≈ ' + F2(round(m * p, 2))) + ' € – ' + F(m) + ' m kosten ' + F2(round(m * p, 2)) + ' €.' }; },
     (r) => { const g = rng4(r, [0.25, 0.5, 0.75, 1.5]), k = R(r, 6, 24); const t = round(g * k, 2); return { q: 'Für einen Ausflug werden ' + F(t) + ' l Saft in Flaschen zu ' + F(g) + ' l abgefüllt. Wie viele Flaschen werden voll?', a: F(t) + ' : ' + F(g) + ' = ' + k + ' Flaschen' }; }
   ];
   function rng4(r, arr) { return r.pick(arr); }
@@ -219,7 +220,7 @@
     title: 'Mit gemischten Zahlen rechnen', instr: 'Rechne. Gib das Ergebnis als gemischte Zahl an.', n, cols: 2, w: 3.5,
     gen: (rng) => {
       let n1, n2; do { n1 = R(rng, 2, 6); n2 = R(rng, 2, 8); } while (n1 === n2);
-      const w1 = R(rng, 1, 5), w2 = R(rng, 1, 4), a = R(rng, 1, n1 - 1), b = R(rng, 1, n2 - 1), L = lcm(n1, n2);
+      const w1 = R(rng, 1, 5), w2 = R(rng, 1, 4), L = lcm(n1, n2); let a, b; do { a = R(rng, 1, n1 - 1); } while (gcdB(a, n1) !== 1); do { b = R(rng, 1, n2 - 1); } while (gcdB(b, n2) !== 1);
       const z1 = (w1 * n1 + a) * L / n1, z2 = (w2 * n2 + b) * L / n2;
       if (rng.int(2) || z1 <= z2) return { q: w1 + '&#8239;' + frac(a, n1) + ' + ' + w2 + '&#8239;' + frac(b, n2), a: mixed(z1 + z2, L) };
       return { q: w1 + '&#8239;' + frac(a, n1) + ' − ' + w2 + '&#8239;' + frac(b, n2), a: mixed(z1 - z2, L) };

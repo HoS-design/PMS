@@ -140,7 +140,7 @@ Erörtere die Frage: **Sollen Schulen Noten abschaffen?** => Einleitung ; Argume
         ichkann: ['Du verknüpfst Argumente mit passenden Verbindungswörtern.', 'Du kannst eine Einleitung schreiben.'],
         tasks: [
           { type: 'gap', pool: 'konn', n: 6, wordbox: true, title: 'Verbindungswörter', instr: 'Setze ein.' },
-          { type: 'write', pool: 'auftragE', lines: 6, title: 'Schreibe die Einleitung.', instr: 'Führe zum Thema hin und stelle die Frage.' }
+          { type: 'write', pool: 'auftragE', lines: 6, title: 'Schreibe die Einleitung.', instr: 'Führe zum Thema hin und stelle die Frage.', solHint: ['Hinführung: aktueller Anlass oder Beispiel aus dem Alltag', 'die Frage wird genannt', 'noch keine Argumente, keine eigene Meinung', 'zwei bis vier Sätze im Präsens'] }
         ]
       },
       3: {

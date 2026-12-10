@@ -37,14 +37,15 @@
     });
     h = h.replace(/\[([^\[\]]+)\]/g, (m, inner) => {
       const i = inner === ':' ? -1 : inner.indexOf(':');  // „[:]“ = Lücke für einen Doppelpunkt
-      const ans = i < 0 ? inner : inner.slice(0, i);
+      // [richtig|auch richtig]: mehrere Lösungen möglich – im Kasten steht nur die erste, in der Lösung alle
+      const alts = (i < 0 ? inner : inner.slice(0, i)).split('|'), ans = alts[0];
       const hint = i < 0 ? '' : inner.slice(i + 1);
       const w = bw || Math.max(3, Math.round(ans.length * 0.62) + 2);
-      return (solution ? sol(ans) : blank(w)) + (hint ? ' <span class="hint">(' + hint + ')</span>' : '');
+      return (solution ? sol(alts.join(' / ')) : blank(w)) + (hint ? ' <span class="hint">(' + hint + ')</span>' : '');
     });
     return h;
   }
-  const answersOf = (s) => (s.match(/\[([^\[\]]+)\]/g) || []).map(x => x === '[:]' ? ':' : x.slice(1, -1).split(':')[0]);
+  const answersOf = (s) => (s.match(/\[([^\[\]]+)\]/g) || []).map(x => x === '[:]' ? ':' : x.slice(1, -1).split(':')[0].split('|')[0]);
 
   // ---------------------------------------------------------------- Pools
   function parseLines(src) {
@@ -76,6 +77,47 @@
     return its;
   }
   const keyOf = (x) => (x.q || x.raw).replace(/\*\*/g, '');
+
+  // Fast gleiche Bausteine nicht auf dasselbe Blatt: gleicher Satzanfang, fast dieselben Wörter,
+  // dieselbe (längere) Lösung oder austauschbare Verbindungswörter (trotzdem/dennoch …) im selben Kasten.
+  const SYN = [['trotzdem', 'dennoch', 'allerdings', 'jedoch'], ['deshalb', 'daher', 'darum', 'deswegen', 'folglich'],
+    ['außerdem', 'zudem', 'ferner', 'weiterhin', 'darüber hinaus', 'zweitens', 'drittens'], ['schließlich', 'abschließend', 'zusammenfassend', 'letztlich'],
+    ['zum beispiel', 'beispielsweise'], ['however', 'nevertheless'], ['therefore', 'as a result', 'consequently'],
+    ['also', 'in addition', 'moreover', 'furthermore'], ['finally', 'in conclusion', 'to sum up']];
+  const synGroup = (w) => SYN.findIndex(g => g.includes(w));
+  const plainWords = (s) => (s.replace(/\{([^{}|]+)[^{}]*\}/g, '$1').replace(/\[([^\[\]:]+)[^\[\]]*\]/g, '$1').replace(/\*\*/g, '')
+    .toLowerCase().match(/[a-zäöüßà-öø-ÿ0-9]+/g) || []);
+  const answersAll = (x) => {
+    const s = x.q || x.raw || ''; const out = [];
+    (s.match(/\{([^{}|]+)/g) || []).forEach(m => out.push(m.slice(1).toLowerCase()));
+    answersOf(s).forEach(v => out.push(v.toLowerCase()));
+    return out;
+  };
+  function similar(x, y) {
+    if (typeof x.a === 'string' && typeof y.a === 'string' && typeof x.q === 'string' && typeof y.q === 'string' && x.a && y.a) {
+      const n = (v) => v.replace(/\*\*/g, '').trim().toLowerCase();
+      if (n(x.q) === n(y.a) || n(y.q) === n(x.a)) return true;
+    }
+    const a = plainWords(keyOf(x)), b = plainWords(keyOf(y));
+    if (a.length >= 4 && b.length >= 4 && a.slice(0, 4).join(' ') === b.slice(0, 4).join(' ')) return true;
+    const sa = new Set(a), sb = new Set(b), m = Math.min(sa.size, sb.size);
+    if (m >= 3) { let k = 0; sa.forEach(w => { if (sb.has(w)) k++; }); if (k === m || (m >= 4 && k / m >= 0.6)) return true; }
+    const ax = answersAll(x), ay = answersAll(y);
+    if (ax.some(v => v.length >= 5 && ay.includes(v))) return true;
+    if (ax.some(v => synGroup(v) >= 0 && ay.some(u => u !== v && synGroup(u) === synGroup(v)))) return true;
+    return false;
+  }
+  function spread(its, out, rng) {
+    if (out.length < 2) return out;
+    const kept = [];
+    out.forEach(x => {
+      if (!kept.some(y => similar(x, y))) { kept.push(x); return; }
+      const cand = rng.shuffle(its).filter(c => !out.includes(c) && !kept.includes(c) && !rng.used.has(keyOf(c)) && !kept.some(y => similar(c, y)));
+      const alt = cand.find(c => c.k !== undefined && c.k === x.k) || (x.k === undefined ? cand[0] : null);
+      if (alt) { rng.used.add(keyOf(alt)); kept.push(alt); } else kept.push(x);
+    });
+    return kept;
+  }
   function pick(def, spec, rng) {
     const its = itemsFor(def, spec);
     const n = spec.n || 6;
@@ -91,9 +133,9 @@
         if (x && !first.includes(x)) first.push(x);
       });
       const rest = rng.fresh(its, n - first.length, keyOf).filter(x => !first.includes(x));
-      return rng.shuffle(first.concat(rest));
+      return rng.shuffle(spread(its, first.concat(rest), rng));
     }
-    return rng.fresh(its, n, keyOf);
+    return spread(its, rng.fresh(its, n, keyOf), rng);
   }
   const optLabel = (spec, k) => { const o = (spec.opts || []).find(o => o[0] === k); return o ? o[1] : k; };
 
@@ -194,6 +236,17 @@
     return { body: render(false), sol: render(true) };
   };
 
+  // Hinweis schon in der Checkliste enthalten? („Höhepunkt“ in „Spannungsbogen mit Höhepunkt“)
+  const STEMW = (s) => (s.toLowerCase().match(/[a-zäöüß]+/g) || []).filter(w => w.length >= 4 && !/^(alle|eine|einen|einer|oder|ohne|keine|kein|with|your|from)$/.test(w)).map(w => w.slice(0, 6));
+  const covered = (h, check) => { const ws = STEMW(h); return ws.length > 0 && (check || []).some(c => { const cw = STEMW(c); return ws.every(w => cw.includes(w)); }); };
+  // Lösung: eigene Hinweise des Auftrags + Checkliste, ohne Doppelungen in beide Richtungen
+  const solList = (x, spec) => {
+    if (spec.solHint) return spec.solHint;
+    const check = spec.check || [];
+    const A = x.a.filter(h => !covered(h, check));
+    const C = check.filter(c => !A.some(h => covered(c, [h])));
+    return Array.from(new Set(A.concat(C)));
+  };
   T.write = (def, spec, rng) => {
     const x = pick(def, Object.assign({}, spec, { n: 1 }), rng)[0];
     const check = spec.check ? '<div class="checklist"><b>' + (def.lang === 'en' ? 'Checklist:' : 'Checkliste:') + '</b> ' + spec.check.map(c => '☐ ' + esc(c)).join('&nbsp;&nbsp; ') + '</div>' : '';
@@ -202,8 +255,8 @@
     return {
       body: '<div class="prompt">' + mark(x.q) + '</div>' + check + plan + note + (spec.lines === 0 ? '' : lines(spec.lines || 10)),
       sol: '<div class="prompt">' + mark(x.q) + '</div>' +
-        '<div class="item"><b>Darauf kommt es an:</b></div><ul class="solist">' +
-        Array.from(new Set(x.a.concat(spec.check || []))).map(c => '<li>' + sol(esc(c)) + '</li>').join('') + '</ul>'
+        '<div class="item"><b>' + (def.lang === 'en' ? 'What matters:' : 'Darauf kommt es an:') + '</b></div><ul class="solist">' +
+        solList(x, spec).map(c => '<li>' + sol(esc(c)) + '</li>').join('') + '</ul>'
     };
   };
 

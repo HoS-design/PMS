@@ -142,7 +142,7 @@
       const L = { a: want === 'a' ? 'a = ?' : 'a = ' + F(a) + ' cm', b: want === 'b' ? 'b = ?' : 'b = ' + F(b) + ' cm', c: want === 'c' ? 'c = ?' : 'c = ' + F(c) + ' cm' };
       return { fig: rtri(L.a, L.b, L.c), want, val: { a, b, c }[want], key: a + '/' + b + want };
     }, x => x.key);
-    const mk = (s) => '<div class="mgrid c3">' + its.map(x => '<div class="mi">' + x.fig + x.want + ' = ' + (s ? UB.sol(F(x.val) + ' cm' + (mode === 'dez' ? ' (gerundet)' : '')) : UB.blank(4)) + '</div>').join('') + '</div>';
+    const mk = (s) => '<div class="mgrid c3">' + its.map(x => '<div class="mi">' + x.fig + x.want + ' = ' + (s ? UB.sol((mode === 'dez' ? fmt(round(x.val, 2), 2) : F(x.val)) + ' cm' + (mode === 'dez' ? ' (gerundet)' : '')) : UB.blank(4)) + '</div>').join('') + '</div>';
     return { title: mode === 'kathete' ? 'Kathete berechnen' : 'Hypotenuse berechnen', instr: 'Der rechte Winkel ist markiert. Rechne am Rand' + (mode === 'dez' ? ', runde auf zwei Dezimalstellen.' : '.'), body: mk(false), sol: mk(true) };
   } });
   const TX_PY = [
@@ -247,7 +247,7 @@
   });
   const punkt = (n) => task({
     title: 'Liegt der Punkt auf dem Graphen?', instr: 'Setze ein und schreibe „ja“ oder „nein“.', n, cols: 1, w: 3,
-    gen: (rng) => { const k = nz(rng, -3, 3), d = R(rng, -5, 5), x = R(rng, -4, 4), on = rng.int(2); const y = k * x + d + (on ? 0 : nz(rng, -2, 2)); return { q: fstr(k, d) + ', P(' + F(x) + ' | ' + F(y) + '): {?}', a: on ? 'ja' : 'nein' }; }
+    gen: (rng) => { const c = rng._aufG = rng._aufG || { j: 0, n: 0 }; let on = rng.int(2); if (c.j >= Math.ceil(n / 2)) on = 0; if (c.n >= Math.ceil(n / 2)) on = 1; on ? c.j++ : c.n++; const k = nz(rng, -3, 3), d = R(rng, -5, 5), x = R(rng, -4, 4); const y = k * x + d + (on ? 0 : nz(rng, -2, 2)); return { q: fstr(k, d) + ', P(' + F(x) + ' | ' + F(y) + '): {?}', a: on ? 'ja' : 'nein' }; }
   });
   UB.simple({
     id: 'm-funktionen', fach: 'mathe', title: 'Lineare Funktionen', area: 'variablen', klassen: [4], img: 'MiniHoS_Digital_Laptop-Sitzend',
@@ -319,7 +319,7 @@
       if (k === 0) { const a = R(rng, 2, 6), b = R(rng, 2, 6), c = R(rng, 2, a + b - 1); return { q: sup(2, a) + ' · ' + sup(2, b) + ' : ' + sup(2, c), a: sup(2, a + b - c) + ' = ' + F(Math.pow(2, a + b - c)) }; }
       if (k === 1) { const a = R(rng, 2, 4), b = R(rng, 2, 3), c = R(rng, 1, 5); return { q: '(' + sup('x', a) + ')<sup>' + b + '</sup> · ' + sup('x', c), a: sup('x', a * b + c) }; }
       if (k === 2) { const a = -R(rng, 2, 6), b = R(rng, 3, 9); return { q: supE(10, a) + ' · ' + supE(10, b), a: supE(10, a + b) + ' = ' + F(Math.pow(10, a + b)) }; }
-      const a = R(rng, 2, 9), b = R(rng, 2, 4); return { q: sup(a, b) + ' · ' + sup(a, 0) + ' + ' + sup(a, 1), a: F(Math.pow(a, b) + 1 + a) };
+      const a = R(rng, 2, 9), b = R(rng, 2, 4); return { q: sup(a, b) + ' · ' + sup(a, 0) + ' + ' + sup(a, 1), a: sup(a, b) + ' + ' + a + ' = ' + F(Math.pow(a, b) + a) };
     }
   });
   const gkRech = (n) => task({

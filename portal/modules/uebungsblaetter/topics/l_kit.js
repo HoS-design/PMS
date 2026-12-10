@@ -166,11 +166,11 @@
     };
   };
 
-  // m: ['Frage oder Schreibauftrag', 'worauf es ankommt', 'k' = kreativer Schreibauftrag statt Meinung]
+  // m: ['Frage oder Schreibauftrag', 'worauf es ankommt', 'k' = kreativer Schreibauftrag statt Meinung, eigene Anweisung (optional)]
   K.m = (kind, nl) => (rng, level) => {
     const x = textOf(kind, rng, level), k = x.m[2] === 'k', t = S(kind);
     return {
-      title: k ? t.mK : t.mM, instr: k ? t.mKi : t.mMi,
+      title: k ? t.mK : t.mM, instr: x.m[3] || (k ? t.mKi : t.mMi),
       body: '<div class="item"><b>' + esc(x.m[0]) + '</b></div>' + lines(nl || 3),
       sol: '<div class="item"><b>' + esc(x.m[0]) + '</b><br>' + sol((k ? t.solK : t.solM) + t.solX + esc(x.m[1])) + '</div>'
     };

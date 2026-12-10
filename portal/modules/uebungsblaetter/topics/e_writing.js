@@ -65,7 +65,7 @@ Describe your school. => building ; classrooms ; playground ; what you like / do
       2: {
         ichkann: ['Du kannst eine Person in mehreren Sätzen beschreiben.', 'Du gibst ein Beispiel für eine Charaktereigenschaft.'],
         tasks: [
-          { type: 'gap', pool: 'gap', n: 5, title: 'Fill in the gaps.', instr: 'is, are, has got, wears' },
+          { type: 'gap', pool: 'gap', n: 5, title: 'Fill in the gaps.', instr: 'is, are, has got, have got, wears' },
           { type: 'write', pool: 'person', n: 1, lines: 10, check: ['appearance', 'character + example', 'and, but, because'], title: 'Describe a person.', instr: '' }
         ]
       },
@@ -181,7 +181,7 @@ Write a story about a day when everything went wrong. => first problem ; then �
         tasks: [
           { type: 'order', pool: 'order', n: 1, title: 'Put the story in order.', instr: 'Number the parts.' },
           { type: 'gap', pool: 'link', n: 6, wordbox: true, title: 'Linking words', instr: 'Use the words from the box. Sometimes more than one word fits.' },
-          { type: 'write', pool: 'write', n: 1, lines: 6, filter: x => !/ends:/.test(x.q), title: 'Write the beginning of a story.', instr: '' }
+          { type: 'write', pool: 'write', n: 1, lines: 6, filter: x => !/ends:/.test(x.q), title: 'Write the beginning of a story.', instr: '', solHint: ['who, where, when', 'the first thing that happens or goes wrong', 'past simple', 'an interesting first sentence'] }
         ]
       },
       2: {
