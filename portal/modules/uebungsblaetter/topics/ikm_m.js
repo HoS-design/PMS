@@ -40,8 +40,8 @@
     return { q, body: grid(false), sol: grid(true), ans: L4[o.findIndex(x => x[1])] };
   }
   // Richtig-falsch-Tabelle; rows: [[Aussage, true|false], …]
-  function tf(q, rows) {
-    const h = ['Aussage', 'richtig', 'falsch'];
+  function tf(q, rows, head) {
+    const h = [head || 'Aussage', 'richtig', 'falsch'];
     return { q, body: table(h, rows.map(r => [r[0], box, box]), 'center-cols ikm-tf'), sol: table(h, rows.map(r => [r[0], r[1] ? sol('✗') : '', r[1] ? '' : sol('✗')]), 'center-cols ikm-tf') };
   }
   // Zahl eintragen; parts: [[Beschriftung, Lösung, Einheit], …]
@@ -193,7 +193,8 @@
       ['Jedes Rechteck ist ein Quadrat.', false, 'Bei einem Rechteck müssen die Seiten nicht gleich lang sein, z. B. 4 cm × 2 cm.'],
       ['In einem Dreieck sind zwei Winkel ' + a + '° und ' + b + '° groß. Der dritte Winkel ist ' + cc + '° groß.', !wrong, 'Winkelsumme 180°: 180° ' + MI + ' ' + a + '° ' + MI + ' ' + b + '° = ' + c + '°.'],
       ['Verdoppelt man die Seitenlänge eines Quadrats, verdoppelt sich auch sein Flächeninhalt.', false, 'Die Fläche vervierfacht sich: (2a)² = 4a². Beispiel: 1 cm² wird zu 4 cm².'],
-      ['Ein Würfel hat 8 Ecken und 12 Kanten.', true, 'Oben und unten je 4 Ecken = 8 Ecken; je 4 Kanten oben, unten und senkrecht = 12 Kanten.']
+      ['Ein Würfel hat 8 Ecken und 12 Kanten.', true, 'Oben und unten je 4 Ecken = 8 Ecken; je 4 Kanten oben, unten und senkrecht = 12 Kanten.'],
+      ['In einem rechtwinkligen Dreieck ist ein spitzer Winkel ' + a + '° groß. Dann ist der andere spitze Winkel ' + (wrong ? 100 - a : 90 - a) + '° groß.', !wrong, 'Winkelsumme 180°, der rechte Winkel hat 90°. Die beiden spitzen Winkel ergeben zusammen 90°: 90° ' + MI + ' ' + a + '° = ' + (90 - a) + '°.']
     ]);
     return open('Stimmt die Aussage? Kreuze an und begründe.<div class="ikm-claim">„' + v[0] + '“</div>', 2, v[2], { opts: ['stimmt', 'stimmt nicht'], ok: v[1] ? 0 : 1 }); } });
   // H2·I3 Pythagoras (nur Stufe 2)
@@ -254,6 +255,274 @@
     const who = pick(rng, [['Emma', 'sie'], ['Jonas', 'er'], ['Hanna', 'sie'], ['Elias', 'er']]);
     const it = mc(rng, who[0] + ' würfelt ' + n + '-mal. Dabei würfelt ' + who[1] + ' ' + k + '-mal eine Sechs. Wie groß ist die relative Häufigkeit für „Sechs“?', [F(p) + ' %', F(k) + ' %', F(round(100 / 6, 1)) + ' %', F((n - k) / n * 100) + ' %']);
     it.solx = k + ' : ' + n + ' = ' + F(k / n) + ' = ' + F(p) + ' %'; return it; } });
+
+  // ---------------------------------------------------------------- nach dem Vorbild der iKM-Musteraufgaben (eigene Zusammenhänge und Zahlen)
+  const C4 = [BL, '#f59e0b', '#16a34a', '#9ca3af'], GR = '#d1d5db';
+  // Kreisdiagramm (ohne Rahmen-SVG), Start oben, im Uhrzeigersinn
+  function pieG(vals, cols, r, cx, cy) {
+    const tot = vals.reduce((a, b) => a + b, 0); let a0 = -Math.PI / 2, g = '';
+    vals.forEach((v, k) => { if (!v) return; const a1 = a0 + v / tot * 2 * Math.PI;
+      g += v === tot ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + cols[k] + '"/>' : '<path d="M' + cx + ',' + cy + ' L' + n2(cx + r * Math.cos(a0)) + ',' + n2(cy + r * Math.sin(a0)) + ' A' + r + ',' + r + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + n2(cx + r * Math.cos(a1)) + ',' + n2(cy + r * Math.sin(a1)) + ' Z" fill="' + cols[k] + '" stroke="#fff" stroke-width="0.4"/>';
+      a0 = a1; });
+    return g + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#111" stroke-width="0.3"/>';
+  }
+  // H1·I1 Welche Rechnungen passen zur Beschreibung? (wie Musteraufgabe „Rechenanweisung“ / „Badeurlaub“)
+  function rechAnw(rng, v) {
+    let ctx, pool, ex;
+    if (v === 0) { const a = R(rng, 12, 40) * 2, b = R(rng, 3, 15);
+      ctx = 'Mia beschreibt ihre Rechnung: „Ich nehme ' + a + ', verdopple die Zahl und ziehe dann ' + b + ' ab.“';
+      pool = [[a + ' · 2 ' + MI + ' ' + b, true], ['2 · ' + a + ' ' + MI + ' ' + b, true], [a + ' + ' + a + ' ' + MI + ' ' + b, true],
+        ['(' + a + ' ' + MI + ' ' + b + ') · 2', false], [a + ' · (2 ' + MI + ' ' + b + ')', false], [a + ' : 2 ' + MI + ' ' + b, false]];
+      ex = 'Zuerst verdoppeln, dann ' + b + ' abziehen. Eine Klammer um ' + a + ' ' + MI + ' ' + b + ' würde zuerst abziehen.'; }
+    else if (v === 1) { const a = R(rng, 5, 30) * 4, b = R(rng, 2, 12);
+      ctx = 'Jonas beschreibt seine Rechnung: „Ich teile ' + a + ' durch 4 und zähle dann ' + b + ' dazu.“';
+      pool = [[a + ' : 4 + ' + b, true], [b + ' + ' + a + ' : 4', true], [a + ' · 0,25 + ' + b, true],
+        ['(' + a + ' + ' + b + ') : 4', false], [a + ' : (4 + ' + b + ')', false], [a + ' · 4 + ' + b, false]];
+      ex = 'Durch 4 teilen ist dasselbe wie · 0,25. Punktrechnung vor Strichrechnung, ohne Klammer.'; }
+    else if (v === 2) { const P = R(rng, 3, 12) * 5, s0 = pick(rng, [2, 3, 4, 5]);
+      ctx = 'Ein T-Shirt kostet ' + P + ' €. Es wird um 20 % billiger. Dazu kommen ' + s0 + ' € Versand.';
+      pool = [[P + ' · 0,8 + ' + s0, true], [P + ' ' + MI + ' ' + P + ' · 0,2 + ' + s0, true], [P + ' ' + MI + ' ' + P + ' : 5 + ' + s0, true],
+        ['(' + P + ' + ' + s0 + ') · 0,8', false], [P + ' · 0,2 + ' + s0, false], [P + ' ' + MI + ' 20 + ' + s0, false]];
+      ex = '20 % billiger: man zahlt 80 % (· 0,8) oder zieht 20 % (· 0,2 oder : 5) ab. Der Versand wird nicht verbilligt.'; }
+    else if (v === 3) { const n = R(rng, 9, 16) * 5, p = R(rng, 3, 5), t = R(rng, 3, 7), o = pick(rng, [2, 2.5, 3]), os = fmt(o, o % 1 ? 1 : 0).replace('.', ',');
+      ctx = 'Eine Familie mit ' + p + ' Personen bleibt ' + t + ' Nächte in einer Ferienwohnung. Die Wohnung kostet ' + n + ' € pro Nacht. Dazu kommt eine Ortstaxe von ' + os + ' € pro Person und Nacht.';
+      pool = [[t + ' · (' + n + ' + ' + p + ' · ' + os + ')', true], [t + ' · ' + n + ' + ' + t + ' · ' + p + ' · ' + os, true], [n + ' · ' + t + ' + ' + os + ' · ' + (p * t), true],
+        [t + ' · ' + n + ' + ' + p + ' · ' + os, false], ['(' + t + ' + ' + p + ') · (' + n + ' + ' + os + ')', false], [t + ' · (' + n + ' + ' + os + ') · ' + p, false]];
+      ex = 'Wohnung: ' + t + ' · ' + n + ' €; Ortstaxe: ' + t + ' Nächte · ' + p + ' Personen · ' + os + ' €.'; }
+    else { const P = R(rng, 12, 40) * 10, p = pick(rng, [5, 8, 12, 15]), r = pick(rng, [10, 15, 20]), f = fmt(1 + p / 100), q0 = fmt(p / 100);
+      ctx = 'Ein Fahrrad kostet ' + P + ' €. Der Preis steigt um ' + p + ' %. Danach bekommt Lukas einen Gutschein über ' + r + ' €.';
+      pool = [[P + ' · ' + f + ' ' + MI + ' ' + r, true], [P + ' + ' + P + ' · ' + q0 + ' ' + MI + ' ' + r, true], ['(' + P + ' + ' + P + ' · ' + q0 + ') ' + MI + ' ' + r, true],
+        ['(' + P + ' ' + MI + ' ' + r + ') · ' + f, false], [P + ' · ' + q0 + ' ' + MI + ' ' + r, false], [P + ' · ' + fmt(1 + p / 10) + ' ' + MI + ' ' + r, false]];
+      ex = p + ' % mehr: · ' + f + ' (100 % + ' + p + ' %); der Gutschein wird erst danach abgezogen.'; }
+    const rows = rng.shuffle(pool).slice(0, 4);
+    const it = tf(ctx + ' Mit welchen Rechnungen kann man das richtige Ergebnis berechnen? Kreuze bei jeder Rechnung an.', rows, 'Rechnung');
+    it.solx = ex; return it;
+  }
+  A.push({ h: 1, i: 1, t: 'Rechnungen auswählen', g: (rng, hard) => rechAnw(rng, hard ? R(rng, 1, 3) : R(rng, 0, 2)) });
+  // H1·I1 Masse eines Kartons (wie Musteraufgabe „Masse“)
+  A.push({ h: 1, i: 1, t: 'Masse berechnen', g: (rng) => {
+    const g1 = pick(rng, [85, 90, 120, 150, 180]), n = pick(rng, [20, 24, 30, 40, 50]), k = pick(rng, [250, 300, 400, 500]), what = pick(rng, [['Heft', 'Hefte'], ['Buch', 'Bücher'], ['Glas Marmelade', 'Gläser']]);
+    const g0 = what[0] === 'Buch' ? g1 * 3 : what[0] === 'Heft' ? g1 : g1 + 250;
+    const it = mc(rng, 'Ein ' + what[0] + ' wiegt ' + g0 + ' g. In einem Karton sind ' + n + ' ' + what[1] + '. Der leere Karton wiegt ' + k + ' g. Mit welcher Rechnung erhält man die Masse des vollen Kartons in <b>Kilogramm</b>?',
+      ['(' + n + ' · ' + g0 + ' + ' + k + ') : 1000', n + ' · ' + g0 + ' + ' + k + ' : 1000', n + ' · (' + g0 + ' + ' + k + ') : 1000', '(' + n + ' · ' + g0 + ' + ' + k + ') · 1000']);
+    it.solx = n + ' · ' + g0 + ' g + ' + k + ' g = ' + fmt(n * g0 + k) + ' g = ' + F((n * g0 + k) / 1000) + ' kg (1 kg = 1000 g)'; return it; } });
+  // H2·I1 Brüche dividieren
+  A.push({ h: 2, i: 1, t: 'Brüche dividieren', g: (rng, hard) => {
+    if (rng.int(2)) { const [z1, n1, z2, n2] = pick(rng, hard ? [[3, 2, 1, 4], [5, 2, 1, 4], [9, 4, 3, 8], [5, 4, 1, 8], [3, 2, 3, 8], [7, 4, 1, 8]] : [[2, 1, 1, 4], [3, 1, 1, 4], [3, 2, 1, 4], [1, 1, 1, 8], [3, 2, 1, 8], [5, 2, 1, 2]]), c = z1 * n2 / (n1 * z2);
+      const V = n1 === 1 ? fmt(z1) : M.mixed(z1, n1);
+      const it = num('Eine Flasche enthält ' + V + ' Liter Saft. Wie viele Gläser zu ' + frac(z2, n2) + ' Liter kann man damit füllen?', [['', String(c), 'Gläser']]);
+      it.solx = (n1 === 1 ? z1 : frac(z1, n1)) + ' : ' + frac(z2, n2) + ' = ' + (n1 === 1 ? z1 : frac(z1, n1)) + ' · ' + frac(n2, z2) + ' = ' + c; return it; }
+    let a, b, c, d; do { b = R(rng, 2, 9); d = R(rng, 2, 9); a = R(rng, 1, b - 1); c = R(rng, 1, d - 1); } while (gcd(a, b) > 1 || gcd(c, d) > 1 || b === d || (a * d) % (b * c) === 0);
+    const w = hard ? R(rng, 1, 2) : 0, za = w * b + a;
+    const it = num('Berechne und kürze so weit wie möglich: ' + (w ? w + '&#8239;' : '') + frac(a, b) + ' : ' + frac(c, d), [['=', M.mixed(za * d, b * c)]]);
+    it.solx = (w ? w + '&#8239;' + frac(a, b) + ' = ' + frac(za, b) + '; ' : '') + frac(za, b) + ' · ' + frac(d, c) + ' = ' + frac(za * d, b * c) + (gcd(za * d, b * c) > 1 || za * d > b * c ? ' = ' + M.mixed(za * d, b * c) : ''); return it; } });
+  // H3·I1 Was bedeutet das Ergebnis? (wie Musteraufgabe „Lkw“)
+  A.push({ h: 3, i: 1, t: 'Rechnung deuten', g: (rng) => {
+    const v = rng.int(3);
+    if (v === 0) { const w = pick(rng, [40, 45, 50]), n = R(rng, 8, 16), kg = w * n;
+      return open('In einem Lift steht: „höchstens ' + fmt(kg) + ' kg“. Ein Kind wiegt etwa ' + w + ' kg. Felix rechnet: ' + fmt(kg) + ' : ' + w + ' = ' + n + '. Was bedeutet die Zahl ' + n + ' in diesem Zusammenhang?', 2,
+        'Höchstens ' + n + ' Kinder (mit je etwa ' + w + ' kg) dürfen gleichzeitig mit dem Lift fahren.'); }
+    if (v === 1) { const k = R(rng, 3, 6), p = R(rng, 12, 25), r = R(rng, 5, 40), K = k * p + r;
+      return open('In der Klassenkasse sind ' + K + ' €. Die Klasse kauft ' + k + ' Bälle um je ' + p + ' €. Emma rechnet: ' + K + ' ' + MI + ' ' + k + ' · ' + p + ' = ' + r + '. Was bedeutet die Zahl ' + r + ' in diesem Zusammenhang?', 2,
+        'Nach dem Kauf der ' + k + ' Bälle sind noch ' + r + ' € in der Klassenkasse.'); }
+    const L = R(rng, 14, 22), t = pick(rng, [2, 3]), r = L - 4 * t;
+    return open('Eine Wanderung ist ' + L + ' km lang. Die Gruppe geht ' + t + ' Stunden lang, etwa 4 km pro Stunde. Jonas rechnet: ' + L + ' ' + MI + ' ' + t + ' · 4 = ' + r + '. Was bedeutet die Zahl ' + r + ' in diesem Zusammenhang?', 2,
+      'Nach ' + t + ' Stunden muss die Gruppe noch etwa ' + r + ' km bis zum Ziel gehen.'); } });
+  // H3·I1 Negative Zahlen in einer Tabelle (wie Musteraufgabe „Gefrierpunkt“)
+  A.push({ h: 3, i: 1, t: 'Temperaturen', g: (rng) => {
+    const ort = rng.shuffle(['Graz', 'Mariazell', 'Schladming', 'Leibnitz', 'Murau', 'Bad Aussee']).slice(0, 5);
+    let t; do { t = ort.map(() => R(rng, -12, 4)); } while (new Set(t).size < 5 || t.filter(x => x < 0).length < 3 || !t.some(x => x > 0));
+    const tab = table(['Ort'].concat(ort), [['Temperatur'].concat(t.map(x => sgn(x) + ' °C'))], 'center-cols ikm-small');
+    const imin = t.indexOf(Math.min(...t)), imax = t.indexOf(Math.max(...t)), neg = t.map((x, k) => k).filter(k => t[k] < 0);
+    let i, j; do { i = R(rng, 0, 4); j = R(rng, 0, 4); } while (t[i] <= t[j] || t[i] * t[j] >= 0);
+    const d = t[i] - t[j]; let dw = Math.abs(Math.abs(t[i]) - Math.abs(t[j])); if (dw === d || dw === 0) dw = d + 2;
+    const sp = t[imax] - t[imin]; let sw = Math.abs(Math.abs(t[imax]) - Math.abs(t[imin])); if (sw === sp || sw === 0) sw = sp - 2;
+    const [ca, cb] = rng.shuffle(neg).slice(0, 2), cold = t[ca] < t[cb];
+    const pool = [
+      ['In ' + ort[imin] + ' war es am kältesten.', true, 'min'], ['In ' + ort[neg.find(k => k !== imin && t[k] === Math.max(...neg.map(n => t[n])))] + ' war es am kältesten.', false, 'min'],
+      ['In ' + ort[i] + ' war es um ' + d + ' °C wärmer als in ' + ort[j] + '.', true, 'd'], ['In ' + ort[i] + ' war es um ' + dw + ' °C wärmer als in ' + ort[j] + '.', false, 'd'],
+      ['Zwischen dem wärmsten und dem kältesten Ort liegen ' + sp + ' °C.', true, 's'], ['Zwischen dem wärmsten und dem kältesten Ort liegen ' + sw + ' °C.', false, 's'],
+      ['In ' + ort[ca] + ' war es kälter als in ' + ort[cb] + '.', cold, 'c']
+    ];
+    let rows; do { const seen = new Set(); rows = rng.shuffle(pool).filter(r => !seen.has(r[2]) && seen.add(r[2])).slice(0, 4); } while (rows.filter(r => r[1]).length < 1 || rows.filter(r => r[1]).length > 3);
+    const it = tf('Die Tabelle zeigt die Temperaturen an einem Wintermorgen.' + tab + 'Kreuze bei jeder Aussage an, ob sie richtig oder falsch ist.', rows.map(r => r.slice(0, 2)));
+    it.solx = 'Je weiter links auf der Zahlengeraden, desto kälter. ' + sgn(t[i]) + ' °C ' + MI + ' (' + sgn(t[j]) + ' °C) = ' + d + ' °C'; return it; } });
+  // H4·I1 Fehler bei der Zeitrechnung erklären (wie Musteraufgabe „Fahrzeit“)
+  A.push({ h: 4, i: 1, t: 'Zeit rechnen', g: (rng) => {
+    let h1, m1, h2, m2; do { h1 = R(rng, 6, 15); m1 = R(rng, 5, 11) * 5; h2 = h1 + R(rng, 1, 3); m2 = R(rng, 1, 9) * 5; } while (m2 >= m1);
+    const pad = (m) => (m < 10 ? '0' : '') + m, dec = (h2 * 100 + m2 - h1 * 100 - m1) / 100, dh = Math.floor(dec), dm = Math.round((dec - dh) * 100);
+    const tot = (h2 * 60 + m2) - (h1 * 60 + m1), dur = (x) => (Math.floor(x / 60) ? Math.floor(x / 60) + ' h ' : '') + (x % 60 ? x % 60 + ' min' : '');
+    const hw = (x) => x === 1 ? '1 Stunde' : x + ' Stunden', who = pick(rng, [['Lisa', 'Sie'], ['Ben', 'Er'], ['Selin', 'Sie'], ['Noah', 'Er']]), dest = pick(rng, ['Wien', 'Salzburg', 'Linz', 'Klagenfurt', 'Villach']);
+    return open('Ein Zug fährt um ' + h1 + ':' + pad(m1) + ' Uhr in Graz ab und kommt um ' + h2 + ':' + pad(m2) + ' Uhr in ' + dest + ' an. ' + who[0] + ' rechnet: ' + h2 + ',' + pad(m2) + ' ' + MI + ' ' + h1 + ',' + pad(m1) + ' = ' + fmt(dec, 2) + '. ' + who[1] + ' sagt: „Der Zug braucht ' + (dh ? hw(dh) + ' und ' : '') + dm + ' Minuten.“ Erkläre den Fehler und gib die richtige Fahrzeit an.', 3,
+      'Eine Stunde hat 60 Minuten, nicht 100. Uhrzeiten darf man nicht wie Kommazahlen abziehen. Richtig: von ' + h1 + ':' + pad(m1) + ' bis ' + (h1 + 1) + ':00 sind ' + (60 - m1) + ' min, von ' + (h1 + 1) + ':00 bis ' + h2 + ':' + pad(m2) + ' sind ' + dur((h2 - h1 - 1) * 60 + m2).trim() + '. Zusammen: ' + dur(tot).trim() + '.'); } });
+  // H1·I2 Formel mit zwei Variablen aufstellen (wie Musteraufgabe „Kinokarten“)
+  function formel2(rng, hard) {
+    const v = pick(rng, [['Im Zoo', 14, 7], ['Im Freibad', 6, 3.5], ['In der Kletterhalle', 12, 8], ['Im Museum', 9, 4.5], ['Im Kino', 11, 7.5]]), park = R(rng, 3, 6);
+    const pr = (x) => fmt(x, x % 1 ? 2 : 0), pk = (x) => (x % 1 ? fmt(x, 1) : fmt(x));
+    const q = v[0] + ' zahlen Erwachsene ' + pr(v[1]) + ' €, Kinder ' + pr(v[2]) + ' €.' + (hard ? ' Für das Parken zahlt die Gruppe einmal ' + park + ' €.' : '') + ' Schreib eine Formel für den Gesamtpreis <i>P</i> (in €), wenn <i>e</i> Erwachsene und <i>k</i> Kinder kommen.';
+    const f = pk(v[1]) + ' · <i>e</i> + ' + pk(v[2]) + ' · <i>k</i>' + (hard ? ' + ' + park : '');
+    return { q, body: '<div class="ikm-num"><span><i>P</i> = <span class="blank" style="min-width:18em"></span></span></div>', sol: '<div class="ikm-num"><span><i>P</i> = ' + sol(f) + '</span></div>',
+      solx: 'Erwachsene: ' + pk(v[1]) + ' · e, Kinder: ' + pk(v[2]) + ' · k' + (hard ? ', Parken nur einmal' : '') + '. Andere Schreibweisen sind auch richtig.' };
+  }
+  A.push({ h: 1, i: 2, t: 'Formeln aufstellen', g: formel2 });
+  // H3·I2 Was passiert mit dem Ergebnis? (wie Musteraufgabe „Produkt“)
+  A.push({ h: 3, i: 2, t: 'Rechnungen verändern', g: (rng) => {
+    const v = pick(rng, [
+      ['Bei einer Multiplikation wird der erste Faktor verdoppelt und der zweite Faktor halbiert.', 0, 'Das Ergebnis bleibt gleich: (2 · a) · (b : 2) = a · b. Beispiel: 6 · 8 = 48 und 12 · 4 = 48.'],
+      ['Bei einer Multiplikation werden beide Faktoren verdoppelt.', 1, 'Das Ergebnis wird 4-mal so groß: (2 · a) · (2 · b) = 4 · a · b. Beispiel: 3 · 5 = 15 und 6 · 10 = 60.'],
+      ['Bei einer Multiplikation wird der erste Faktor verdreifacht und der zweite durch 3 geteilt.', 0, 'Das Ergebnis bleibt gleich: (3 · a) · (b : 3) = a · b. Beispiel: 4 · 9 = 36 und 12 · 3 = 36.'],
+      ['Bei einer Division werden beide Zahlen verdoppelt.', 0, 'Das Ergebnis bleibt gleich: (2 · a) : (2 · b) = a : b. Beispiel: 12 : 3 = 4 und 24 : 6 = 4.'],
+      ['Bei einer Division wird die erste Zahl verdoppelt, die zweite bleibt gleich.', 1, 'Das Ergebnis wird doppelt so groß. Beispiel: 12 : 3 = 4 und 24 : 3 = 8.'],
+      ['Bei einer Division wird die zweite Zahl verdoppelt, die erste bleibt gleich.', 2, 'Das Ergebnis wird halb so groß: Man teilt in doppelt so viele Teile. Beispiel: 12 : 2 = 6 und 12 : 4 = 3.']
+    ]);
+    return open(v[0] + ' Was passiert mit dem Ergebnis? Kreuze an und begründe mit einem Beispiel.', 2, v[2], { opts: ['Es bleibt gleich.', 'Es wird größer.', 'Es wird kleiner.'], ok: v[1] }); } });
+  // H4·I2 Fehler in einer Gleichung erklären (wie Musteraufgabe „Alter“)
+  function gleichFehler(rng, hard) {
+    const v = hard ? rng.int(3) : rng.int(2);
+    if (v === 0) { const d = R(rng, 2, 6), x = R(rng, 8, 15), S = 2 * x + d;
+      return open('Anna ist ' + d + ' Jahre älter als ihr Bruder Ben. Zusammen sind sie ' + S + ' Jahre alt. Tim stellt für das Alter <i>x</i> von Ben diese Gleichung auf: <i>x</i> + ' + d + '<i>x</i> = ' + S + '. Erkläre Tims Fehler und stelle die richtige Gleichung auf.', 3,
+        '„' + d + ' Jahre älter“ heißt <i>x</i> + ' + d + ', nicht ' + d + '<i>x</i> (das wäre ' + d + '-mal so alt). Richtig: <i>x</i> + (<i>x</i> + ' + d + ') = ' + S + ' → <i>x</i> = ' + x + '. Ben ist ' + x + ', Anna ' + (x + d) + ' Jahre alt.'); }
+    if (v === 1) { const f = pick(rng, [2, 3]), x = R(rng, 5, 14), S = (f + 1) * x, fw = f === 2 ? 'doppelt' : 'dreimal';
+      return open('Lena hat ' + fw + ' so viele Sticker wie Max. Zusammen haben sie ' + S + ' Sticker. Sara stellt für die Anzahl <i>x</i> der Sticker von Max diese Gleichung auf: <i>x</i> + ' + f + ' + <i>x</i> = ' + S + '. Erkläre Saras Fehler und stelle die richtige Gleichung auf.', 3,
+        '„' + (f === 2 ? 'Doppelt' : 'Dreimal') + ' so viele“ heißt ' + f + '<i>x</i>, nicht <i>x</i> + ' + f + '. Richtig: <i>x</i> + ' + f + '<i>x</i> = ' + S + ' → ' + (f + 1) + '<i>x</i> = ' + S + ' → <i>x</i> = ' + x + '. Max hat ' + x + ', Lena ' + f * x + ' Sticker.'); }
+    const d = R(rng, 2, 6), x = R(rng, 4, 12), U = 2 * (2 * x + d);
+    return open('Ein Rechteck ist ' + d + ' cm länger als breit. Sein Umfang ist ' + U + ' cm. Paul stellt für die Breite <i>x</i> diese Gleichung auf: <i>x</i> + <i>x</i> + ' + d + ' = ' + U + '. Erkläre Pauls Fehler und stelle die richtige Gleichung auf.', 3,
+      'Paul hat nur eine Länge und eine Breite addiert. Der Umfang hat aber zwei Längen und zwei Breiten. Richtig: 2 · (<i>x</i> + <i>x</i> + ' + d + ') = ' + U + ' → <i>x</i> = ' + x + '. Das Rechteck ist ' + x + ' cm breit und ' + (x + d) + ' cm lang.');
+  }
+  A.push({ h: 4, i: 2, t: 'Gleichung prüfen', g: (rng) => gleichFehler(rng, false) });
+  // H1·I3 Punkte im Viereck (wie Musteraufgabe „Punkte im Viereck“)
+  A.push({ h: 1, i: 3, t: 'Punkte im Viereck', g: (rng) => {
+    let P, pts, tries = 0;
+    const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const dist = (p, a, b) => cross(a, b, p) / Math.hypot(b[0] - a[0], b[1] - a[1]);
+    do {
+      P = [[R(rng, 0, 3), R(rng, 0, 2)], [R(rng, 5, 8), R(rng, 0, 2)], [R(rng, 5, 8), R(rng, 4, 6)], [R(rng, 0, 3), R(rng, 4, 6)]];
+      const conv = [0, 1, 2, 3].every(k => cross(P[k], P[(k + 1) % 4], P[(k + 2) % 4]) > 0);
+      const ins = [], out = [];
+      if (conv) for (let x = 0; x <= 8; x++) for (let y = 0; y <= 6; y++) { const ds = [0, 1, 2, 3].map(k => dist([x, y], P[k], P[(k + 1) % 4])); if (ds.every(d => d >= 0.45)) ins.push([x, y]); else if (ds.some(d => d <= -0.45) && ds.every(d => Math.abs(d) >= 0.45)) out.push([x, y]); }
+      const nT = R(rng, 1, 3);
+      pts = conv && ins.length >= 3 && out.length >= 3 ? rng.shuffle(rng.shuffle(ins).slice(0, nT).map(p => [p, true]).concat(rng.shuffle(out.filter(p => p[0] >= 1 && p[0] <= 7 && p[1] >= 1 && p[1] <= 5)).slice(0, 4 - nT).map(p => [p, false]))) : null;
+    } while ((!pts || pts.length < 4) && ++tries < 300);
+    const u = 5.5, X = (x) => 6 + x * u, Y = (y) => 4 + (6 - y) * u;
+    let g = ''; for (let i = 0; i <= 8; i++) g += ln(X(i), Y(0), X(i), Y(6), '#ddd', 0.25); for (let j = 0; j <= 6; j++) g += ln(X(0), Y(j), X(8), Y(j), '#ddd', 0.25);
+    g += ln(X(0), Y(0), X(8.6), Y(0), '#111', 0.4) + ln(X(0), Y(0), X(0), Y(6.6), '#111', 0.4);
+    for (let i = 1; i <= 8; i++) g += tx(X(i), Y(0) + 3.6, i, { fs: 2.6 }); for (let j = 1; j <= 6; j++) g += tx(X(0) - 1.8, Y(j) + 1, j, { fs: 2.6, a: 'end' }); g += tx(X(0) - 1.8, Y(0) + 3.6, '0', { fs: 2.6, a: 'end' });
+    g += '<polygon points="' + P.map(p => n2(X(p[0])) + ',' + n2(Y(p[1]))).join(' ') + '" fill="rgba(29,78,216,0.10)" stroke="' + BL + '" stroke-width="0.55"/>';
+    const it = tf('Im Koordinatensystem ist ein Viereck eingezeichnet.<div class="ikm-figrow">' + svg(X(8.6) + 3, Y(0) + 6, g) + '</div>Kreuze bei jedem Punkt an, ob er <b>innerhalb</b> des Vierecks liegt (richtig) oder nicht (falsch).',
+      pts.map(p => ['Der Punkt (' + p[0].join('|') + ') liegt innerhalb des Vierecks.', p[1]]));
+    it.solx = 'Zuerst nach rechts (x), dann nach oben (y) gehen und nachsehen, ob der Punkt in der gefärbten Fläche liegt.'; return it; } });
+  // H1·I3 Winkel zwischen den Uhrzeigern (wie Musteraufgabe „Uhr“)
+  A.push({ h: 1, i: 3, t: 'Winkel an der Uhr', g: (rng, hard) => {
+    let hh; do { hh = R(rng, 1, 11); } while (hh === 6 && !hard);
+    const half = hard && rng.int(2) === 1, ah = hh * 30 + (half ? 15 : 0), am = half ? 180 : 0; let w = Math.abs(ah - am); if (w > 180) w = 360 - w;
+    const c = 16, r = 14, rad = (d) => d * Math.PI / 180;
+    const clock = (s) => { let g = '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="#fff" stroke="#111" stroke-width="0.5"/>';
+      for (let k = 0; k < 12; k++) { const a = rad(k * 30); g += ln(c + Math.sin(a) * (r - 1.8), c - Math.cos(a) * (r - 1.8), c + Math.sin(a) * r, c - Math.cos(a) * r, '#111', 0.5) + tx(c + Math.sin(a) * (r - 4.4), c - Math.cos(a) * (r - 4.4) + 1.1, k || 12, { fs: 2.9 }); }
+      for (let k = 0; k < 60; k++) if (k % 5) { const a = rad(k * 6); g += ln(c + Math.sin(a) * (r - 0.9), c - Math.cos(a) * (r - 0.9), c + Math.sin(a) * r, c - Math.cos(a) * r, '#888', 0.2); }
+      if (s) g += ln(c, c, c + Math.sin(rad(ah)) * 7.5, c - Math.cos(rad(ah)) * 7.5, SC, 1.1) + ln(c, c, c + Math.sin(rad(am)) * 11.2, c - Math.cos(rad(am)) * 11.2, SC, 0.7);
+      return svg(32, 32, g + '<circle cx="' + c + '" cy="' + c + '" r="0.9" fill="#111"/>'); };
+    const T = hh + ':' + (half ? '30' : '00');
+    return { q: 'Zeichne den großen und den kleinen Zeiger für ' + T + ' Uhr ein. Wie groß ist der <b>kleinere</b> Winkel zwischen den beiden Zeigern?',
+      body: '<div class="ikm-figrow">' + clock(false) + '<div class="ikm-num"><span>Winkel: <span class="blank" style="min-width:4em"></span> °</span></div></div>',
+      sol: '<div class="ikm-figrow">' + clock(true) + '<div class="ikm-num"><span>Winkel: ' + sol(w + '°') + '</span></div></div>',
+      solx: 'Von einer Zahl zur nächsten sind es 360° : 12 = 30°. ' + (half ? 'Um ' + T + ' steht der kleine Zeiger genau zwischen ' + hh + ' und ' + (hh % 12 + 1) + ', der große auf 6: ' + Math.floor(w / 30) + ' · 30° + 15° = ' + w + '°' : Math.round(w / 30) + ' · 30° = ' + w + '°') }; } });
+  // H2·I3 Dreieck aus Stäben (wie Musteraufgabe „Dreieck“)
+  A.push({ h: 2, i: 3, t: 'Dreiecke', g: (rng, hard) => {
+    const T = [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]]; let s, ok;
+    do { s = Array.from({ length: 4 }, () => R(rng, 2, hard ? 15 : 12)).sort((a, b) => a - b); ok = T.filter(t => s[t[0]] + s[t[1]] > s[t[2]]); } while (new Set(s).size < 4 || ok.length !== 1);
+    const txt = (t) => s[t[0]] + ' cm, ' + s[t[1]] + ' cm und ' + s[t[2]] + ' cm', bad = T.filter(t => t !== ok[0]);
+    const who = pick(rng, [['Leon', 'Er'], ['Mira', 'Sie'], ['Tarik', 'Er'], ['Sophie', 'Sie']]);
+    const it = mc(rng, who[0] + ' hat vier Holzstäbe: ' + s.join(' cm, ') + ' cm. ' + who[1] + ' will mit drei davon ein Dreieck legen. Mit welchen drei Stäben geht das?', [txt(ok[0])].concat(bad.map(txt)), true);
+    const t0 = ok[0], b0 = bad.find(t => s[t[0]] + s[t[1]] === s[t[2]]) || bad[0];
+    it.solx = 'Die zwei kürzeren Stäbe müssen zusammen länger sein als der längste: ' + s[t0[0]] + ' + ' + s[t0[1]] + ' = ' + (s[t0[0]] + s[t0[1]]) + ' > ' + s[t0[2]] + '. Bei ' + s[b0[0]] + ', ' + s[b0[1]] + ', ' + s[b0[2]] + ': ' + (s[b0[0]] + s[b0[1]]) + ' ≤ ' + s[b0[2]] + '.'; return it; } });
+  // H3·I3 Welche Aussage gilt für jedes …? (wie Musteraufgabe „Trapez“)
+  A.push({ h: 3, i: 3, t: 'Vierecke', g: (rng) => {
+    const v = pick(rng, [
+      ['Welche Aussage gilt für <b>jedes</b> gleichschenklige Trapez?', ['Die beiden Diagonalen sind gleich lang.', 'Die beiden Diagonalen stehen normal aufeinander.', 'Alle vier Seiten sind gleich lang.', 'Es hat vier rechte Winkel.'], 'Das gleichschenklige Trapez ist symmetrisch, daher sind die Diagonalen gleich lang.'],
+      ['Welche Aussage gilt für <b>jede</b> Raute?', ['Die Diagonalen stehen normal aufeinander.', 'Die Diagonalen sind gleich lang.', 'Sie hat vier rechte Winkel.', 'Nur zwei Seiten sind gleich lang.'], 'Alle Seiten sind gleich lang; die Diagonalen halbieren einander und stehen normal aufeinander.'],
+      ['Welche Aussage gilt für <b>jedes</b> Parallelogramm?', ['Gegenüberliegende Seiten sind gleich lang.', 'Alle Winkel sind gleich groß.', 'Die Diagonalen sind gleich lang.', 'Die Diagonalen stehen normal aufeinander.'], 'Gegenüberliegende Seiten sind parallel und gleich lang.'],
+      ['Welche Aussage gilt für <b>jedes</b> Rechteck?', ['Die Diagonalen sind gleich lang.', 'Alle Seiten sind gleich lang.', 'Die Diagonalen stehen normal aufeinander.', 'Die Diagonalen sind Symmetrieachsen.'], 'Die Diagonalen sind gleich lang und halbieren einander; normal aufeinander stehen sie nur beim Quadrat.'],
+      ['Welche Aussage gilt für <b>jedes</b> Deltoid (Drachenviereck)?', ['Eine Diagonale ist Symmetrieachse.', 'Alle vier Seiten sind gleich lang.', 'Gegenüberliegende Seiten sind parallel.', 'Es hat vier rechte Winkel.'], 'Ein Deltoid hat zwei Paare gleich langer Nachbarseiten; eine Diagonale ist Symmetrieachse.']
+    ]);
+    const it = mc(rng, v[0], v[1], true); it.solx = v[2]; return it; } });
+  // H3·I3 Parallel oder normal? (wie Musteraufgabe „Geraden“)
+  A.push({ h: 3, i: 3, t: 'Parallel und normal', g: (rng) => {
+    const DIRS = [[2, 1], [1, 2], [1, 1], [3, 1], [1, 3], [3, 2], [2, 3]], GW = 10, GH = 7, u = 4.6, X = (x) => 3 + x * u, Y = (y) => 3 + (GH - y) * u;
+    const clip = (p, d) => { let t0 = -1e9, t1 = 1e9; [[d[0], p[0], GW], [d[1], p[1], GH]].forEach(([dd, pp, hi]) => { if (!dd) return; let ta = -pp / dd, tb = (hi - pp) / dd; if (ta > tb) [ta, tb] = [tb, ta]; t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); }); return [[p[0] + t0 * d[0], p[1] + t0 * d[1]], [p[0] + t1 * d[0], p[1] + t1 * d[1]]]; };
+    let L, d1, d2, ok, tries = 0;
+    do {
+      d1 = pick(rng, DIRS).slice(); if (rng.int(2)) d1[0] = -d1[0];
+      const dp = [-d1[1], d1[0]];
+      do { d2 = pick(rng, DIRS.concat([[1, 0], [0, 1]])).slice(); if (rng.int(2)) d2[0] = -d2[0]; } while (d2[0] * d1[1] - d2[1] * d1[0] === 0 || d2[0] * d1[0] + d2[1] * d1[1] === 0);
+      const pt = () => [R(rng, 2, GW - 2), R(rng, 2, GH - 2)];
+      L = [{ d: d1, p: pt() }, { d: d1, p: pt() }, { d: dp, p: pt() }, { d: d2, p: pt() }];
+      const cr = (L[1].p[0] - L[0].p[0]) * d1[1] - (L[1].p[1] - L[0].p[1]) * d1[0];
+      L.forEach(l => { l.seg = clip(l.p, l.d); l.len = Math.hypot(l.seg[1][0] - l.seg[0][0], l.seg[1][1] - l.seg[0][1]); });
+      ok = Math.abs(cr) / Math.hypot(d1[0], d1[1]) >= 1.5 && L.every(l => l.len >= 4.5);
+      if (ok) { L.forEach(l => { const e = l.seg[0][1] > l.seg[1][1] + 1e-9 || (Math.abs(l.seg[0][1] - l.seg[1][1]) < 1e-9 && l.seg[0][0] > l.seg[1][0]) ? l.seg[0] : l.seg[1], o = e === l.seg[0] ? l.seg[1] : l.seg[0];
+        const ux = (o[0] - e[0]) / l.len, uy = (o[1] - e[1]) / l.len; let px = -uy, py = ux; if (px < 0) { px = -px; py = -py; }
+        l.lab = [e[0] + ux * 1.1 + px * 0.65, e[1] + uy * 1.1 + py * 0.65]; });
+        for (let i = 0; i < 4; i++) { if (L[i].lab[0] < 0.4 || L[i].lab[0] > GW - 0.3 || L[i].lab[1] < 0.4 || L[i].lab[1] > GH - 0.2) ok = false; for (let j = i + 1; j < 4; j++) if (Math.hypot(L[i].lab[0] - L[j].lab[0], L[i].lab[1] - L[j].lab[1]) < 1.8) ok = false; } }
+    } while (!ok && ++tries < 400);
+    const nm = rng.shuffle(['g', 'h', 'k', 'm']), I_ = (k) => '<i>' + nm[k] + '</i>';
+    let g = ''; for (let i = 0; i <= GW; i++) g += ln(X(i), Y(0), X(i), Y(GH), '#e2e2e2', 0.22); for (let j = 0; j <= GH; j++) g += ln(X(0), Y(j), X(GW), Y(j), '#e2e2e2', 0.22);
+    L.forEach((l, k) => { g += ln(X(l.seg[0][0]), Y(l.seg[0][1]), X(l.seg[1][0]), Y(l.seg[1][1]), BL, 0.6) + '<text x="' + n2(X(l.lab[0])) + '" y="' + n2(Y(l.lab[1]) + 1.1) + '" font-size="3.4" font-style="italic" font-weight="700" text-anchor="middle" fill="#111">' + nm[k] + '</text>'; });
+    const par = (a, b) => (rng.int(2) ? I_(a) + ' ist parallel zu ' + I_(b) : I_(b) + ' ist parallel zu ' + I_(a)) + '.', nor = (a, b) => (rng.int(2) ? I_(a) + ' steht normal auf ' + I_(b) : I_(b) + ' steht normal auf ' + I_(a)) + '.';
+    const pool = [[par(0, 1), true], [nor(0, 2), true], [nor(1, 2), true], [par(0, 3), false], [nor(2, 3), false], [par(1, 2), false], [nor(1, 3), false], [par(2, 3), false]];
+    let rows; do { rows = rng.shuffle(pool).slice(0, 4); } while (rows.filter(r => r[1]).length < 1 || rows.filter(r => r[1]).length > 3);
+    const dirT = (d) => { let [a, b] = d; if (b < 0 || (b === 0 && a < 0)) { a = -a; b = -b; } return (a ? Math.abs(a) + ' nach ' + (a > 0 ? 'rechts' : 'links') : '') + (a && b ? ', ' : '') + (b ? b + ' hinauf' : ''); };
+    const it = tf('Im Gitter sind vier Geraden <i>g</i>, <i>h</i>, <i>k</i> und <i>m</i> eingezeichnet.<div class="ikm-figrow">' + svg(X(GW) + 3, Y(0) + 3, g) + '</div>Kreuze bei jeder Aussage an, ob sie richtig oder falsch ist.', rows);
+    it.solx = I_(0) + ' und ' + I_(1) + ' haben dieselbe Richtung (' + dirT(d1) + '), sie sind parallel. ' + I_(2) + ' ist um 90° gedreht (' + dirT([-d1[1], d1[0]]) + '), steht also normal auf beiden.'; return it; } });
+  // H1·I4 Welche Diagramme passen zur Aussage? (wie Musteraufgabe „2 von 5“)
+  function passtAussage(rng) {
+    const [a, b] = pick(rng, [[2, 5], [3, 4], [4, 5], [3, 5], [3, 10], [7, 10]]), f = a / b;
+    const ctx = pick(rng, [['Jugendlichen', 'machen täglich Sport'], ['Kindern', 'haben ein Haustier'], ['Jugendlichen', 'lesen gern'], ['Kindern', 'fahren mit dem Rad zur Schule']]);
+    const W = 36, Hh = 31, key = (y) => rc(6, y - 2.2, 2.4, 2.4, BL, BL, 0.2) + tx(9.4, y, 'ja', { fs: 2.4, a: 'start' }) + rc(19, y - 2.2, 2.4, 2.4, GR, '#999', 0.2) + tx(22.4, y, 'nein', { fs: 2.4, a: 'start' });
+    const alt = (k) => (Math.abs(a / (a + b) - f) >= 0.1 && k) ? a / (a + b) : 1 - f;
+    const D = {
+      pie: (ok) => { const s = ok ? f : alt(rng.int(2)); return pieG([s, 1 - s], [BL, GR], 11, 18, 13) + key(29.5); },
+      strip: (ok) => { const s = ok ? f : alt(rng.int(2)); let g = rc(2, 7, 32 * s, 7, BL, '#111', 0.25) + rc(2 + 32 * s, 7, 32 * (1 - s), 7, GR, '#111', 0.25);
+        for (let k = 1; k < 10; k++) g += ln(2 + 3.2 * k, 14, 2 + 3.2 * k, 15.2, '#111', 0.25); return g + tx(2, 18.6, '0 %', { fs: 2.3, a: 'start' }) + tx(18, 18.6, '50 %', { fs: 2.3 }) + tx(34, 18.6, '100 %', { fs: 2.3, a: 'end' }) + key(29.5); },
+      bars: (ok) => { const m = R(rng, 1, 3), U = ok ? a * m : a, V = ok ? (b - a) * m : b, mx = Math.max(U, V) <= 10 ? 10 : Math.ceil(Math.max(U, V) / 5) * 5, st = mx <= 10 ? 2 : 5, y0 = 25, hh = 20; let g = '';
+        for (let t = 0; t <= mx; t += st) g += ln(7, y0 - t / mx * hh, 34, y0 - t / mx * hh, '#e2e2e2', 0.2) + tx(5.8, y0 - t / mx * hh + 0.8, t, { fs: 2.1, a: 'end' });
+        g += ln(7, y0, 34, y0, '#111', 0.3) + rc(11, y0 - U / mx * hh, 7, U / mx * hh, BL, BL, 0.2) + rc(23, y0 - V / mx * hh, 7, V / mx * hh, GR, '#999', 0.2);
+        return g + tx(14.5, y0 + 3.4, 'ja', { fs: 2.4 }) + tx(26.5, y0 + 3.4, 'nein', { fs: 2.4 }) + tx(7, 2.4, 'Anzahl', { fs: 2.1, a: 'start' }); },
+      pict: (ok) => { const k = ok ? f * 20 : (a !== f * 20 ? a : 20 - f * 20); let g = ''; for (let j = 0; j < 20; j++) g += '<circle cx="' + n2(3.4 + (j % 10) * 3.3) + '" cy="' + n2(8 + Math.floor(j / 10) * 4) + '" r="1.35" fill="' + (j < k ? BL : GR) + '" stroke="#666" stroke-width="0.15"/>';
+        return g + tx(18, 18.5, '20 Personen', { fs: 2.3 }) + key(29.5); }
+    };
+    const types = rng.shuffle(Object.keys(D)); let truth; do { truth = types.map(() => rng.int(2) === 1); } while (truth.filter(Boolean).length < 1 || truth.filter(Boolean).length > 3);
+    const charts = types.map((t, k) => '<div class="ikm-chart"><b>' + L4[k] + '</b><br>' + svg(W, Hh, D[t](truth[k])) + '</div>').join('');
+    const it = tf('„' + a + ' von ' + b + ' ' + ctx[0] + ' ' + ctx[1] + '.“ Welche Diagramme passen zu dieser Aussage?<div class="ikm-charts">' + charts + '</div>Kreuze bei jedem Diagramm an, ob es passt (richtig) oder nicht (falsch).',
+      types.map((t, k) => ['Diagramm ' + L4[k] + ' passt zur Aussage.', truth[k]]));
+    it.solx = a + ' von ' + b + ' sind ' + F(f * 100) + ' %. Im Säulendiagramm muss „ja“ zu „nein“ wie ' + a + ' zu ' + (b - a) + ' stehen (nicht ' + a + ' zu ' + b + ').'; return it;
+  }
+  A.push({ h: 1, i: 4, t: 'Diagramm und Aussage', g: passtAussage });
+  // H2·I4 Mittelwert aus einer Häufigkeitstabelle (wie Musteraufgabe „Fernsehzeit“)
+  A.push({ h: 2, i: 4, t: 'Mittelwert aus Tabelle', g: (rng, hard) => {
+    const n = hard ? 20 : 10; let h; do { const wt = [0, 1, 2, 3, 4].map(() => R(rng, 1, 5)); h = [0, 0, 0, 0, 0]; for (let k = 0; k < n; k++) { let r = R(rng, 1, wt.reduce((x, y) => x + y, 0)), j = 0; while (r > wt[j]) { r -= wt[j]; j++; } h[j]++; } } while (h.filter(x => x > 0).length < 4);
+    const S = h.reduce((x, y, k) => x + y * k, 0), m = S / n, what = pick(rng, [['Bücher', 'gelesen haben'], ['Kinobesuche', 'gemacht haben'], ['Tore', 'geschossen haben']]);
+    const tab = table(['Anzahl ' + what[0], '0', '1', '2', '3', '4'], [['Anzahl Kinder'].concat(h.map(String))], 'center-cols ikm-small');
+    const it = num('Die Tabelle zeigt, wie viele ' + what[0] + ' die ' + n + ' Kinder einer Gruppe im letzten Monat ' + what[1] + '. Berechne den Mittelwert.' + tab, [['Mittelwert =', F(round(m, 2)), what[0]]]);
+    it.solx = '(' + h.map((x, k) => k + ' · ' + x).join(' + ') + ') : ' + n + ' = ' + S + ' : ' + n + ' = ' + F(round(m, 2)); return it; } });
+  // H4·I4 Kreis- oder Säulendiagramm? (wie Musteraufgabe „Hälfte“)
+  function kreisSaeule(rng) {
+    const N = pick(rng, [20, 24, 28, 32]), cats = ['Rad', 'Bus', 'zu Fuß', 'Auto'], hi = R(rng, 0, 3), rest = [0, 1, 2, 3].filter(k => k !== hi); let v;
+    do { v = [0, 0, 0, 0]; v[hi] = N / 2; v[rest[0]] = R(rng, 1, N / 2 - 2); v[rest[1]] = R(rng, 1, Math.max(1, N / 2 - v[rest[0]] - 1)); v[rest[2]] = N / 2 - v[rest[0]] - v[rest[1]]; } while (v.some(x => x < 1) || new Set(v).size < 4);
+    const mx = Math.ceil((N / 2 + 1) / 4) * 4, y0 = 26, hh = 21; let g = '';
+    for (let t = 0; t <= mx; t += 4) g += ln(8, y0 - t / mx * hh, 50, y0 - t / mx * hh, '#e2e2e2', 0.2) + tx(6.6, y0 - t / mx * hh + 0.8, t, { fs: 2.2, a: 'end' });
+    g += ln(8, y0, 50, y0, '#111', 0.3); v.forEach((x, k) => { g += rc(11 + k * 10, y0 - x / mx * hh, 7, x / mx * hh, C4[k], C4[k], 0.2) + tx(14.5 + k * 10, y0 + 3.3, cats[k], { fs: 2.2 }); });
+    g += tx(8, 2.4, 'Anzahl Kinder', { fs: 2.2, a: 'start' });
+    let p = pieG(v, C4, 12.5, 14, 15); cats.forEach((c, k) => { p += rc(31, 6 + k * 5.2, 2.6, 2.6, C4[k], C4[k], 0.2) + tx(35, 8.3 + k * 5.2, c, { fs: 2.6, a: 'start' }); });
+    const how = cats[hi] === 'zu Fuß' ? 'zu Fuß geht' : 'mit dem ' + cats[hi] + ' kommt', o = pick(rng, rest.filter(k => v[k] >= 2)), ow = cats[o] === 'zu Fuß' ? 'zu Fuß gehen' : 'mit dem ' + cats[o] + ' kommen';
+    const intro = 'Die Diagramme zeigen, wie die ' + N + ' Kinder einer Klasse zur Schule kommen.<div class="ikm-charts"><div class="ikm-chart">' + svg(52, 30, g) + '</div><div class="ikm-chart">' + svg(52, 30, p) + '</div></div>';
+    if (rng.int(2)) return open(intro + 'Lukas sagt: „Wie viele Kinder ' + ow + ', kann man im Kreisdiagramm genauer ablesen als im Säulendiagramm.“ Hat Lukas recht? Kreuze an und begründe.', 3,
+      'Nein. Im Säulendiagramm liest man die Anzahl an der Achse ab: ' + v[o] + ' Kinder. Das Kreisdiagramm zeigt nur Anteile, keine Anzahlen; man müsste den Anteil schätzen und mit ' + N + ' rechnen.',
+      { opts: ['Lukas hat recht.', 'Lukas hat nicht recht.'], ok: 1 });
+    return open(intro + 'Sophie sagt: „Dass genau die Hälfte ' + how + ', sieht man im Kreisdiagramm besser als im Säulendiagramm.“ Hat Sophie recht? Kreuze an und begründe.', 3,
+      'Ja. Der ganze Kreis steht für alle ' + N + ' Kinder, ein halber Kreis ist leicht zu erkennen. Im Säulendiagramm sieht man das Ganze nicht: Man muss erst alle Werte addieren (' + v.join(' + ') + ' = ' + N + ') und dann mit ' + N / 2 + ' vergleichen.',
+      { opts: ['Sophie hat recht.', 'Sophie hat nicht recht.'], ok: 0 });
+  }
+  A.push({ h: 4, i: 4, t: 'Kreis oder Säulen?', g: kreisSaeule });
 
   // ================================================================ Stufe 3–4 (8. Schulstufe)
   const B = [];
@@ -423,55 +692,100 @@
     const it = num('Nach einer Preissenkung um ' + p + ' % kostet ein Paar Schuhe ' + fmt(W) + ' €. Wie viel kosteten sie vorher?', [['', fmt(G), '€']]);
     it.solx = (100 - p) + ' % ≙ ' + fmt(W) + ' €; 100 % ≙ ' + fmt(W) + ' : ' + fmt((100 - p) / 100) + ' = ' + fmt(G) + ' €'; return it; } });
 
+  // ---------------------------------------------------------------- nach dem Vorbild der iKM-Musteraufgaben
+  B.push({ h: 1, i: 1, t: 'Rechnungen auswählen', g: (rng) => rechAnw(rng, R(rng, 3, 4)) });
+  B.push({ h: 1, i: 2, t: 'Formeln aufstellen', g: (rng) => {
+    if (rng.int(2)) return formel2(rng, true);
+    const G = pick(rng, [3.5, 4, 4.5]), k = pick(rng, [1.6, 1.8, 2.1, 2.4]), w = pick(rng, [0.4, 0.5, 0.6]), e = (x) => fmt(x, x % 1 ? 2 : 0), d = (x) => F(x);
+    return { q: 'Eine Taxifahrt kostet ' + e(G) + ' € Grundgebühr, ' + e(k) + ' € pro Kilometer und ' + e(w) + ' € pro Minute Wartezeit. Schreib eine Formel für den Fahrpreis <i>P</i> (in €) für <i>x</i> Kilometer und <i>t</i> Minuten Wartezeit.',
+      body: '<div class="ikm-num"><span><i>P</i> = <span class="blank" style="min-width:18em"></span></span></div>', sol: '<div class="ikm-num"><span><i>P</i> = ' + sol(d(G) + ' + ' + d(k) + ' · <i>x</i> + ' + d(w) + ' · <i>t</i>') + '</span></div>',
+      solx: 'Grundgebühr einmal, dazu ' + e(k) + ' € für jeden Kilometer und ' + e(w) + ' € für jede Minute.' }; } });
+  B.push({ h: 3, i: 1, t: 'Rechnung deuten', g: (rng) => {
+    const v = rng.int(3);
+    if (v === 0) { const P = R(rng, 20, 60) * 10, p = pick(rng, [10, 15, 20, 25, 30]), f = fmt(1 - p / 100), W = round(P * (1 - p / 100), 2);
+      return open('Ein Handy kostet ' + P + ' €. An der Kassa wird gerechnet: ' + P + ' · ' + f + ' = ' + F(W) + '. Was bedeutet die Zahl ' + f + ' und was bedeutet ' + F(W) + ' in diesem Zusammenhang?', 2,
+        f + ' heißt: Man zahlt ' + (100 - p) + ' % des Preises, es gibt also ' + p + ' % Rabatt. ' + F(W) + ' € ist der neue Preis.'); }
+    if (v === 1) { const K = R(rng, 4, 20) * 250, p = pick(rng, [1.5, 2, 2.5, 3]), n = R(rng, 2, 5), E = round(K * Math.pow(1 + p / 100, n), 2);
+      return open('Auf einem Sparbuch liegen ' + fmt(K) + ' €. Nina rechnet: ' + fmt(K) + ' · ' + sup(fmt(1 + p / 100), n) + ' ≈ ' + fmt(E, 2) + '. Was bedeutet die Zahl ' + fmt(E, 2) + ' in diesem Zusammenhang?', 2,
+        'So viel Geld (' + fmt(E, 2) + ' €) ist nach ' + n + ' Jahren auf dem Sparbuch, wenn es jedes Jahr ' + F(p) + ' % Zinsen gibt und die Zinsen mitverzinst werden.'); }
+    const c = pick(rng, [5.5, 6, 6.5, 7, 8]), T = pick(rng, [40, 45, 50, 52, 55]), s0 = round(T / c * 100, 0);
+    return open('Ein Auto verbraucht ' + F(c) + ' l Benzin auf 100 km. Der Tank fasst ' + T + ' l. Jakob rechnet: ' + T + ' : ' + F(c) + ' · 100 ≈ ' + fmt(s0) + '. Was bedeutet die Zahl ' + fmt(s0) + ' in diesem Zusammenhang?', 2,
+      'Mit einer vollen Tankfüllung kann das Auto etwa ' + fmt(s0) + ' km weit fahren.'); } });
+  B.push({ h: 4, i: 2, t: 'Gleichung prüfen', g: (rng) => gleichFehler(rng, true) });
+  B.push({ h: 1, i: 4, t: 'Diagramm und Aussage', g: passtAussage });
+  B.push({ h: 4, i: 4, t: 'Kreis oder Säulen?', g: kreisSaeule });
+
   const BANK = { a: A, b: B };
 
   // ------------------------------------------------------------ Auswahl je Blatt: 10 Aufgaben, jeder Handlungs- und jeder Inhaltsbereich mindestens zweimal
   const N_ITEMS = 10;
-  // Höhe einer Aufgabe in mm (aus Messungen im Browser angepasst, Abweichung meist unter 3 mm)
+  // Höhe einer Aufgabe in mm
   const strip = (h) => h.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ');
-  function estH(q, html, model, knot) {
-    const svgs = (html.match(/<svg[^>]*?height="[\d.]+mm"/g) || []).map(x => +x.match(/height="([\d.]+)mm"/)[1]);
-    const all = (q.match(/<svg[^>]*?height="[\d.]+mm"/g) || []).map(x => +x.match(/height="([\d.]+)mm"/)[1]);
-    const S = all.reduce((a, b) => a + b, 0) + (/ikm-charts/.test(html) ? Math.max(0, ...svgs) : /ikm-bpgrid/.test(html) ? 2 * Math.max(0, ...svgs) : svgs.reduce((a, b) => a + b, 0));
+  // Koeffizienten aus Messungen im Browser (lineare Regression, Abweichung meist unter 2 mm); Blatt und Lösung getrennt
+  const KB = [13.67, 4.80, 1.04, 7.96, 6.86, 8.10, 7.19, 8.76, 8.46, 6.37, 0, 0, 0.85, 1.26, 0];
+  const KS = [12.74, 5.12, 1.03, 8.02, 6.94, 0, 7.61, 0.32, 7.91, 6.73, 5.40, 4.57, 2.57, 1.36, 3.93];
+  const hts = (h) => (h.match(/<svg[^>]*?height="[\d.]+mm"/g) || []).map(x => +x.match(/height="([\d.]+)mm"/)[1]);
+  function estH(q, html, model, knot, K) {
+    const svgs = hts(html), all = hts(q);
+    const S = (/ikm-charts/.test(q) ? Math.max(0, ...all) : all.reduce((a, b) => a + b, 0)) + (/ikm-charts/.test(html) ? Math.max(0, ...svgs) : /ikm-bpgrid/.test(html) ? 2 * Math.max(0, ...svgs) : svgs.reduce((a, b) => a + b, 0));
     const tx = q + html, no = (html.match(/class="ikm-opt"/g) || []).length, orow = /ikm-opts w1/.test(html) ? no : Math.ceil(no / 2);
-    const numParts = (html.match(/<div class="ikm-num">(.*?)<\/div>/) || ['', ''])[1].split('</span><span>').length;
-    return 18.2 + 4.4 * Math.ceil(strip(q).length / 98) + S + 7.5 * (tx.match(/<tr/g) || []).length + 5.8 * orow + 8.5 * (html.match(/class="wline"/g) || []).length +
-      3.3 * (html.match(/class="ikm-num"/g) || []).length + (numParts > 3 ? 6 : 0) + 3.5 * (html.match(/ikm-yn/g) || []).length + 4.3 * (q.match(/ikm-claim/g) || []).length +
-      (model ? 6.3 * Math.ceil(strip(model).length / 100) : 0) + (knot ? 3.9 : 0) + 2;
+    const numParts = (html.match(/<div class="ikm-num">(.*?)<\/div>/) || ['', ''])[1].split('</span><span>').length, fig = /ikm-figrow">[\s\S]*ikm-num/.test(html) ? 1 : 0;
+    const f = [1, Math.ceil(strip(q).length / 98), S, (tx.match(/<tr/g) || []).length, orow, (html.match(/class="wline"/g) || []).length, (html.match(/class="ikm-num"/g) || []).length - fig, numParts > 3 ? 1 : 0,
+      (html.match(/ikm-yn/g) || []).length, (q.match(/ikm-claim/g) || []).length, model ? Math.ceil(strip(model).length / 100) : 0, knot ? 1 : 0,
+      /class="fr"/.test(q) ? 1 : 0, html.split('class="ikm-opt"').slice(1).filter(x => /class="fr"/.test(x)).length, /ikm-num[\s\S]*class="fr"/.test(html) ? 1 : 0];
+    return f.reduce((a, x, k) => a + x * K[k], 0) + 1.5;
   }
   function plan(rng, level) {
     if (rng._ikm) return rng._ikm;
     const pool = BANK[level <= 2 ? 'a' : 'b'].filter(x => !x.only || x.only === level), hard = level % 2 === 0;
-    let sel = [], tries = 0;
-    do {
-      sel = [];
-      const order = rng.shuffle(pool);
-      const ch = { 1: 0, 2: 0, 3: 0, 4: 0 }, ci = { 1: 0, 2: 0, 3: 0, 4: 0 }, used = new Set();
-      for (const x of order) {
-        if (sel.length >= N_ITEMS) break;
-        const node = x.h + '-' + x.i;
-        if (ch[x.h] >= 3 || ci[x.i] >= 3 || used.has(node)) continue;
-        sel.push(x); ch[x.h]++; ci[x.i]++; used.add(node);
-      }
-      tries++;
-    } while ((sel.length < N_ITEMS || [1, 2, 3, 4].some(k => sel.filter(x => x.h === k).length < 2 || sel.filter(x => x.i === k).length < 2)) && tries < 200);
-    sel.sort((a, b) => a.i - b.i || a.h - b.h);
-    const items = sel.map(x => { const it = x.g(rng, hard); return Object.assign(it, { h: x.h, i: x.i, t: it.t || x.t }); });
-    // Seitenumbrüche nach geschätzter Höhe (Blatt oder Lösung, das Größere); Seite ≈ 235 mm, letzte Seite mit „Das kannst du“ ≈ 205 mm
-    // Höhen getrennt für Blatt und Lösung (die Lösung hat keine Namenszeile und kein „Das kannst du“, aber Rechenwege)
-    items.forEach(it => { const m = (it.solx ? it.solx + ' H0 Interpretieren · I0 Statistik' : '') + ((it.sol.match(/ikm-model">(.*?)<\/div>/) || ['', ''])[1]);
-      it._hb = estH(it.q, it.body, '', false); it._hs = estH(it.q, it.sol, m, !it.solx); it._h = Math.max(it._hb, it._hs); });
-    // Seiten füllen: jeweils die größte Aufgabe nehmen, die auf Blatt und Lösung noch Platz hat (Reihenfolge innerhalb der Seite nach Inhaltsbereich)
-    const CB = 234, CB_LAST = 202, CS = 244, rest = items.slice(), pages = [];
-    const sum = (pg, k) => pg.reduce((a, it) => a + it[k], 0);
-    while (rest.length) {
-      const pg = [];
-      for (;;) { const rb = CB - sum(pg, '_hb'), rs = CS - sum(pg, '_hs');
-        const fit = rest.filter(it => it._hb <= rb && it._hs <= rs).sort((a, b) => b._h - a._h)[0];
-        if (!fit && pg.length) break; const it = fit || rest.slice().sort((a, b) => a._h - b._h)[0]; pg.push(it); rest.splice(rest.indexOf(it), 1); if (!fit) break; }
-      if (!rest.length) { while (sum(pg, '_hb') > CB_LAST && pg.length > 1) { const over = sum(pg, '_hb') - CB_LAST, srt = pg.slice().sort((a, b) => a._hb - b._hb); const sm = srt.find(it => it._hb >= over) || srt[srt.length - 1]; pg.splice(pg.indexOf(sm), 1); rest.push(sm); } }
-      pages.push(pg.sort((a, b) => a.i - b.i || a.h - b.h));
+    // Auswahl: jeder Handlungs- und Inhaltsbereich mindestens zweimal; ist der Satz zu lang für drei Seiten, wird bis zu achtmal neu gewählt
+    let best = null;
+    for (let att = 0; att < 8; att++) {
+      let sel = [], tries = 0;
+      do {
+        sel = [];
+        const order = rng.shuffle(pool);
+        const ch = { 1: 0, 2: 0, 3: 0, 4: 0 }, ci = { 1: 0, 2: 0, 3: 0, 4: 0 }, used = new Set();
+        for (const x of order) {
+          if (sel.length >= N_ITEMS) break;
+          const node = x.h + '-' + x.i;
+          if (ch[x.h] >= 3 || ci[x.i] >= 3 || used.has(node)) continue;
+          sel.push(x); ch[x.h]++; ci[x.i]++; used.add(node);
+        }
+        tries++;
+      } while ((sel.length < N_ITEMS || [1, 2, 3, 4].some(k => sel.filter(x => x.h === k).length < 2 || sel.filter(x => x.i === k).length < 2)) && tries < 200);
+      sel.sort((a, b) => a.i - b.i || a.h - b.h);
+      const its = sel.map(x => { const it = x.g(rng, hard); return Object.assign(it, { h: x.h, i: x.i, t: it.t || x.t }); });
+      // Höhen getrennt für Blatt und Lösung (die Lösung hat keine Namenszeile und kein „Das kannst du“, aber Rechenwege)
+      its.forEach(it => { const m = (it.solx ? it.solx + ' H0 Interpretieren · I0 Statistik' : '') + ((it.sol.match(/ikm-model">(.*?)<\/div>/) || ['', ''])[1]);
+        it._hb = estH(it.q, it.body, '', false, KB); it._hs = estH(it.q, it.sol, m, !it.solx, KS); it._h = Math.max(it._hb, it._hs); });
+      const tot = its.reduce((a, it) => a + it._h, 0);
+      if (!best || tot < best.tot) best = { its, tot };
+      if (tot <= 655) break;
     }
+    const items = best.its;
+    // Seiten füllen: kleinste Seitenzahl suchen (Tiefensuche, große Aufgaben zuerst); jede Seite muss auf Blatt und Lösung passen, die letzte Seite hat weniger Platz
+    const CB = 234, CB_LAST = 201, CS = 241, ord = items.slice().sort((a, b) => b._h - a._h);
+    function pack(k) {
+      const bins = Array.from({ length: k }, () => ({ b: 0, s: 0, it: [] })); let steps = 0;
+      const dfs = (n) => {
+        if (n === ord.length) return bins[k - 1].it.length > 0; if (++steps > 100000) return false;
+        const it = ord[n], seen = {};
+        for (let j = 0; j < k; j++) {
+          const B = bins[j], cap = j === k - 1 ? CB_LAST : CB;
+          if (!B.it.length) { const key = j === k - 1 ? 'L' : 'N'; if (seen[key]) continue; seen[key] = 1; }
+          if (B.b + it._hb > cap || B.s + it._hs > CS) continue;
+          B.b += it._hb; B.s += it._hs; B.it.push(it); if (dfs(n + 1)) return true; B.b -= it._hb; B.s -= it._hs; B.it.pop();
+        }
+        return false;
+      };
+      return dfs(0) ? bins.map(B => B.it) : null;
+    }
+    let pages = null; for (let k = 1; !pages && k <= items.length; k++) pages = pack(k);
+    if (!pages) pages = ord.map(it => [it]);
+    const key = (it) => it.i * 10 + it.h, mn = (pg) => Math.min(...pg.map(key));
+    pages = pages.filter(pg => pg.length).map(pg => pg.sort((a, b) => key(a) - key(b)));
+    pages = pages.slice(0, -1).sort((a, b) => mn(a) - mn(b)).concat(pages.slice(-1));
     items.length = 0; pages.forEach((pg, i) => pg.forEach((it, k) => { it.newPage = i > 0 && k === 0; items.push(it); }));
     return (rng._ikm = items);
   }
@@ -487,8 +801,8 @@
     id: 'ikm-mathe', fach: 'mathe', title: 'iKM PLUS: Mathematik', area: 'ikm', klassen: [3, 4], img: 'MiniHoS_Mathe_Taschenrechner',
     merk: '<b>So arbeitest du wie bei der iKM PLUS</b>: Lies jede Aufgabe genau. Bei „Kreuze an“ ist genau <b>eine</b> Antwort richtig. Bei Richtig-falsch-Tabellen kreuzt du in <b>jeder</b> Zeile an. Bei „Begründe“ schreibst du in ganzen Sätzen, <b>warum</b> – eine Rechnung oder ein Beispiel hilft. Überspringe schwierige Aufgaben und komm später zurück.',
     pool: () => '<p>Übungsblätter im Stil der iKM PLUS (Basismodul Mathematik). Jedes Blatt hat 10 Aufgaben. Jeder Handlungsbereich (H1 Darstellen/Modellbilden, H2 Rechnen/Operieren, H3 Interpretieren, H4 Argumentieren/Begründen) und jeder Inhaltsbereich (I1 Zahlen und Maße, I2 Variable/funktionale Abhängigkeiten, I3 Geometrie, I4 Statistik) kommt mindestens zweimal vor. Die Lösung nennt bei jeder Aufgabe den Knoten (z. B. „H3 · I4“).</p>' +
-      '<p>Formate wie bei der iKM PLUS: eine richtige Antwort aus vier (A–D), Richtig-falsch-Tabelle mit vier Aussagen, Zahl eintragen, offene Antwort mit Begründung und eine Zeichenaufgabe im Koordinatensystem. Alle Aufgaben sind eigens erzeugt, es sind keine Originalaufgaben.</p>' +
-      '<ul><li><b>Stufe 1–2 (3. Klasse):</b> Anteile und Prozent, Ergebnisse deuten, Terme und Gleichungen, direkte Proportionalität, Koordinaten, Flächen und Volumen, Maßstab, Diagramme, Mittelwert und Median, relative Häufigkeit; Stufe 2 mit Pythagoras und schwierigeren Zahlen.</li>' +
+      '<p>Formate wie bei der iKM PLUS: eine richtige Antwort aus vier (A–D), Richtig-falsch-Tabelle mit vier Aussagen, Zahl eintragen, offene Antwort mit Begründung und eine Zeichenaufgabe im Koordinatensystem. Alle Aufgaben sind eigens erzeugt, es sind keine Originalaufgaben. Viele sind den veröffentlichten Musteraufgaben nachempfunden (gleiche Aufgabenart, eigene Zahlen und Zusammenhänge): passende Rechnungen zu einer Beschreibung auswählen, Fehler in einer Zeitrechnung oder Gleichung erklären, ein Rechenergebnis im Zusammenhang deuten, Dreieck aus drei Stäben, Punkte im Viereck, Winkel an der Uhr, parallele und normale Geraden, Diagramme zu einer Aussage, Mittelwert aus einer Tabelle, Kreis- oder Säulendiagramm.</p>' +
+      '<ul><li><b>Stufe 1–2 (3. Klasse):</b> Anteile, Prozent, Brüche dividieren, negative Zahlen, Ergebnisse deuten, Terme, Formeln und Gleichungen, direkte Proportionalität, Koordinaten, Flächen und Volumen, Maßstab, Diagramme, Mittelwert und Median, relative Häufigkeit; Stufe 2 mit Pythagoras und schwierigeren Zahlen.</li>' +
       '<li><b>Stufe 3–4 (4. Klasse):</b> Zehnerpotenzen, Wachstum und Wertverlust, Prozent als Faktor, lineare Funktionen, Weg-Zeit-Diagramme, Tarife vergleichen, Formeln für Körper, Zylinder, Vergrößern, Pythagoras, Boxplots, irreführende Diagramme, Wahrscheinlichkeit.</li></ul>',
     levels: {
       1: { ichkann: ['Du löst Aufgaben aus allen vier Inhaltsbereichen der iKM PLUS.', 'Du begründest eine Aussage mit einer Rechnung oder einem Beispiel.'], tasks },
