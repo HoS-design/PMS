@@ -172,7 +172,14 @@
     });
     if (cur) blocks.push(cur);
     const tr = blocks.map((b, i) => ({ plain: true, solOnly: true, newPage: true, body: '', sol: (i === 0 ? '<div class="ikm-trtitle">Hörtexte zum Vorlesen <span>Jeden Text zweimal vorlesen. In der Vorschau des Arbeitsblatts gibt es dafür auch „Hörtext abspielen“ (Computerstimme).</span></div>' : '') + b }));
-    return (rng._ikme = seq.concat(tr));
+    // Auswertung: jede richtige Antwort 1 Punkt (beim Zuordnen jede richtige Zuordnung)
+    const PART = { lg: [['lg', '', 2]], lm2: [['lg', '', 3]], lm: [['lm', '', 3]], ls: [['ls', '', 3]], rg: [['rg', '', 3]], rm: [['rg', '.1', 1], ['rm', '.2–4', 3]], rs: [['rs', '', 3]] };
+    const groups = [['lg', 'L Gist', 'Listening for gist'], ['lm', 'L Main', 'Listening for main idea'], ['ls', 'L Spec', 'Listening for specific information'],
+      ['rg', 'R Gist', 'Reading for gist'], ['rm', 'R Main', 'Reading for main idea'], ['rs', 'R Spec', 'Reading for specific information']].map(g => ({ id: g[0], k: g[1], name: g[2], nums: [], max: 0 }));
+    seq.forEach((t, n) => (PART[t.k] || []).forEach(p => { const g = groups.find(x => x.id === p[0]); g.nums.push(String(n + 1) + p[1]); g.max += p[2]; }));
+    const ev = { plain: true, solOnly: true, newPage: true, body: '', sol: UB.ikmEval({ groups, split: 3,
+      rule: 'Jede richtige Antwort 1 Punkt, beim Zuordnen jede richtige Zuordnung. Kurze Antworten zählen, wenn der Inhalt klar ist; Rechtschreibung und Grammatik zählen nicht.' }) };
+    return (rng._ikme = seq.concat(tr, [ev]));
   }
   const N_T = 7;
   const task = (k) => ({ type: 'fn', fn: (rng, level) => {
@@ -180,13 +187,13 @@
     if (!t) return { title: '', body: '', sol: '', plain: true, solOnly: true };
     return { title: t.title || '', instr: t.instr || '', body: t.body, sol: t.sol, plain: !!t.plain, solOnly: !!t.solOnly, newPage: !!t.newPage };
   } });
-  const tasks = Array.from({ length: N_T + 3 }, (_, k) => task(k));
+  const tasks = Array.from({ length: N_T + 4 }, (_, k) => task(k));
 
   UB.simple({
     id: 'ikm-englisch', fach: 'englisch', lang: 'en', title: 'iKM PLUS: English', area: 'ikm', klassen: [3, 4], img: 'MiniHoS_Lesen_Buch-Sitzend',
     merk: '<b>Listening und Reading wie bei der iKM PLUS:</b> 1. Lies zuerst die Fragen – dann weißt du, worauf du hören oder achten musst. 2. Du hörst jeden Text <b>zweimal</b>: Beim ersten Mal den Inhalt verstehen, beim zweiten Mal die Antwort prüfen. 3. Du musst <b>nicht jedes Wort</b> verstehen. 4. <b>Gist</b>: Worum geht es insgesamt? <b>Main idea</b>: Was ist die wichtigste Aussage? <b>Specific information</b>: Namen, Zahlen, Zeiten, Orte genau suchen. 5. Beim Zuordnen bleibt <b>eine</b> Antwort übrig.',
-    pool: () => '<p>Übungsblätter im Stil der iKM PLUS, Basismodul Englisch (Rezeptive Fertigkeiten). Jedes Blatt hat vier Listening- und drei Reading-Aufgaben mit zusammen 20 Punkten (jede richtige Antwort 1 Punkt): kurze Hörtexte (Gist), drei Sprachnachrichten zuordnen, ein längerer Hörtext mit drei Fragen (Main idea), ein Hörtext mit Einzelinformationen (Specific information), drei kurze Texte zuordnen, ein Artikel oder eine Geschichte mit vier Fragen und ein Prospekt oder eine Anzeige, bei dem die Fragen vor dem Text stehen.</p>' +
-      '<p><b>Hörtexte:</b> In der Vorschau des Arbeitsblatts hat jede Listening-Aufgabe einen Knopf „Hörtext abspielen“. Der Browser liest den Text mit einer englischen Computerstimme zweimal vor (am besten in Chrome oder Edge, Lautsprecher einschalten). Die Knöpfe werden nicht mitgedruckt. Alle Hörtexte stehen außerdem am Ende der Lösung zum Vorlesen.</p>' +
+    pool: () => '<p>Übungsblätter im Stil der iKM PLUS, Basismodul Englisch (Rezeptive Fertigkeiten). Jedes Blatt hat vier Listening- und drei Reading-Aufgaben mit zusammen 21 Punkten (jede richtige Antwort 1 Punkt, beim Zuordnen jede Zuordnung): kurze Hörtexte (Gist), drei Sprachnachrichten zuordnen, ein längerer Hörtext mit drei Fragen (Main idea), ein Hörtext mit Einzelinformationen (Specific information), drei kurze Texte zuordnen, ein Artikel oder eine Geschichte mit vier Fragen und ein Prospekt oder eine Anzeige, bei dem die Fragen vor dem Text stehen.</p>' +
+      '<p><b>Hörtexte:</b> In der Vorschau des Arbeitsblatts hat jede Listening-Aufgabe einen Knopf „Hörtext abspielen“. Der Browser liest den Text mit einer englischen Computerstimme zweimal vor (am besten in Chrome oder Edge, Lautsprecher einschalten). Die Knöpfe werden nicht mitgedruckt. Alle Hörtexte stehen außerdem am Ende der Lösung zum Vorlesen.</p><p><b>Auswertung:</b> Die letzte Seite der Lösung zeigt, welche Aufgaben zu welchem Teilbereich gehören, und hat eine Klassenliste zum Eintragen der Punkte.</p>' +
       '<ul><li><b>Stufe 1–2 (3. Klasse, A2):</b> Alltag, Schule, Freizeit, Familie, Einkaufen; Stufe 1 Einzelinformationen zum Ankreuzen, Stufe 2 kurz schreiben.</li>' +
       '<li><b>Stufe 3–4 (4. Klasse, A2/B1):</b> längere Texte, Meinungen und Gründe, Berichte und Interviews; Stufe 3 zum Ankreuzen, Stufe 4 kurz schreiben.</li></ul>' +
       '<p>Alle Texte sind eigens geschrieben; es sind keine Originalaufgaben.</p>',

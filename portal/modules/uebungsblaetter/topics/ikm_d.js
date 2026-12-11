@@ -397,12 +397,20 @@
     return { title: TITLE[it.kind || (it.body.includes('ikm-tf') ? 'tf' : it.body.includes('ikm-opts') ? 'mc' : 'open')], instr: '', body: '<div class="ikm-q">' + it.q + '</div>' + it.body,
       sol: '<div class="ikm-q">' + it.q + ' <span class="ikm-k ikm-ki">' + SKS[it.sk] + '</span></div>' + it.sol, newPage: e.newPage };
   } });
-  const tasks = Array.from({ length: SLOTS }, (_, k) => slot(k));
+  // Auswertung am Ende der Lösung
+  const evalTask = { type: 'fn', fn: (rng, level) => {
+    const its = plan(rng, level).filter(e => !e.text).map(e => e.it);
+    const groups = [1, 2, 3, 4].map(k => ({ k: 'SK' + k, name: SK[k].replace(/^SK\d /, ''), nums: its.map((it, n) => (it.sk === k ? String(n + 1) : null)).filter(Boolean) }));
+    groups.forEach(g => { g.max = g.nums.length; });
+    return { plain: true, solOnly: true, newPage: true, body: '', sol: UB.ikmEval({ groups,
+      rule: 'Jede Aufgabe 1 Punkt. Richtig-falsch, Umordnen und Zuordnen: 1 Punkt nur, wenn alles stimmt. Offene Antworten: 1 Punkt, wenn der Inhalt zur Musterlösung passt; Rechtschreibung zählt hier nicht.' }) };
+  } };
+  const tasks = Array.from({ length: SLOTS }, (_, k) => slot(k)).concat([evalTask]);
 
   UB.simple({
     id: 'ikm-lesen', title: 'iKM PLUS: Deutsch – Lesen', area: 'ikm', klassen: [3, 4], img: 'MiniHoS_Lesen_Buch-Stehend',
     merk: '<b>So liest du wie bei der iKM PLUS</b>: Lies zuerst die Überschrift und schau dir Bilder und Grafiken an. Lies den Text einmal ganz durch. Lies dann jede Frage genau und such die Stelle im Text. Bei „Kreuze an“ ist genau <b>eine</b> Antwort richtig. Bei Richtig-falsch-Tabellen kreuzt du in jeder Zeile an. Bei „Begründe“ schreibst du, <b>warum</b> – mit einer Stelle aus dem Text.',
-    pool: () => '<p>Übungsblätter im Stil der iKM PLUS (Basismodul Deutsch – Lesen). Jedes Blatt hat zwei Texte verschiedener Textsorten mit je 7 Aufgaben. Die Aufgaben decken die vier Kompetenzbereiche ab: SK1 Informationen auswählen und wiedergeben, SK2 Schlussfolgerungen ziehen, SK3 Den Text als Ganzes erfassen, SK4 Reflektieren und beurteilen (steht in der Lösung bei jeder Aufgabe).</p>' +
+    pool: () => '<p>Übungsblätter im Stil der iKM PLUS (Basismodul Deutsch – Lesen). Jedes Blatt hat zwei Texte verschiedener Textsorten mit je 7 Aufgaben. Die Aufgaben decken die vier Kompetenzbereiche ab: SK1 Informationen auswählen und wiedergeben, SK2 Schlussfolgerungen ziehen, SK3 Den Text als Ganzes erfassen, SK4 Reflektieren und beurteilen (steht in der Lösung bei jeder Aufgabe). Die letzte Seite der Lösung ordnet die Aufgaben den Bereichen zu und hat eine Klassenliste zum Eintragen der Punkte.</p>' +
       '<p>Formate wie bei der iKM PLUS: eine richtige Antwort aus vier (A–D), Richtig-falsch-Tabelle, offene Antwort, Umordnen und Zuordnen. Alle Texte sind eigens geschrieben; die Infografiken verwenden Beispieldaten und werden für jedes Blatt neu erzeugt.</p>' +
       '<ul><li><b>Stufe 1 (3. Klasse):</b> Sachtext + Infografik</li><li><b>Stufe 2 (3. Klasse):</b> Erzähltext + Infografik</li><li><b>Stufe 3 (4. Klasse):</b> Gedicht + Sachtext</li><li><b>Stufe 4 (4. Klasse):</b> Kurzgeschichte + mehrteilige Infografik</li></ul>' +
       '<p>Texte: ' + ['sach', 'erz', 'ged', 'sach3', 'kg'].map(k => '<i>' + D.filter(d => d.k === k).map(d => esc(d.t)).join(', ') + '</i>').join(' · ') + '</p>',

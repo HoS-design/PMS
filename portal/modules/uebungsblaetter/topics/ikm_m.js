@@ -795,12 +795,22 @@
     return { title: it.t, instr: '', body: '<div class="ikm-q">' + it.q + '</div>' + it.body,
       sol: '<div class="ikm-q">' + it.q + '</div>' + it.sol + (it.solx ? '<div class="ikm-model">' + sol(it.solx) + ' <span class="ikm-k">' + knotT(it) + '</span></div>' : '<div class="ikm-k">' + knotT(it) + '</div>'), newPage: it.newPage };
   } });
-  const tasks = Array.from({ length: N_ITEMS }, (_, k) => itemTask(k));
+  // Auswertung am Ende der Lösung: jede Aufgabe zählt einmal bei H und einmal bei I
+  const HL = { 1: 'Darstellen, Modellbilden', 2: 'Rechnen, Operieren', 3: 'Interpretieren', 4: 'Argumentieren, Begründen' };
+  const IL = { 1: 'Zahlen und Maße', 2: 'Variable, funktionale Abhängigkeiten', 3: 'Geometrische Figuren und Körper', 4: 'Statistische Darstellungen' };
+  const evalTask = { type: 'fn', fn: (rng, level) => {
+    const items = plan(rng, level), nums = (f) => items.map((it, n) => (f(it) ? String(n + 1) : null)).filter(Boolean);
+    const groups = [1, 2, 3, 4].map(k => ({ k: 'H' + k, name: HL[k], nums: nums(it => it.h === k) })).concat([1, 2, 3, 4].map(k => ({ k: 'I' + k, name: IL[k], nums: nums(it => it.i === k) })));
+    groups.forEach(g => { g.max = g.nums.length; });
+    return { plain: true, solOnly: true, newPage: true, body: '', sol: UB.ikmEval({ groups, split: 4, total: items.length, totalNote: '(jede Aufgabe zählt einmal bei H und einmal bei I)',
+      rule: 'Jede Aufgabe 1 Punkt. Richtig-falsch-Tabellen und Aufgaben mit mehreren Teilen: 1 Punkt nur, wenn alles stimmt. Begründungen: 1 Punkt, wenn Entscheidung und Begründung passen.' }) };
+  } };
+  const tasks = Array.from({ length: N_ITEMS }, (_, k) => itemTask(k)).concat([evalTask]);
 
   UB.simple({
     id: 'ikm-mathe', fach: 'mathe', title: 'iKM PLUS: Mathematik', area: 'ikm', klassen: [3, 4], img: 'MiniHoS_Mathe_Taschenrechner',
     merk: '<b>So arbeitest du wie bei der iKM PLUS</b>: Lies jede Aufgabe genau. Bei „Kreuze an“ ist genau <b>eine</b> Antwort richtig. Bei Richtig-falsch-Tabellen kreuzt du in <b>jeder</b> Zeile an. Bei „Begründe“ schreibst du in ganzen Sätzen, <b>warum</b> – eine Rechnung oder ein Beispiel hilft. Überspringe schwierige Aufgaben und komm später zurück.',
-    pool: () => '<p>Übungsblätter im Stil der iKM PLUS (Basismodul Mathematik). Jedes Blatt hat 10 Aufgaben. Jeder Handlungsbereich (H1 Darstellen/Modellbilden, H2 Rechnen/Operieren, H3 Interpretieren, H4 Argumentieren/Begründen) und jeder Inhaltsbereich (I1 Zahlen und Maße, I2 Variable/funktionale Abhängigkeiten, I3 Geometrie, I4 Statistik) kommt mindestens zweimal vor. Die Lösung nennt bei jeder Aufgabe den Knoten (z. B. „H3 · I4“).</p>' +
+    pool: () => '<p>Übungsblätter im Stil der iKM PLUS (Basismodul Mathematik). Jedes Blatt hat 10 Aufgaben. Jeder Handlungsbereich (H1 Darstellen/Modellbilden, H2 Rechnen/Operieren, H3 Interpretieren, H4 Argumentieren/Begründen) und jeder Inhaltsbereich (I1 Zahlen und Maße, I2 Variable/funktionale Abhängigkeiten, I3 Geometrie, I4 Statistik) kommt mindestens zweimal vor. Die Lösung nennt bei jeder Aufgabe den Knoten (z. B. „H3 · I4“); ihre letzte Seite ordnet die Aufgaben den Bereichen zu und hat eine Klassenliste zum Eintragen der Punkte.</p>' +
       '<p>Formate wie bei der iKM PLUS: eine richtige Antwort aus vier (A–D), Richtig-falsch-Tabelle mit vier Aussagen, Zahl eintragen, offene Antwort mit Begründung und eine Zeichenaufgabe im Koordinatensystem. Alle Aufgaben sind eigens erzeugt, es sind keine Originalaufgaben. Viele sind den veröffentlichten Musteraufgaben nachempfunden (gleiche Aufgabenart, eigene Zahlen und Zusammenhänge): passende Rechnungen zu einer Beschreibung auswählen, Fehler in einer Zeitrechnung oder Gleichung erklären, ein Rechenergebnis im Zusammenhang deuten, Dreieck aus drei Stäben, Punkte im Viereck, Winkel an der Uhr, parallele und normale Geraden, Diagramme zu einer Aussage, Mittelwert aus einer Tabelle, Kreis- oder Säulendiagramm.</p>' +
       '<ul><li><b>Stufe 1–2 (3. Klasse):</b> Anteile, Prozent, Brüche dividieren, negative Zahlen, Ergebnisse deuten, Terme, Formeln und Gleichungen, direkte Proportionalität, Koordinaten, Flächen und Volumen, Maßstab, Diagramme, Mittelwert und Median, relative Häufigkeit; Stufe 2 mit Pythagoras und schwierigeren Zahlen.</li>' +
       '<li><b>Stufe 3–4 (4. Klasse):</b> Zehnerpotenzen, Wachstum und Wertverlust, Prozent als Faktor, lineare Funktionen, Weg-Zeit-Diagramme, Tarife vergleichen, Formeln für Körper, Zylinder, Vergrößern, Pythagoras, Boxplots, irreführende Diagramme, Wahrscheinlichkeit.</li></ul>',

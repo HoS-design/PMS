@@ -434,3 +434,19 @@ svg.dia text { font-family: 'Atkinson Hyperlegible', Arial, sans-serif; }
 .ikm-ad.two .ikm-adr span:first-child { min-width: 0; }
 .ikm-adr { display: grid; grid-template-columns: 40mm 1fr; gap: 2mm; }
 .ikm-ad.two .ikm-adr { grid-template-columns: 1fr auto; }
+/* iKM PLUS: Auswertung nach Kompetenzbereichen (letzte Seite der Lösung) */
+.ikm-ev { font-size: 10pt; }
+.ikm-evmaps { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; }
+.ubt.ikm-evm { width: 100%; margin: 0.5mm 0 1mm; font-size: 9.5pt; }
+.ubt.ikm-evm td:nth-child(2) { white-space: nowrap; }
+.ubt.ikm-evm td:last-child, .ubt.ikm-evm th:last-child { text-align: center; width: 13mm; }
+.ikm-evtot { margin: 1mm 0 3mm; font-size: 10pt; }
+.ikm-evh { font-weight: 700; margin: 0 0 1mm; font-size: 10pt; }
+.ubt.ikm-evk { width: 100%; table-layout: fixed; font-size: 9pt; }
+.ubt.ikm-evk th, .ubt.ikm-evk td { height: 5.6mm; padding: 0 1mm; text-align: center; }
+.ubt.ikm-evk th { line-height: 1.15; padding: 0.8mm 0.5mm; }
+.ubt.ikm-evk th small { display: block; font-weight: 400; color: #666; }
+.ubt.ikm-evk th:first-child { width: 8mm; }
+.ubt.ikm-evk th:nth-child(2) { width: 42mm; }
+.ubt.ikm-evk td:nth-child(2) { text-align: left; }
+.ikm-evs td { font-weight: 700; background: #f4f4f4; }
