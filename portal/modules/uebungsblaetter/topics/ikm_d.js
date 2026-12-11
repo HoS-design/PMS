@@ -336,7 +336,56 @@
         mc(rng, 'Welche Aussage beschreibt den Inhalt der ganzen Infografik am besten?', ['Sie zeigt, wie Jugendliche ihre Freizeit verbringen und wie zufrieden sie damit sind.', 'Sie zeigt, dass Jugendliche zu viel am Handy sind.', 'Sie vergleicht die Schulnoten von Stadt und Land.', 'Sie wirbt für den Sportverein.']),
         open('Ein Artikel behauptet: „Jugendliche auf dem Land sind sportlicher.“ Was sagt Teil A dazu? Begründe.', (diffS < 0 ? 'Teil A passt dazu: Auf dem Land ' + g2[1] + ' Stunden Sport pro Woche, in der Stadt ' + g1[1] + '.' : diffS > 0 ? 'Teil A widerspricht: In der Stadt ' + g1[1] + ' Stunden Sport pro Woche, auf dem Land nur ' + g2[1] + '.' : 'Teil A zeigt keinen Unterschied: Stadt und Land je ' + g1[1] + ' Stunden Sport.') + ' „Sportlicher“ heißt aber mehr als Stunden – das zeigt die Grafik nicht.', 3),
         open('Wäre ein Säulendiagramm für Teil A besser als die Tabelle? Begründe deine Meinung.', 'Beide Meinungen sind möglich: Ein Säulendiagramm zeigt Unterschiede zwischen Stadt und Land auf einen Blick; die Tabelle zeigt die genauen Zahlen. Die Begründung muss sich auf die Darstellung beziehen.', 2)
-      ], sk: [1, 2, 3, 2, 3, 4, 4] }; } }
+      ], sk: [1, 2, 3, 2, 3, 4, 4] }; } },
+    { t: 'Nachrichten und Jugendliche', g: (rng) => {
+      const srcs = ['Social Media', 'Fernsehen', 'Familie', 'Zeitung'];
+      const use = [R(rng, 55, 75), R(rng, 35, 50), R(rng, 30, 45), R(rng, 15, 30)], trust = [R(rng, 15, 30), R(rng, 45, 60), R(rng, 55, 75), R(rng, 55, 70)];
+      const chk = pct(rng, 3, 15, 5);
+      const fig = '<div class="ikm-info"><div class="ikm-ih">Wie sich 13- bis 15-Jährige über Nachrichten informieren (Beispieldaten)</div><div class="ikm-row">' +
+        panel('A', 'Woher bekommst du Nachrichten? (Prozent)', bars({ cats: srcs, vals: use, max: 80, step: 20, unit: 'Prozent', labels: true, lu: ' %', w: 82 })) +
+        panel('B', 'Prüfst du, ob eine Nachricht stimmt?', pie(['immer', 'manchmal', 'nie'], chk, ['#c62828', '#ef9a9a', '#b0bec5'], 82)) + '</div><div class="ikm-row">' +
+        panel('C', 'Dieser Quelle vertraue ich (Prozent)', table(['Quelle', 'Prozent'], srcs.map((q, i) => [q, trust[i] + ' %']), 'ikm-small ikm-it')) + '</div><div class="ikm-src">Quelle: Jugendbefragung (Beispieldaten, bei Teil A und C waren mehrere Antworten möglich)</div></div>';
+      return { fig, items: [
+        mc(rng, 'Wie viel Prozent der Jugendlichen bekommen Nachrichten aus dem Fernsehen?', [use[1] + ' %', use[0] + ' %', trust[1] + ' %', use[2] + ' %']),
+        tf('Kreuze bei jeder Aussage an, ob sie zur Grafik passt (richtig) oder nicht (falsch).', rfPick(rng, [
+          ['Die meisten Jugendlichen bekommen Nachrichten über Social Media.', true, 'm'], ['Die meisten Jugendlichen bekommen Nachrichten aus der Zeitung.', false, 'm'],
+          ['Der Familie vertrauen mehr Jugendliche als Social Media.', true, 'f'],
+          ['Mehr als die Hälfte prüft Nachrichten nie.', chk[2] > 50, 'n'],
+          ['Die Prozentzahlen in Teil A ergeben zusammen genau 100 %.', false, 's'],
+          [use[3] + ' % bekommen Nachrichten aus der Zeitung.', true, 'z'], [(use[3] + 10) + ' % bekommen Nachrichten aus der Zeitung.', false, 'z']
+        ], 4)),
+        mc(rng, 'Wie viel Prozent prüfen eine Nachricht nur manchmal oder nie?', [(chk[1] + chk[2]) + ' %', chk[1] + ' %', chk[2] + ' %', chk[0] + ' %']),
+        mc(rng, 'Was fällt auf, wenn man Teil A und Teil C vergleicht?', ['Der Quelle, die am meisten genutzt wird, vertrauen am wenigsten Jugendliche.', 'Jugendliche vertrauen Social Media am meisten.', 'Die Zeitung wird am häufigsten genutzt.', 'Alle Quellen werden gleich oft genutzt.']),
+        mc(rng, 'Welche Funktion hat die Infografik vor allem?', ['Sie informiert, woher Jugendliche Nachrichten bekommen und wie sehr sie ihnen vertrauen.', 'Sie wirbt für eine Zeitung.', 'Sie erklärt, wie man ein Video dreht.', 'Sie erzählt die Geschichte einer Journalistin.']),
+        open('Jemand behauptet: „Jugendliche glauben alles, was sie auf Social Media sehen.“ Passt das zur Grafik? Begründe mit Teil B oder Teil C.',
+          'Eher nicht: Laut Teil C vertrauen nur ' + trust[0] + ' % Social Media, und laut Teil B prüfen ' + (chk[0] + chk[1]) + ' % eine Nachricht immer oder manchmal. Was jede und jeder Einzelne tut, zeigt die Grafik aber nicht.', 3),
+        open('In der Grafik steht nicht, wie viele Jugendliche befragt wurden. Warum wäre diese Angabe wichtig? Begründe.', 'Wenn nur wenige Jugendliche befragt wurden, sagen die Prozentzahlen wenig aus – ein paar Antworten verändern dann viel. Bei sehr vielen Befragten kann man den Ergebnissen eher vertrauen.', 2)
+      ], sk: [1, 2, 1, 2, 3, 4, 4] }; } },
+    { t: 'Hitze in der Stadt', g: (rng) => {
+      const dec = ['1970er', '1990er', '2010er', '2020er'], h = [R(rng, 2, 5), R(rng, 6, 9), R(rng, 12, 17), R(rng, 19, 26)];
+      const mon = ['Juni', 'Juli', 'August', 'Sept.'], st = [R(rng, 19, 21), R(rng, 22, 24), R(rng, 21, 23), R(rng, 15, 17)], dd = st.map(() => R(rng, 1, 3)), um = st.map((x, i) => x - dd[i]);
+      const surf = [['Asphalt', R(rng, 48, 55)], ['Rasen', R(rng, 30, 35)], ['Schatten unter Bäumen', R(rng, 25, 28)]];
+      const fig = '<div class="ikm-info"><div class="ikm-ih">Hitze in einer Stadt (Beispieldaten)</div><div class="ikm-row">' +
+        panel('A', 'Hitzetage über 30 °C (Durchschnitt pro Jahr)', bars({ cats: dec, vals: h, max: 30, step: 10, unit: 'Tage pro Jahr', labels: true })) +
+        panel('B', 'Mittlere Temperatur im Sommer 2025', linechart({ xs: mon, series: [{ t: 'Stadt', v: st, c: '#c62828' }, { t: 'Umland', v: um, c: '#8d6e63', d: '1.6 1' }], max: 30, step: 5, unit: '°C' })) + '</div><div class="ikm-row">' +
+        panel('C', 'Temperatur verschiedener Oberflächen an einem Hitzetag', table(['Oberfläche', 'Temperatur'], surf.map(x => [x[0], x[1] + ' °C']), 'ikm-small ikm-it')) + '</div><div class="ikm-src">Quelle: Messungen einer Wetterstation (Beispieldaten)</div></div>';
+      const dAll = h[3] - h[0], dJul = dd[1], dSurf = surf[0][1] - surf[2][1];
+      return { fig, items: [
+        mc(rng, 'Wie viele Hitzetage gab es in den 2010er-Jahren durchschnittlich pro Jahr?', [h[2] + ' Tage', h[1] + ' Tage', h[3] + ' Tage', (h[2] + 5) + ' Tage']),
+        tf('Kreuze bei jeder Aussage an, ob sie zur Grafik passt (richtig) oder nicht (falsch).', rfPick(rng, [
+          ['Die Zahl der Hitzetage ist in jedem Zeitraum gestiegen.', true, 'st'],
+          ['Seit den 1970er-Jahren gibt es pro Jahr ' + dAll + ' Hitzetage mehr.', true, 'd'], ['Seit den 1970er-Jahren gibt es pro Jahr ' + (dAll + 5) + ' Hitzetage mehr.', false, 'd'],
+          ['Im Juli ist es in der Stadt kühler als im Umland.', false, 'j'],
+          ['Im September ist es in der Stadt wärmer als im August.', false, 'se'],
+          ['Asphalt wird an einem Hitzetag heißer als Rasen.', true, 'a']
+        ], 4)),
+        mc(rng, 'Um wie viel Grad ist es im Juli in der Stadt wärmer als im Umland?', [dJul + ' °C', (dJul + 2) + ' °C', st[1] + ' °C', um[1] + ' °C']),
+        mc(rng, 'Was kann man aus Teil B und Teil C zusammen schließen?', ['Viel Asphalt und wenig Schatten machen die Stadt wärmer.', 'Im Umland gibt es mehr Hitzetage als in der Stadt.', 'Bäume machen die Stadt wärmer.', 'Im September ist es in der Stadt am heißesten.']),
+        mc(rng, 'Wie ist die Infografik aufgebaut?', ['Drei Teile: Hitzetage, Stadt und Umland, Oberflächen', 'Ein einziges großes Diagramm', 'Ein Text mit einem Foto', 'Eine Landkarte mit Zahlen']),
+        open('Die Stadt überlegt, einen Parkplatz in einen Park mit Bäumen umzubauen. Welche Teile der Grafik sprechen dafür? Begründe.',
+          'Vor allem Teil C: Im Schatten unter Bäumen ist es ' + dSurf + ' °C kühler als auf Asphalt. Teil A zeigt, dass es immer mehr Hitzetage gibt, und Teil B, dass die Stadt wärmer ist als das Umland.', 3),
+        open('Teil A zeigt Durchschnittswerte für Jahrzehnte. Warum ist das sinnvoller als die Zahl eines einzigen Jahres? Begründe.', 'Ein einzelnes Jahr kann zufällig besonders heiß oder kühl sein. Der Durchschnitt über viele Jahre zeigt die Entwicklung verlässlicher.', 2)
+      ], sk: [1, 2, 1, 2, 3, 4, 4] }; } }
   ];
   const infoOf = (rng, list, key) => { const th = rng.fresh(list, 1, x => key + x.t)[0]; return Object.assign({ t: th.t, src: 'Infografik' }, th.g(rng)); };
 
@@ -352,7 +401,7 @@
       (model ? 5.9 * Math.ceil(strip(model).length / 100) : 0) + (sk ? 4 : 0) + 1;
   }
   const INFO_H = { 'So kommen wir zur Schule': 86, 'Wofür wir Zeit am Bildschirm verwenden': 86, 'Müll an unserer Schule': 86, 'Wie lange schlafen wir?': 86, 'Wasser im Haushalt': 85, 'Lesen in der Freizeit': 120,
-    'Radfahren in der Stadt': 114, 'Lebensmittel im Müll': 126, 'Strom aus der Sonne': 144, 'Freizeit von Jugendlichen': 142 };
+    'Radfahren in der Stadt': 114, 'Lebensmittel im Müll': 126, 'Strom aus der Sonne': 144, 'Freizeit von Jugendlichen': 142, 'Nachrichten und Jugendliche': 133, 'Hitze in der Stadt': 128 };
   function estText(x) {
     if (x.fig) return (INFO_H[x.t] || 140) + 2;
     if (x.v) return 0.6 + 6.63 * x.v.reduce((a, st) => a + st.length, 0) + 1.7 * x.v.length + 2;
