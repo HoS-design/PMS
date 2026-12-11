@@ -112,7 +112,8 @@
     const blattLabel = b.variant ? 'Zusatzblatt ' + b.variant : 'Blatt ' + b.blatt;
     if (state.format !== 'blatt') return UB.cards.build(t, { format: state.format, level: state.level, klasse: state.klasse, fach: fachOf(t), seed: seedText(b), solution, code, meta: (b.variant ? 'Zusatzset ' + b.variant : 'Set ' + b.blatt) });
     const rng = UB.makeRng(seedText(b));
-    const tasks = t.build(state.level, rng);
+    // solOnly: Baustein nur in der Lösung (z. B. Hörtexte zum Vorlesen)
+    const tasks = t.build(state.level, rng).filter(x => solution || !x.solOnly);
     const img = solution ? 'MiniHoS_Lob_Pokal' : t.img;
     // Aufgaben mit newPage beginnen eine neue A4-Seite (z. B. Lesetext auf Seite 1, Fragen auf Seite 2)
     const pages = [[]];
@@ -308,7 +309,47 @@
     state.format = b.dataset.format; render();
   }));
   $('variantBtn').addEventListener('click', () => { state.variant = String(6 * (16667 + Math.floor(Math.random() * 149990))); state.blatt = 0; state.view = 'blatt'; render(); });
-  window.addEventListener('hashchange', () => { readHash(); render(); });
+  window.addEventListener('hashchange', () => { ttsStop(); readHash(); render(); });
+
+  // ------------------------------------------------------------------
+  // Hörtexte (iKM PLUS Englisch): Vorlesen mit der Sprachausgabe des Browsers, jeder Text läuft zweimal.
+  // data-say = [[Stimme, Text], …]; Stimmen: W Frau, M Mann, G Mädchen, B Bub, N Sprecher/in
+  // ------------------------------------------------------------------
+  const TTS = { btn: null, timer: null };
+  function ttsStop() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    clearTimeout(TTS.timer);
+    if (TTS.btn) { TTS.btn.classList.remove('on'); TTS.btn.querySelector('.ikm-pl').textContent = TTS.btn.dataset.label; }
+    TTS.btn = null;
+  }
+  function ttsVoices() {
+    const all = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^en[-_]/i.test(v.lang));
+    const gb = all.filter(v => /GB/i.test(v.lang)), pool = gb.length >= 2 ? gb : all;
+    const fem = pool.filter(v => /female|woman|libby|sonia|hazel|susan|serena|kate|karen|samantha|zira|aria|jenny|emma|amy|fiona|moira|tessa|maisie/i.test(v.name));
+    const male = pool.filter(v => !fem.includes(v) && /male|ryan|george|daniel|david|guy|mark|arthur|oliver|thomas|james|alex|fred|rishi/i.test(v.name));
+    return { f: fem[0] || pool[0], g: fem[1] || fem[0] || pool[0], m: male[0] || pool[1] || pool[0], b: male[1] || male[0] || pool[0], n: pool[0] };
+  }
+  const VOICE = { W: ['f', 1.0], G: ['g', 1.25], M: ['m', 0.95], B: ['b', 1.2], N: ['n', 1.0] };
+  function ttsPlay(btn) {
+    const lines = JSON.parse(btn.dataset.say), V = ttsVoices(); let round = 0;
+    TTS.btn = btn; btn.classList.add('on');
+    const lab = btn.querySelector('.ikm-pl'); btn.dataset.label = btn.dataset.label || lab.textContent; lab.textContent = 'Stopp';
+    const run = () => lines.forEach((l, i) => {
+      const u = new SpeechSynthesisUtterance(l[1]), t = VOICE[l[0]] || VOICE.N;
+      u.lang = 'en-GB'; if (V[t[0]]) u.voice = V[t[0]]; u.pitch = t[1]; u.rate = 0.9;
+      if (i === lines.length - 1) u.onend = () => { if (TTS.btn !== btn) return; if (++round < 2) TTS.timer = setTimeout(run, 3000); else ttsStop(); };
+      speechSynthesis.speak(u);
+    });
+    run();
+  }
+  if (window.speechSynthesis) speechSynthesis.getVoices();
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.ikm-play');
+    if (!b) return;
+    e.preventDefault();
+    if (!window.speechSynthesis) { setMsg('Dieser Browser kann keine Texte vorlesen. Bitte den Hörtext aus der Lösung vorlesen.', 'warn'); return; }
+    const again = TTS.btn === b; ttsStop(); if (!again) ttsPlay(b);
+  });
 
   readHash();
   render();
