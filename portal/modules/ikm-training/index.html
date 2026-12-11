@@ -59,7 +59,7 @@
     .st-head h2 { margin: 0 0 2px; font-size: 1.35rem; }
     .st-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
     .st-row > .hos-label { min-width: 110px; }
-    .fach-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 1; }
+    .fach-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; flex: 1; }
     .fach { text-align: left; border: 2px solid var(--hos-line); background: #fff; border-radius: 14px; padding: 8px 12px; cursor: pointer; display: flex; gap: 10px; align-items: center; font: inherit; }
     .fach img { width: 48px; height: 48px; object-fit: contain; }
     .fach b { display: block; font-size: 1rem; }
@@ -122,12 +122,13 @@
   <script src="/portal/modules/uebungsblaetter/topics/ikm_d_data1.js?v=20261211d"></script>
   <script src="/portal/modules/uebungsblaetter/topics/ikm_d_data2.js?v=20261211d"></script>
   <script src="/portal/modules/uebungsblaetter/topics/ikm_d.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/topics/ikm_sb.js?v=20261211d"></script>
   <script src="/portal/modules/uebungsblaetter/topics/ikm_e_data1.js?v=20261211d"></script>
   <script src="/portal/modules/uebungsblaetter/topics/ikm_e_data2.js?v=20261211d"></script>
   <script src="/portal/modules/uebungsblaetter/topics/ikm_e.js?v=20261211d"></script>
   <script src="/portal/modules/uebungsblaetter/tts.js?v=20261211d"></script>
   <script>
-  /* iKM PLUS Training: dieselben Aufgaben wie im Übungsblatt-Generator (Themen ikm-lesen, ikm-mathe, ikm-englisch),
+  /* iKM PLUS Training: dieselben Aufgaben wie im Übungsblatt-Generator (Themen ikm-lesen, ikm-sprache, ikm-mathe, ikm-englisch),
      hier am Bildschirm wie bei der Testung: eine Aufgabe pro Seite, am Ende Punkte je Kompetenzbereich.
      Die richtigen Antworten werden aus der Lösung des Generators gelesen (gleicher Aufbau wie die Aufgabe).
      Offene Antworten prüfen die SuS am Ende selbst mit der Musterlösung. */
@@ -141,17 +142,19 @@
 
     const FACH = {
       deutsch: { id: 'ikm-lesen', name: 'Deutsch – Lesen', short: 'Deutsch', body: 'subject-deutsch', badge: 'is-deutsch', img: 'Lesen_Buch-Stehend', info: 'Zwei Texte mit 14 Aufgaben' },
+      sprache: { id: 'ikm-sprache', name: 'Deutsch – Sprachbewusstsein', short: 'Deutsch', body: 'subject-deutsch', badge: 'is-deutsch', img: 'Korrigieren_Rotstift', info: '12 Aufgaben zu Satz, Wort und Schreibung' },
       mathe: { id: 'ikm-mathe', name: 'Mathematik', short: 'Mathe', body: 'subject-mathe', badge: 'is-mathe', img: 'Mathe_Taschenrechner', info: '10 Aufgaben aus allen Bereichen' },
       englisch: { id: 'ikm-englisch', name: 'Englisch – Listening und Reading', short: 'Englisch', body: 'subject-englisch', badge: 'is-english', img: 'Lesen_Buch-Sitzend', info: '7 Aufgaben mit 21 Punkten, mit Hörtexten' }
     };
     const AREA = {
       SK1: 'Informationen entnehmen', SK2: 'Schlussfolgerungen ziehen', SK3: 'Den Text als Ganzes erfassen', SK4: 'Reflektieren und beurteilen',
+      KF1: 'Text- und Satzstrukturen', KF2: 'Wortarten und Wortstrukturen', KF3: 'Wortschatz und Ausdrucksmittel', KF4: 'Rechtschreibbewusstsein',
       H1: 'Darstellen, Modellbilden', H2: 'Rechnen, Operieren', H3: 'Interpretieren', H4: 'Argumentieren, Begründen',
       I1: 'Zahlen und Maße', I2: 'Variable, funktionale Abhängigkeiten', I3: 'Geometrische Figuren und Körper', I4: 'Statistische Darstellungen',
       'L Gist': 'Listening: Worum geht es?', 'L Main': 'Listening: Hauptaussagen', 'L Spec': 'Listening: Einzelinformationen',
       'R Gist': 'Reading: Worum geht es?', 'R Main': 'Reading: Hauptaussagen', 'R Spec': 'Reading: Einzelinformationen'
     };
-    const ORDER = { deutsch: ['SK1', 'SK2', 'SK3', 'SK4'], mathe: ['H1', 'H2', 'H3', 'H4', 'I1', 'I2', 'I3', 'I4'], englisch: ['L Gist', 'L Main', 'L Spec', 'R Gist', 'R Main', 'R Spec'] };
+    const ORDER = { deutsch: ['SK1', 'SK2', 'SK3', 'SK4'], sprache: ['KF1', 'KF2', 'KF3', 'KF4'], mathe: ['H1', 'H2', 'H3', 'H4', 'I1', 'I2', 'I3', 'I4'], englisch: ['L Gist', 'L Main', 'L Spec', 'R Gist', 'R Main', 'R Spec'] };
     const LV = { 3: [[1, 'Stufe 1 (leicht)'], [2, 'Stufe 2 (mittel)']], 4: [[3, 'Stufe 3 (schwer)'], [4, 'Stufe 4 (Profi)']] };
     const LVN = { 1: 'Stufe 1', 2: 'Stufe 2', 3: 'Stufe 3', 4: 'Stufe 4' };
 
@@ -223,6 +226,7 @@
       const k = solEl ? solEl.querySelectorAll('.ikm-k') : [];
       const t = k.length ? k[k.length - 1].textContent : '';
       if (W.fach === 'deutsch') { const m = t.match(/SK(\d)/); return m ? ['SK' + m[1]] : []; }
+      if (W.fach === 'sprache') { const m = t.match(/KF(\d)/); return m ? ['KF' + m[1]] : []; }
       if (W.fach === 'mathe') return [(t.match(/H(\d)/) || [])[0], (t.match(/I(\d)/) || [])[0]].filter(Boolean);
       return [(/Listening/.test(t) ? 'L ' : 'R ') + (/Gist/.test(t) ? 'Gist' : /Main/.test(t) ? 'Main' : 'Spec')];
     }
