@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iKM PLUS Training • HoS</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/app-layout.css">
+  <link rel="stylesheet" href="/portal/modules/uebungsblaetter/sheet.css?v=20261211d">
+  <style>
+    .hos-stage.two { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .hos-stage.one { grid-template-columns: minmax(0, 1fr); }
+    .hos-stage.one > .ix-left { display: none; }
+    .hos-step.bad:not(.current) { background: var(--hos-bad-soft); border-color: var(--hos-bad-line); color: var(--hos-bad); }
+    .hos-step.part:not(.current) { background: var(--hos-warn-soft); border-color: var(--hos-warn-line); color: var(--hos-warn); }
+    .hos-steps .hos-step { padding: 4px 9px; font-size: .86rem; min-width: 32px; }
+
+    /* Aufgaben aus dem Übungsblatt-Generator am Bildschirm */
+    .ikmx { --red: var(--subject); --solc: var(--hos-good); font-size: 15px; color: var(--hos-ink); }
+    .ikmx .task { margin: 0; }
+    .ikmx .task h3 { font-size: 1.08rem; margin-bottom: 4px; }
+    .ikmx .task .instr { font-size: .95rem; margin-bottom: 8px; }
+    .ikmx .story, .ikmx .ikm-infobox, .ikmx .ikm-info { margin-top: 0; }
+    .ikmx svg.mfig { max-width: 100%; height: auto; }
+    .ikmx .ikm-opts { font-size: 15px; gap: 6px 14px; }
+    .ix-task[hidden] { display: none; }
+    .hos-stage.one .ix-task { max-width: 960px; }
+    .ikmx .ikm-opts.w1 { grid-template-columns: 1fr 1fr; }
+    .ix-txt.ix-one { max-width: 460px; }
+    .ix-hint { font-size: .85rem; color: var(--hos-muted); margin: 6px 0 0; }
+
+    .ix-opt { cursor: pointer; border-radius: 8px; padding: 3px 6px; margin: -3px -6px; border: 2px solid transparent; }
+    .ix-opt:hover { background: #f5f5f4; }
+    .ix-opt.sel { background: var(--subject-soft); border-color: var(--subject-line); }
+    .ikmx .cbox { width: 18px; height: 18px; border-radius: 4px; border-width: 2px; position: relative; flex: none; }
+    .ikmx .cbox.sel { background: var(--subject); border-color: var(--subject); }
+    .ikmx .cbox.sel::after { content: "\2715"; position: absolute; inset: 0; color: #fff; font-size: 13px; line-height: 15px; text-align: center; font-weight: 900; }
+    .ikmx td.ix-opt { margin: 0; padding: 4px 8px; text-align: center; }
+    .ikmx td.ix-opt.sel { background: var(--subject-soft); }
+    .ix-in { font: inherit; font-weight: 700; padding: 3px 8px; border: 2px solid var(--hos-line); border-radius: 8px; min-width: 70px; text-align: center; }
+    .ix-sel { font: inherit; font-weight: 800; padding: 3px 6px; border: 2px solid var(--hos-line); border-radius: 8px; }
+    .ix-txt { width: 100%; font: inherit; padding: 8px 10px; border: 2px solid var(--hos-line); border-radius: 10px; resize: vertical; margin: 4px 0 8px; }
+    .ix-in:focus, .ix-sel:focus, .ix-txt:focus { outline: 3px solid var(--subject-line); border-color: var(--subject); }
+
+    /* Nachschau */
+    .ix-ok { border-color: var(--hos-good) !important; background: var(--hos-good-soft) !important; }
+    .ix-no { border-color: #dc2626 !important; background: var(--hos-bad-soft) !important; }
+    .ix-should { border: 2px dashed var(--hos-good) !important; }
+    .ix-corr { color: var(--hos-good); font-weight: 800; margin-left: 4px; white-space: nowrap; }
+    .locked .ix-opt, .locked .ix-in, .locked .ix-sel, .locked .ix-txt { pointer-events: none; }
+    .ix-solbox { margin-top: 12px; border: 1px solid var(--hos-good-line); background: #f6fdf8; border-radius: 12px; padding: 8px 12px; }
+    .ix-solbox > b { color: var(--hos-good); }
+    .ix-solbox .ikm-q { display: none; }
+
+    /* Start */
+    .st-head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+    .st-head img { width: 84px; height: 84px; object-fit: contain; }
+    .st-head h2 { margin: 0 0 2px; font-size: 1.35rem; }
+    .st-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+    .st-row > .hos-label { min-width: 110px; }
+    .fach-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 1; }
+    .fach { text-align: left; border: 2px solid var(--hos-line); background: #fff; border-radius: 14px; padding: 8px 12px; cursor: pointer; display: flex; gap: 10px; align-items: center; font: inherit; }
+    .fach img { width: 48px; height: 48px; object-fit: contain; }
+    .fach b { display: block; font-size: 1rem; }
+    .fach span { font-size: .84rem; color: var(--hos-muted); }
+    .fach.active { border-color: var(--subject); background: var(--subject-soft); }
+    .small { font-size: .84rem; }
+
+    /* Ergebnis */
+    .res-head { display: flex; gap: 14px; align-items: center; }
+    .res-head img { width: 96px; height: 96px; object-fit: contain; }
+    .res-big { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+    .area-t { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .93rem; }
+    .area-t td { padding: 5px 6px; border-bottom: 1px solid var(--hos-line); vertical-align: middle; }
+    .area-t td.k { font-weight: 800; white-space: nowrap; width: 1%; }
+    .area-t td.r { text-align: right; font-weight: 800; white-space: nowrap; width: 1%; }
+    .bar { height: 10px; border-radius: 99px; background: #eceae8; overflow: hidden; min-width: 90px; }
+    .bar > span { display: block; height: 100%; border-radius: 99px; }
+    .bar .ok { background: #16a34a; } .bar .mid { background: #f59e0b; } .bar .no { background: #dc2626; }
+    .res-act { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .sc { border: 1px solid var(--hos-line); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; }
+    .sc.done-1 { border-color: var(--hos-good-line); background: #f6fdf8; }
+    .sc.done-0 { border-color: var(--hos-bad-line); background: #fffafa; }
+    .sc-q { font-size: .9rem; color: var(--hos-muted); }
+    .sc-a, .sc-m { margin-top: 4px; }
+    .sc-a b, .sc-m b { display: inline-block; min-width: 118px; color: var(--hos-muted); font-size: .85rem; }
+    .sc-m span { color: var(--hos-good); font-weight: 700; }
+    .sc-b { display: flex; gap: 6px; margin-top: 6px; }
+    .sc-b .on1 { background: var(--hos-good); border-color: var(--hos-good); color: #fff; }
+    .sc-b .on0 { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .it-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .it-list button { min-width: 44px; }
+  </style>
+</head>
+<body class="hos-app subject-deutsch">
+  <header class="app-header">
+    <div class="brand-row">
+      <img src="/chatisthisreal.png" alt="Logo" class="logo-img" onerror="this.style.display='none'">
+      <div class="brand-title">
+        <div class="badge-main is-deutsch" id="badge">Deutsch</div>
+        <h1>iKM PLUS Training</h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="/index.html" class="header-link">Startseite</a>
+    </div>
+  </header>
+
+  <main class="hos-main">
+    <div class="hos-topbar" id="top"></div>
+    <div class="hos-stage one" id="stage"></div>
+    <div class="hos-bottombar" id="bottom"></div>
+  </main>
+
+  <script src="/js/hos-results.js"></script>
+  <script src="/portal/modules/uebungsblaetter/engine.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/kit.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/mkit.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/topics/ikm_kit.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/topics/ikm_m.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/topics/ikm_d_data1.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/topics/ikm_d_data2.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/topics/ikm_d.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/topics/ikm_e_data1.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/topics/ikm_e_data2.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/topics/ikm_e.js?v=20261211d"></script>
+  <script src="/portal/modules/uebungsblaetter/tts.js?v=20261211d"></script>
+  <script>
+  /* iKM PLUS Training: dieselben Aufgaben wie im Übungsblatt-Generator (Themen ikm-lesen, ikm-mathe, ikm-englisch),
+     hier am Bildschirm wie bei der Testung: eine Aufgabe pro Seite, am Ende Punkte je Kompetenzbereich.
+     Die richtigen Antworten werden aus der Lösung des Generators gelesen (gleicher Aufbau wie die Aufgabe).
+     Offene Antworten prüfen die SuS am Ende selbst mit der Musterlösung. */
+  (function () {
+    'use strict';
+    const R = HoSResults.init({ app: 'ikm-training', title: 'iKM PLUS Training' });
+    const MINI = (n) => '/assets/minihos/MiniHoS_' + n + '.webp?v=2';
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+    const top = $('#top'), stage = $('#stage'), bottom = $('#bottom');
+
+    const FACH = {
+      deutsch: { id: 'ikm-lesen', name: 'Deutsch – Lesen', short: 'Deutsch', body: 'subject-deutsch', badge: 'is-deutsch', img: 'Lesen_Buch-Stehend', info: 'Zwei Texte mit 14 Aufgaben' },
+      mathe: { id: 'ikm-mathe', name: 'Mathematik', short: 'Mathe', body: 'subject-mathe', badge: 'is-mathe', img: 'Mathe_Taschenrechner', info: '10 Aufgaben aus allen Bereichen' },
+      englisch: { id: 'ikm-englisch', name: 'Englisch – Listening und Reading', short: 'Englisch', body: 'subject-englisch', badge: 'is-english', img: 'Lesen_Buch-Sitzend', info: '7 Aufgaben mit 21 Punkten, mit Hörtexten' }
+    };
+    const AREA = {
+      SK1: 'Informationen entnehmen', SK2: 'Schlussfolgerungen ziehen', SK3: 'Den Text als Ganzes erfassen', SK4: 'Reflektieren und beurteilen',
+      H1: 'Darstellen, Modellbilden', H2: 'Rechnen, Operieren', H3: 'Interpretieren', H4: 'Argumentieren, Begründen',
+      I1: 'Zahlen und Maße', I2: 'Variable, funktionale Abhängigkeiten', I3: 'Geometrische Figuren und Körper', I4: 'Statistische Darstellungen',
+      'L Gist': 'Listening: Worum geht es?', 'L Main': 'Listening: Hauptaussagen', 'L Spec': 'Listening: Einzelinformationen',
+      'R Gist': 'Reading: Worum geht es?', 'R Main': 'Reading: Hauptaussagen', 'R Spec': 'Reading: Einzelinformationen'
+    };
+    const ORDER = { deutsch: ['SK1', 'SK2', 'SK3', 'SK4'], mathe: ['H1', 'H2', 'H3', 'H4', 'I1', 'I2', 'I3', 'I4'], englisch: ['L Gist', 'L Main', 'L Spec', 'R Gist', 'R Main', 'R Spec'] };
+    const LV = { 3: [[1, 'Stufe 1 (leicht)'], [2, 'Stufe 2 (mittel)']], 4: [[3, 'Stufe 3 (schwer)'], [4, 'Stufe 4 (Profi)']] };
+    const LVN = { 1: 'Stufe 1', 2: 'Stufe 2', 3: 'Stufe 3', 4: 'Stufe 4' };
+
+    let W = Object.assign({ fach: 'deutsch', kl: 3, level: 1, set: 1 }, R.load('wahl', {}));
+    if (!FACH[W.fach]) W.fach = 'deutsch';
+    if (!LV[W.kl]) W.kl = 3;
+    if (!LV[W.kl].some(x => x[0] === W.level)) W.level = LV[W.kl][0][0];
+    const hf = location.hash.slice(1); if (FACH[hf]) W.fach = hf;   // z. B. #mathe von der Startseite
+    let T = null;     // laufender Test
+    let timer = null;
+
+    function setSubject(f) {
+      document.body.className = 'hos-app ' + FACH[f].body;
+      const b = $('#badge'); b.className = 'badge-main ' + FACH[f].badge; b.textContent = FACH[f].short;
+    }
+    const seg = (k, opts, cur) => '<div class="hos-seg">' + opts.map(o => '<button type="button" data-k="' + k + '" data-v="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' class="active"' : '') + '>' + esc(o[1]) + '</button>').join('') + '</div>';
+
+    // ------------------------------------------------------------ Start
+    function viewStart() {
+      stopTimer(); UBTTS.stop(); T = null;
+      setSubject(W.fach);
+      top.innerHTML = '<span class="hos-pill"><b>iKM PLUS</b>&nbsp;üben wie bei der Testung</span><span class="hos-spacer"></span><span class="hos-muted small">Deine Ergebnisse speicherst du am Ende mit einem Klick.</span>';
+      stage.className = 'hos-stage one';
+      const cards = Object.keys(FACH).map(f => '<button type="button" class="fach' + (f === W.fach ? ' active' : '') + '" data-k="fach" data-v="' + f + '"><img src="' + MINI(FACH[f].img) + '" alt=""><span><b>' + esc(FACH[f].name) + '</b><span>' + esc(FACH[f].info) + '</span></span></button>').join('');
+      stage.innerHTML = '<section class="hos-panel scroll">' +
+        '<div class="st-head"><img src="' + MINI('Geste_Willkommen') + '" alt=""><div><h2>Was möchtest du üben?</h2>' +
+        '<div class="hos-muted">Du bearbeitest eine Aufgabe nach der anderen, wie bei der iKM PLUS am Computer. Mit „Abgeben“ bekommst du deine Punkte für jeden Bereich und siehst die richtigen Lösungen.</div></div></div>' +
+        '<div class="st-row"><span class="hos-label">Fach</span><div class="fach-cards">' + cards + '</div></div>' +
+        '<div class="st-row"><span class="hos-label">Klasse</span>' + seg('kl', [[3, '3. Klasse'], [4, '4. Klasse']], W.kl) + '</div>' +
+        '<div class="st-row"><span class="hos-label">Stufe</span>' + seg('level', LV[W.kl], W.level) + '</div>' +
+        '<div class="st-row"><span class="hos-label">Aufgabenset</span>' + seg('set', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], ['neu', 'neu gemischt']], W.set) +
+        '<span class="hos-muted small">Set 1–6 hat dieselben Aufgaben wie Blatt 1–6 im Übungsblatt-Generator.</span></div>' +
+        (W.fach === 'englisch' ? '<div class="hos-merke">Für Listening brauchst du Kopfhörer oder Lautsprecher. Lies zuerst die Fragen, dann klick auf „Hörtext abspielen“. Jeder Hörtext läuft zweimal.</div>' : '') +
+        '</section>';
+      bottom.innerHTML = '<div class="hos-feedback">' + esc(FACH[W.fach].name) + ' · ' + esc(LVN[W.level]) + ' · ' + (W.set === 'neu' ? 'neu gemischt' : 'Set ' + W.set) + '</div><button type="button" class="hos-btn primary" id="go">Los geht\'s →</button>';
+    }
+
+    // ------------------------------------------------------------ Test aufbauen
+    const plainText = (el) => { if (!el) return ''; const c = el.cloneNode(true); $$('button, .ix-hint', c).forEach(x => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+    const toDom = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d; };
+    // Lösungstext mit Brüchen als „a/b“
+    function solText(el) {
+      const c = el.cloneNode(true);
+      $$('.fr', c).forEach(f => { const s = f.querySelectorAll(':scope > span'); f.replaceWith(' ' + (s[0] ? s[0].textContent : '') + '/' + (s[1] ? s[1].textContent : '') + ' '); });
+      return c.textContent.replace(/[   ]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function parseNum(s) {
+      s = String(s).replace(/[   ]/g, ' ').replace(/[−–]/g, '-').trim();
+      s = s.replace(/^[^\d-]+/, '').replace(/[^\d/\s,.]+$/g, '').trim();
+      let m = s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+      if (m) return +m[1] + (+m[1] < 0 ? -1 : 1) * (+m[2] / +m[3]);
+      m = s.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+      if (m) return +m[1] / +m[2];
+      s = s.replace(/\s/g, '');
+      if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+      s = s.replace(',', '.');
+      return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN;
+    }
+    const numsIn = (s) => (String(s).replace(/[−–]/g, '-').match(/-?\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?/g) || []).map(parseNum);
+    const same = (a, b) => isFinite(a) && isFinite(b) && Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+    // Englisch: kurze Antworten automatisch anerkennen, wenn alle wichtigen Wörter der Musterlösung vorkommen
+    const NUMW = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12', fifteen: '15', twenty: '20', thirty: '30', forty: '40', fifty: '50', hundred: '100' };
+    const STOP = new Set(['the', 'a', 'an', 'at', 'on', 'in', 'to', 'of', 'for', 'it', 'its', 'is', 'was', 'his', 'her', 'their', 'by', 'about', 'o', 'clock', 'euro', 'minute', 'kilometre', 'hour', 'and', 'with', 'every', 'room']);
+    const toks = (s) => String(s).toLowerCase().replace(/[’']/g, '').replace(/(\d)[.,](\d)/g, '$1p$2').split(/[^a-z0-9p]+/).filter(Boolean)
+      .map(w => NUMW[w] || w).map(w => w.length > 3 ? w.replace(/ies$/, 'y').replace(/s$/, '') : w).filter(w => !STOP.has(w));
+    function autoEN(ans, model) { const m = toks(model.replace(/\(.*?\)/g, '')), a = toks(ans); return a.length > 0 && m.length > 0 && m.every(w => a.includes(w)); }
+
+    function areasOf(solEl) {
+      const k = solEl ? solEl.querySelectorAll('.ikm-k') : [];
+      const t = k.length ? k[k.length - 1].textContent : '';
+      if (W.fach === 'deutsch') { const m = t.match(/SK(\d)/); return m ? ['SK' + m[1]] : []; }
+      if (W.fach === 'mathe') return [(t.match(/H(\d)/) || [])[0], (t.match(/I(\d)/) || [])[0]].filter(Boolean);
+      return [(/Listening/.test(t) ? 'L ' : 'R ') + (/Gist/.test(t) ? 'Gist' : /Main/.test(t) ? 'Main' : 'Spec')];
+    }
+
+    function buildTest() {
+      const f = FACH[W.fach], topic = UB.topics.find(x => x.id === f.id);
+      const setKey = W.set === 'neu' ? 'v' + (100 + Math.floor(Math.random() * 900)) : 'b' + W.set;
+      const tasks = topic.build(W.level, UB.makeRng(topic.id + '|' + W.level + '|' + setKey));
+      const screens = []; let text = null, nr = 0;
+      tasks.forEach(t => {
+        if (t.solOnly) return;
+        if (t.plain) { if (t.body) text = t.body; return; }
+        nr++;
+        const b = toDom(t.body), s = toDom(t.sol);
+        let left = W.fach === 'deutsch' ? text : null;
+        if (W.fach === 'englisch') {
+          const tb = $('.story, .ikm-mails, .ikm-ad', b), ts = $('.story, .ikm-mails, .ikm-ad', s);
+          if (tb) { left = tb.outerHTML; tb.remove(); } if (ts) ts.remove();
+        }
+        screens.push({ nr, title: t.title, instr: t.instr, left, b, s, items: [] });
+      });
+      T = { view: 'test', screens, cur: 0, t0: Date.now(), t1: 0, label: f.name + ' · ' + LVN[W.level] + ' · ' + (W.set === 'neu' ? 'neu gemischt' : 'Set ' + W.set), saved: false, sure: false };
+      screens.forEach(analyze);
+    }
+
+    // Antwortstellen einer Aufgabe finden und bedienbar machen
+    function analyze(sc) {
+      const units = [];
+      const subsB = $$('.ikm-sub', sc.b), subsS = $$('.ikm-sub', sc.s);
+      if (subsB.length) subsB.forEach((u, i) => units.push({ b: u, s: subsS[i], label: sc.nr + '.' + (i + 1), areas: areasOf(subsS[i]) }));
+      else if (W.fach === 'englisch' && $('.ikm-match', sc.b)) {
+        const area = areasOf(sc.s);
+        $$('table.ikm-ml tbody tr', sc.b).forEach((tr, i) => units.push({ b: tr, s: $$('table.ikm-ml tbody tr', sc.s)[i], label: sc.nr + '.' + (i + 1), areas: area, row: true, letters: $$('.ikm-mr > div', sc.b).length }));
+      } else units.push({ b: sc.b, s: sc.s, label: String(sc.nr), areas: areasOf(sc.s) });
+      units.forEach(u => {
+        const item = { label: u.label, areas: u.areas, slots: [], q: plainText($('.ikm-sq', u.b) || $('.ikm-q', sc.b) || null).replace(/^\d+\s*/, '') || sc.title };
+        if (u.row) addSel(item, $('.ikm-nbox', u.b), ($('.sol', u.s) || {}).textContent, 'ABCDEFG'.slice(0, u.letters).split(''));
+        else collect(item, u.b, u.s);
+        sc.items.push(item);
+      });
+      if (W.fach === 'mathe' && /Zeichne/.test(plainText($('.ikm-q', sc.b)))) $('.ikm-q', sc.b).insertAdjacentHTML('beforeend', '<div class="ix-hint">Am Bildschirm kannst du nicht zeichnen: Stell dir die Zeichnung vor oder skizziere sie auf einem Zettel.</div>');
+    }
+    function collect(item, b, s) {
+      // eine aus mehreren (Optionen, Diagramme, Boxplots, ja/nein)
+      const CG = '.ikm-opts, .ikm-charts, .ikm-bpgrid, .ikm-yn';
+      const gb = $$(CG, b), gs = $$(CG, s);
+      gb.forEach((g, i) => {
+        const boxes = $$('.cbox', g); if (!boxes.length || !gs[i]) return;
+        const ok = $$('.cbox', gs[i]).findIndex(c => c.classList.contains('on'));
+        const slot = { kind: 'choice', hosts: boxes.map(c => c.closest('.ikm-opt, .ikm-chart, .ikm-bp, .ikm-yn > span') || c.parentElement), boxes, ok, v: null };
+        slot.hosts.forEach((h, k) => { h.classList.add('ix-opt'); h.addEventListener('click', () => { if (T.view !== 'test') return; slot.v = k; paintChoice(slot); changed(); }); });
+        item.slots.push(slot);
+      });
+      // Richtig-falsch-Tabellen: je Zeile eine Wahl
+      const rb = $$('table.ikm-tf tbody tr', b), rs = $$('table.ikm-tf tbody tr', s);
+      rb.forEach((tr, i) => {
+        const cells = $$('td', tr).slice(1, 3), sc = rs[i] ? $$('td', rs[i]).slice(1, 3) : [];
+        const ok = sc.findIndex(td => td.textContent.trim() !== '');
+        const slot = { kind: 'choice', hosts: cells, boxes: cells.map(td => $('.cbox', td)), ok, v: null };
+        cells.forEach((td, k) => { td.classList.add('ix-opt'); td.addEventListener('click', () => { if (T.view !== 'test') return; slot.v = k; paintChoice(slot); changed(); }); });
+        item.slots.push(slot);
+      });
+      // Nummerieren und Zuordnen
+      const nb = $$('.ikm-nbox', b), ns = $$('table.ikm-ord .sol, table.ikm-ml .sol', s);
+      nb.forEach((n, i) => {
+        const ord = n.closest('table.ikm-ord'), rows = ord ? $$('tbody tr', ord).length : 0;
+        const opts = ord ? Array.from({ length: rows }, (_, k) => String(k + 1)) : 'ABCDEFG'.slice(0, $$('.ikm-mr > div', n.closest('.ikm-match')).length || 4).split('');
+        addSel(item, n, ns[i] ? ns[i].textContent : '', opts);
+      });
+      // Zahlen und Formeln in Lücken
+      const zb = $$('.ikm-num', b), zs = $$('.ikm-num', s);
+      zb.forEach((z, i) => {
+        const blanks = $$('.blank', z); if (!blanks.length || !zs[i]) return;
+        const sols = $$('.sol', zs[i]), formula = sols.some(x => x.querySelector('i') || /[a-zA-Z]{2,}|[a-z]\s*[+=·]/.test(solText(x).replace(/\b(cm|mm|km|kg|m|g|l|h|min|s)\b[²³]?/g, '')));
+        if (formula) { const el = input(blanks[0], 18); blanks.slice(1).forEach(x => x.remove()); item.slots.push({ kind: 'text', el, model: sols.map(solText).join(' · '), self: null }); return; }
+        let vals = sols.map(x => parseNum(solText(x))), models = sols.map(solText);
+        if (vals.length !== blanks.length || vals.some(v => !isFinite(v))) { vals = numsIn(models.join(' ')); models = vals.map(v => String(v).replace('.', ',')); }
+        if (vals.length !== blanks.length || vals.some(v => !isFinite(v))) {   // nicht eindeutig als Zahl prüfbar: selbst prüfen
+          const el = input(blanks[0], 18); blanks.slice(1).forEach(x => x.remove()); item.slots.push({ kind: 'text', el, model: sols.map(solText).join(' · '), self: null }); return;
+        }
+        blanks.forEach((bl, k) => { const el = input(bl); item.slots.push({ kind: 'num', el, ok: vals[k], model: models[k] }); });
+      });
+      // offene Antworten
+      const wb = $$('.wlines', b), ms = $$('.ikm-model', s);
+      wb.forEach((w, i) => {
+        const n = $$('.wline', w).length, ta = document.createElement(n > 1 ? 'textarea' : 'input');
+        ta.className = n > 1 ? 'ix-txt' : 'ix-txt ix-one'; if (n > 1) ta.rows = Math.max(2, n); else ta.type = 'text';
+        ta.setAttribute('aria-label', 'Deine Antwort'); ta.addEventListener('input', changed);
+        w.replaceWith(ta);
+        item.slots.push({ kind: 'text', el: ta, model: ms[i] ? solText(ms[i]).replace(/\s*(SK\d|H\d|Listening|Reading)\s*·.*$/, '') : '', self: null });
+      });
+    }
+    function input(blank, minEm) {
+      const el = document.createElement('input'); el.type = 'text'; el.className = 'ix-in'; el.autocomplete = 'off';
+      const mw = parseFloat((blank.getAttribute('style') || '').replace(/.*min-width:\s*([\d.]+)em.*/, '$1')) || 6;
+      el.style.width = Math.max(4.5, Math.min(minEm || 30, mw)) + 'em';
+      el.addEventListener('input', changed); blank.replaceWith(el); return el;
+    }
+    function addSel(item, box, okText, opts) {
+      if (!box) return;
+      const el = document.createElement('select'); el.className = 'ix-sel';
+      el.innerHTML = '<option value="">–</option>' + opts.map(o => '<option>' + o + '</option>').join('');
+      el.addEventListener('change', changed); box.replaceWith(el);
+      item.slots.push({ kind: 'sel', el, ok: String(okText || '').trim() });
+    }
+    function paintChoice(slot) { slot.hosts.forEach((h, k) => { h.classList.toggle('sel', k === slot.v); if (slot.boxes[k]) slot.boxes[k].classList.toggle('sel', k === slot.v); }); }
+
+    const filled = (sl) => sl.kind === 'choice' ? sl.v !== null : sl.el.value.trim() !== '';
+    const screenDone = (sc) => sc.items.every(it => it.slots.every(filled));
+    const nOpen = () => T.screens.filter(sc => !screenDone(sc)).length;
+
+    // ------------------------------------------------------------ Test anzeigen
+    function viewTest() {
+      setSubject(W.fach);
+      stage.innerHTML = '<section class="hos-panel scroll ix-left" id="left"><div class="ikmx" id="leftIn"></div></section><section class="hos-panel scroll' + (T.view === 'review' ? ' locked' : '') + '" id="right"></section>';
+      const right = $('#right');
+      T.screens.forEach((sc, i) => {
+        const d = document.createElement('div'); d.className = 'ikmx ix-task'; d.hidden = true;
+        d.innerHTML = '<div class="task"><h3><span class="nr">' + sc.nr + '</span>' + esc(sc.title) + '</h3>' + (sc.instr ? '<p class="instr">' + sc.instr + '</p>' : '') + '</div>';
+        $('.task', d).appendChild(sc.b);
+        if (T.view === 'review') {
+          const sb = document.createElement('div'); sb.className = 'ix-solbox'; sb.innerHTML = '<b>Lösung</b>'; sb.appendChild(sc.s.cloneNode(true)); d.appendChild(sb);
+        }
+        sc.el = d; right.appendChild(d);
+      });
+      if (T.view === 'test') startTimer();
+      go(T.cur, true);
+    }
+    function go(i, force) {
+      if (!T) return;
+      UBTTS.stop();
+      i = Math.max(0, Math.min(T.screens.length - 1, i));
+      const prev = T.screens[T.cur], sc = T.screens[i];
+      T.cur = i;
+      T.screens.forEach(s => { if (s.el) s.el.hidden = s !== sc; });
+      stage.className = 'hos-stage ' + (sc.left ? 'two' : 'one');
+      const li = $('#leftIn');
+      if (sc.left && (force || !prev || prev.left !== sc.left || !li.innerHTML)) { li.innerHTML = sc.left; $('#left').scrollTop = 0; }
+      $('#right').scrollTop = 0;
+      paintTop(); paintBottom();
+    }
+    function screenState(sc) {
+      const n = sc.items.length, r = sc.items.filter(it => it.ok).length;
+      return r === n ? 'done' : r === 0 ? 'bad' : 'part';
+    }
+    function paintTop() {
+      const steps = T.screens.map((sc, i) => '<button type="button" class="hos-step' + (i === T.cur ? ' current' : '') +
+        (T.view === 'review' ? ' ' + screenState(sc) : screenDone(sc) ? ' done' : '') + '" data-go="' + i + '">' + sc.nr + '</button>').join('');
+      top.innerHTML = '<span class="hos-pill"><b>' + esc(FACH[W.fach].short) + '</b>&nbsp;· ' + esc(LVN[W.level]) + ' · ' + (W.set === 'neu' ? 'neu' : 'Set ' + W.set) + '</span>' +
+        '<div class="hos-steps">' + steps + '</div><span class="hos-spacer"></span>' +
+        (T.view === 'test' ? '<span class="hos-pill" id="clock">0:00</span><button type="button" class="hos-btn warn small" id="submit">Abgeben</button>' : '<button type="button" class="hos-btn small" id="toResult">Zum Ergebnis</button>');
+      tick();
+    }
+    function paintBottom() {
+      const sc = T.screens[T.cur], last = T.cur === T.screens.length - 1;
+      let fb;
+      if (T.view === 'review') {
+        const r = sc.items.filter(it => it.ok).length;
+        fb = '<div class="hos-feedback ' + (r === sc.items.length ? 'good' : r ? 'warn' : 'bad') + '">Aufgabe ' + sc.nr + ': ' + r + ' von ' + sc.items.length + ' Punkt' + (sc.items.length > 1 ? 'en' : '') + '. Unten steht die Lösung.</div>';
+      } else {
+        const open = nOpen();
+        fb = '<div class="hos-feedback' + (T.sure ? ' warn' : '') + '">' + (T.sure ? 'Noch ' + open + ' Aufgabe' + (open > 1 ? 'n' : '') + ' ohne vollständige Antwort. Trotzdem abgeben? Klick noch einmal auf „Abgeben“.' :
+          'Aufgabe ' + (T.cur + 1) + ' von ' + T.screens.length + (open ? ' · noch ' + open + ' offen' : ' · alles beantwortet – du kannst abgeben')) + '</div>';
+      }
+      bottom.innerHTML = fb + '<button type="button" class="hos-btn" id="prev"' + (T.cur ? '' : ' disabled') + '>← Zurück</button>' +
+        (last && T.view === 'test' ? '<button type="button" class="hos-btn primary" id="submit2">Abgeben</button>' : '<button type="button" class="hos-btn primary" id="next"' + (last ? ' disabled' : '') + '>Weiter →</button>');
+    }
+    function changed() { if (!T || T.view !== 'test') return; T.sure = false; paintTop(); paintBottom(); }
+    function tick() { const c = $('#clock'); if (!c || !T) return; const s = Math.floor(((T.t1 || Date.now()) - T.t0) / 1000); c.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    function startTimer() { stopTimer(); timer = setInterval(tick, 1000); }
+    function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+
+    // ------------------------------------------------------------ Auswerten
+    function submit() {
+      if (nOpen() && !T.sure) { T.sure = true; paintBottom(); return; }
+      stopTimer(); UBTTS.stop(); T.t1 = Date.now();
+      T.screens.forEach(sc => sc.items.forEach(it => {
+        it.slots.forEach(sl => {
+          if (sl.kind === 'choice') sl.right = sl.v === sl.ok;
+          else if (sl.kind === 'sel') sl.right = sl.el.value === sl.ok;
+          else if (sl.kind === 'num') sl.right = same(parseNum(sl.el.value), sl.ok);
+          else {
+            const a = sl.el.value.trim();
+            if (!a) sl.self = 0;
+            else if (W.fach === 'englisch' && autoEN(a, sl.model)) { sl.self = 1; sl.auto = true; }
+          }
+        });
+      }));
+      T.view = 'result'; T.sure = false;
+      score(); viewResult();
+    }
+    function score() {
+      let pts = 0; const ar = {};
+      ORDER[W.fach].forEach(k => { ar[k] = [0, 0]; });
+      T.screens.forEach(sc => sc.items.forEach(it => {
+        it.pending = it.slots.some(sl => sl.kind === 'text' && sl.self == null);
+        it.ok = !it.pending && it.slots.every(sl => (sl.kind === 'text' ? sl.self === 1 : sl.right));
+        if (it.ok) pts++;
+        it.areas.forEach(a => { ar[a] = ar[a] || [0, 0]; ar[a][1]++; if (it.ok) ar[a][0]++; });
+      }));
+      T.pts = pts; T.max = T.screens.reduce((a, sc) => a + sc.items.length, 0); T.areas = ar;
+      T.pending = T.screens.reduce((a, sc) => a + sc.items.filter(it => it.pending).length, 0);
+    }
+    const tone = (p) => (p >= 80 ? 'ok' : p >= 50 ? 'mid' : 'no');
+    function viewResult() {
+      stopTimer(); setSubject(W.fach);
+      const p = T.max ? Math.round(T.pts / T.max * 100) : 0, secs = Math.round((T.t1 - T.t0) / 1000);
+      top.innerHTML = '<span class="hos-pill"><b>Ergebnis</b>&nbsp;· ' + esc(T.label) + '</span><span class="hos-spacer"></span><span class="hos-pill">Zeit: <b>' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + '</b></span>';
+      stage.className = 'hos-stage two';
+      const img = T.pending ? 'Gesicht_Nachdenken-Idee' : p >= 80 ? 'Lob_Pokal' : p >= 50 ? 'Lob_Daumen-Hoch' : 'Gesicht_Nachdenken-Frage';
+      let L = '<section class="hos-panel scroll"><div class="res-head"><img src="' + MINI(img) + '" alt=""><div><div class="res-big">' + T.pts + ' von ' + T.max + ' Punkten</div>' +
+        '<div class="hos-muted">' + (T.pending ? 'Noch ' + T.pending + ' offene Antwort' + (T.pending > 1 ? 'en' : '') + ' selbst prüfen (rechts) – dann ist dein Ergebnis fertig.' : p + ' % · ' + (p >= 80 ? 'Sehr stark!' : p >= 50 ? 'Gut – schau dir die Fehler an.' : 'Schau dir die Lösungen in Ruhe an und übe die Bereiche mit wenig Punkten.')) + '</div></div></div>';
+      L += '<table class="area-t">' + Object.keys(T.areas).filter(k => T.areas[k][1]).map(k => {
+        const a = T.areas[k], q = Math.round(a[0] / a[1] * 100);
+        return '<tr><td class="k">' + esc(k) + '</td><td>' + esc(AREA[k] || '') + '<div class="bar"><span class="' + tone(q) + '" style="width:' + Math.max(3, q) + '%"></span></div></td><td class="r">' + a[0] + ' / ' + a[1] + '</td></tr>';
+      }).join('') + '</table>' + (W.fach === 'mathe' ? '<div class="hos-muted small">Jede Aufgabe zählt einmal bei einem Handlungsbereich (H) und einmal bei einem Inhaltsbereich (I).</div>' : '');
+      L += '</section>';
+      // rechts: selbst prüfen oder Übersicht
+      const texts = [];
+      T.screens.forEach((sc, si) => sc.items.forEach(it => it.slots.forEach(sl => { if (sl.kind === 'text' && sl.el.value.trim()) texts.push({ sc, si, it, sl }); })));
+      let Rh = '<section class="hos-panel scroll">';
+      if (texts.length) {
+        Rh += '<h3 class="hos-panel-title">Offene Antworten selbst prüfen</h3><div class="hos-muted small" style="margin:-4px 0 8px">Vergleiche deine Antwort mit der Musterlösung. Es zählt der Inhalt, nicht die Rechtschreibung.</div>';
+        texts.forEach((x, n) => {
+          Rh += '<div class="sc' + (x.sl.self != null ? ' done-' + x.sl.self : '') + '"><div class="sc-q"><b>Aufgabe ' + esc(x.it.label) + '</b> · ' + esc(x.it.q.slice(0, 180)) + (x.it.q.length > 180 ? '…' : '') + '</div>' +
+            '<div class="sc-a"><b>Deine Antwort:</b> ' + esc(x.sl.el.value.trim()) + '</div><div class="sc-m"><b>Musterlösung:</b> <span>' + esc(x.sl.model) + '</span></div>' +
+            '<div class="sc-b"><button type="button" class="hos-btn small' + (x.sl.self === 1 ? ' on1' : '') + '" data-sc="' + n + '" data-v="1">Passt</button><button type="button" class="hos-btn small' + (x.sl.self === 0 ? ' on0' : '') + '" data-sc="' + n + '" data-v="0">Passt nicht</button>' +
+            (x.sl.auto ? '<span class="hos-muted small" style="align-self:center">automatisch erkannt</span>' : '') + '</div></div>';
+        });
+      }
+      Rh += '<h3 class="hos-panel-title"' + (texts.length ? ' style="margin-top:14px"' : '') + '>Deine Aufgaben</h3><div class="it-list">' + T.screens.map((sc, i) => '<button type="button" class="hos-step ' + screenState(sc) + '" data-rev="' + i + '">' + sc.nr + '</button>').join('') + '</div>' +
+        '<div class="hos-muted small" style="margin-top:6px">Grün: alles richtig · Gelb: teilweise · Rot: falsch. Klick auf eine Nummer, um die Aufgabe mit Lösung zu sehen.</div></section>';
+      stage.innerHTML = L + Rh;
+      T.texts = texts;
+      bottom.innerHTML = '<div class="hos-feedback ' + (T.pending ? 'warn' : T.saved ? 'good' : '') + '">' + (T.pending ? 'Prüfe zuerst die offenen Antworten rechts.' : T.saved ? 'Gespeichert. Unter „Meine Ergebnisse“ (oben) kannst du es zeigen.' : 'Speichere dein Ergebnis, damit du es zeigen kannst.') + '</div>' +
+        (T.saved ? '' : '<button type="button" class="hos-btn primary" id="save"' + (T.pending ? ' disabled' : '') + '>Ergebnis speichern</button>') +
+        '<button type="button" class="hos-btn" id="review">Lösungen ansehen</button><button type="button" class="hos-btn" id="again">Neues Set</button><button type="button" class="hos-btn soft" id="home">Zur Auswahl</button>';
+    }
+    function save() {
+      if (T.saved || T.pending) return;
+      const wrong = [];
+      T.screens.forEach(sc => sc.items.forEach(it => {
+        const area = W.fach === 'mathe' ? (it.areas.find(a => a[0] === 'I') || it.areas[0]) : it.areas[0];
+        R.answer(!!it.ok, FACH[W.fach].short + ': ' + (AREA[area] || area || ''));
+        if (!it.ok) wrong.push('Aufgabe ' + it.label + (it.areas.length ? ' (' + it.areas.join(', ') + ')' : ''));
+      }));
+      R.round({ score: T.pts, total: T.max, label: T.label, wrong });
+      T.saved = true; viewResult();
+    }
+    function viewReview(i) {
+      T.view = 'review';
+      T.screens.forEach(sc => sc.items.forEach(it => it.slots.forEach(markSlot)));
+      T.cur = i || 0; viewTest();
+    }
+    function markSlot(sl) {
+      if (sl.kind === 'choice') {
+        sl.hosts.forEach((h, k) => { h.classList.remove('ix-ok', 'ix-no', 'ix-should'); if (k === sl.v) h.classList.add(sl.right ? 'ix-ok' : 'ix-no'); else if (k === sl.ok && !sl.right) h.classList.add('ix-should'); });
+        return;
+      }
+      const ok = sl.kind === 'text' ? sl.self === 1 : sl.right;
+      if (sl.kind === 'sel') sl.el.disabled = true; else sl.el.readOnly = true;
+      sl.el.classList.remove('ix-ok', 'ix-no'); sl.el.classList.add(ok ? 'ix-ok' : 'ix-no');
+      const nx = sl.el.nextElementSibling; if (nx && nx.classList.contains('ix-corr')) nx.remove();
+      if (!ok && sl.kind !== 'text') sl.el.insertAdjacentHTML('afterend', '<span class="ix-corr">→ ' + esc(sl.kind === 'sel' ? sl.ok : sl.model) + '</span>');
+    }
+
+    // ------------------------------------------------------------ Bedienung
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.k && !T) {
+        const k = t.dataset.k, v = t.dataset.v;
+        if (k === 'fach') W.fach = v;
+        if (k === 'kl') { W.kl = +v; W.level = LV[W.kl][0][0]; }
+        if (k === 'level') W.level = +v;
+        if (k === 'set') W.set = v === 'neu' ? 'neu' : +v;
+        R.save('wahl', W); viewStart(); return;
+      }
+      if (t.id === 'go') { buildTest(); viewTest(); return; }
+      if (t.dataset.go != null && T) { go(+t.dataset.go); return; }
+      if (t.id === 'prev') { go(T.cur - 1); return; }
+      if (t.id === 'next') { go(T.cur + 1); return; }
+      if (t.id === 'submit' || t.id === 'submit2') { submit(); return; }
+      if (t.dataset.sc != null) { const x = T.texts[+t.dataset.sc]; x.sl.self = +t.dataset.v; x.sl.auto = false; score(); viewResult(); return; }
+      if (t.id === 'save') { save(); return; }
+      if (t.id === 'review') { viewReview(0); return; }
+      if (t.dataset.rev != null) { viewReview(+t.dataset.rev); return; }
+      if (t.id === 'toResult') { T.view = 'result'; viewResult(); return; }
+      if (t.id === 'again') { W.set = 'neu'; R.save('wahl', W); buildTest(); viewTest(); return; }
+      if (t.id === 'home') { viewStart(); return; }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!T || (T.view !== 'test' && T.view !== 'review') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') go(T.cur + 1);
+      if (e.key === 'ArrowLeft') go(T.cur - 1);
+    });
+    window.addEventListener('beforeunload', (e) => { if (T && T.view === 'test' && T.screens.some(screenDone)) { e.preventDefault(); e.returnValue = ''; } });
+    UBTTS.bind(() => { const f = $('.hos-feedback'); if (f) { f.className = 'hos-feedback warn'; f.textContent = 'Dieser Browser kann keine Texte vorlesen. Bitte Chrome oder Edge verwenden oder die Lehrkraft fragen.'; } });
+
+    window.IKMTraining = { state: () => T };   // nur lesend, für automatische Prüfungen
+    viewStart();
+  })();
+  </script>
+</body>
+</html>

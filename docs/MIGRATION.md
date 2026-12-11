@@ -15,6 +15,7 @@ Alle bisherigen Root-Links bleiben aktiv. Die alten Dateien leiten auf die neuen
 | `/Speedrunde.html` | `/portal/modules/speedrunde/` |
 | `/ZeitformenQuiz.html` | `/portal/modules/zeitformenquiz/` |
 | `/ZeitformenWerkstatt.html` | `/portal/modules/zeitformen-werkstatt/` |
+| `/IKMTraining.html` | `/portal/modules/ikm-training/` |
 | `/memorypassiv.html` | `/portal/modules/memorypassiv/` |
 | `/montessori-wortarten2.html` | `/portal/modules/montessori-wortarten2/` |
 | `/dreiecke.html` | `/portal/modules/dreiecke/` |
