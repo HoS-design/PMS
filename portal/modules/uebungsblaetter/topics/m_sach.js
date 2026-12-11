@@ -92,7 +92,7 @@
       return P({ t: a + ' kg ' + it + ' kosten ' + E2(a * c) + '.', f: 'Wie viel kosten ' + b + ' kg ' + it + '?',
         x: 'Eine Melone kostet ' + E2(R(rng, 19, 39) * 10) + '.', g: [a + ' kg kosten ' + E2(a * c)], s: 'Preis für ' + b + ' kg',
         r: ['1 kg: ' + E2(a * c) + ' : ' + a + ' = ' + E2(c), b + ' kg: ' + E2(c) + ' · ' + b + ' = ' + E2(b * c)], a: b + ' kg ' + it + ' kosten ' + E2(b * c) + '.',
-        ok: E2n(a * c) + ' : ' + a + ' · ' + b, bad: [E2n(a * c) + ' · ' + a + ' : ' + b, E2n(a * c) + ' + ' + b] }); },
+        ok: E2n(a * c) + ' : ' + a + ' · ' + b, bad: [E2n(a * c) + ' · ' + a + ' : ' + b, E2n(a * c) + (a * c + 100 * b === b * c ? ' ' + MI + ' ' : ' + ') + b] }); },
     (rng) => { let w1, d1, w2, T; do { w1 = R(rng, 2, 6); d1 = R(rng, 3, 12); T = w1 * d1; w2 = R(rng, 2, 8); } while (w2 === w1 || T % w2 !== 0 || T / w2 < 2);
       return P({ t: w1 + ' Maler streichen den Turnsaal in ' + d1 + ' Tagen.', f: 'Wie lange brauchen ' + w2 + ' Maler, wenn alle gleich schnell arbeiten?',
         x: 'Der Turnsaal ist ' + R(rng, 24, 40) + ' m lang.', g: [w1 + ' Maler brauchen ' + d1 + ' Tage'], s: 'Tage für ' + w2 + ' Maler',
@@ -102,12 +102,12 @@
       return P({ t: 'Eine Jacke kostet ' + P0 + ' €. Im Abverkauf gibt es ' + p + ' % Rabatt.', f: 'Wie viel kostet die Jacke jetzt?',
         x: 'Die Jacke gibt es in ' + R(rng, 3, 5) + ' Farben.', g: ['Preis: ' + P0 + ' €', 'Rabatt: ' + p + ' %'], s: 'neuer Preis',
         r: [p + ' % von ' + P0 + ' € = ' + P0 + ' € : ' + 100 / p + ' = ' + EU(d), P0 + ' € ' + MI + ' ' + EU(d) + ' = ' + EU(P0 - d)], a: 'Die Jacke kostet jetzt ' + EU(P0 - d) + '.',
-        ok: P0 + ' ' + MI + ' ' + P0 + ' : ' + 100 / p, bad: [P0 + ' ' + MI + ' ' + p, P0 + ' : ' + 100 / p] }); },
+        ok: P0 + ' ' + MI + ' ' + P0 + ' : ' + 100 / p, bad: [P0 + (P0 === 100 ? ' + ' : ' ' + MI + ' ') + p, p === 50 ? P0 + ' + ' + P0 + ' : 2' : P0 + ' : ' + 100 / p] }); },
     (rng) => { const [z, n] = pick(rng, [[3, 4], [2, 3], [3, 5], [5, 6], [2, 5], [4, 5]]); let k; do { k = R(rng, 20, 30); } while (k % n !== 0); const res = k / n * z;
       return P({ t: 'In der Klasse sind ' + k + ' Kinder. ' + frac(z, n) + ' der Kinder fahren mit auf Skikurs.', f: 'Wie viele Kinder fahren mit?',
         x: 'Der Skikurs dauert ' + R(rng, 4, 5) + ' Tage.', g: [k + ' Kinder', frac(z, n) + ' fahren mit'], s: 'Anzahl der Kinder auf Skikurs',
         r: [k + ' : ' + n + ' = ' + k / n, k / n + ' · ' + z + ' = ' + res], a: res + ' Kinder fahren mit auf Skikurs.',
-        ok: k + ' : ' + n + ' · ' + z, bad: [k + ' · ' + n + ' : ' + z, k + ' ' + MI + ' ' + z] }); },
+        ok: k + ' : ' + n + ' · ' + z, bad: [k + ' · ' + n + ' : ' + z, k + (k - z === res ? ' + ' : ' ' + MI + ' ') + z] }); },
     (rng) => { const a = R(rng, 30, 55) / 10, b = R(rng, 25, 40) / 10, p = R(rng, 9, 25), A = round(a * b, 2), c = round(A * p, 2);
       return P({ t: 'Ein Zimmer ist ' + F(a) + ' m lang und ' + F(b) + ' m breit. Es bekommt einen neuen Boden. 1 m² Boden kostet ' + p + ' €.', f: 'Wie viel kostet der Boden für das ganze Zimmer?',
         x: 'Das Zimmer hat ' + R(rng, 2, 3) + ' Fenster.', g: ['Länge: ' + F(a) + ' m', 'Breite: ' + F(b) + ' m', '1 m²: ' + p + ' €'], s: 'Kosten für den Boden',
@@ -149,12 +149,12 @@
       return P({ t: 'Ein Jahresticket für den Bus kostet ' + EU(P0) + '. Der Preis steigt um ' + p + ' %.', f: 'Wie viel kostet das Ticket danach?',
         x: 'Es gilt für ' + R(rng, 2, 4) + ' Zonen.', g: ['Preis: ' + EU(P0), 'Erhöhung: ' + p + ' %'], s: 'neuer Preis',
         r: [p + ' % von ' + EU(P0) + ' = ' + EU(inc), EU(P0) + ' + ' + EU(inc) + ' = ' + EU(P0 + inc), 'oder kurz: ' + fmt(P0) + ' · ' + fak(p) + ' = ' + EU(P0 + inc)], a: 'Das Ticket kostet danach ' + EU(P0 + inc) + '.',
-        ok: fmt(P0) + ' · ' + fak(p), bad: [fmt(P0) + ' + ' + p, fmt(P0) + ' · ' + fakm(p)] }); },
+        ok: fmt(P0) + ' · ' + fak(p), bad: [P0 === 100 ? fmt(P0) + ' : ' + fak(p) : fmt(P0) + ' + ' + p, fmt(P0) + ' · ' + fakm(p)] }); },
     (rng) => { const p = pick(rng, [10, 20, 25, 30, 40]), G = p === 25 ? R(rng, 3, 10) * 20 : R(rng, 4, 20) * 10, paid = G * (100 - p) / 100;
       return P({ t: 'Nach ' + p + ' % Rabatt kosten Sportschuhe ' + EU(paid) + '.', f: 'Wie viel kosteten die Schuhe vorher?',
         x: 'Die Schuhe gibt es in den Größen 36 bis 45.', g: ['Preis nach Rabatt: ' + EU(paid), 'Rabatt: ' + p + ' %'], s: 'Preis vorher (100 %)',
         r: [(100 - p) + ' % ≙ ' + EU(paid), '1 % ≙ ' + EU(paid) + ' : ' + (100 - p) + ' = ' + EU(G / 100), '100 % ≙ ' + EU(G / 100) + ' · 100 = ' + EU(G)], a: 'Die Schuhe kosteten vorher ' + EU(G) + '.',
-        ok: fmt(paid) + ' : ' + fakm(p), bad: [fmt(paid) + ' + ' + p, fmt(paid) + ' · ' + fak(p)] }); },
+        ok: fmt(paid) + ' : ' + fakm(p), bad: [fmt(paid) + (paid + p === G ? ' ' + MI + ' ' : ' + ') + p, fmt(paid) + ' · ' + fak(p)] }); },
     (rng) => { const k = kid(rng), K = R(rng, 5, 40) * 200, p = pick(rng, [1, 1.5, 2, 2.5, 3]), Z = K * p / 100, ke = Z / 4, net = Z - ke;
       return P({ t: k.n + ' legt ' + fmt(K) + ' € auf ein Sparbuch. Die Bank zahlt ' + F(p) + ' % Zinsen pro Jahr. Davon gehen 25 % KESt an den Staat.', f: 'Wie viel Geld ist nach einem Jahr auf dem Sparbuch?',
         g: ['Kapital: ' + fmt(K) + ' €', 'Zinssatz: ' + F(p) + ' %', 'KESt: 25 %'], s: 'Kontostand nach 1 Jahr',
@@ -259,7 +259,7 @@
       return P({ t: 'Kopfhörer kosten ' + EU(B) + '. Im Preis sind 20 % Umsatzsteuer enthalten.', f: 'Wie viel kosten sie ohne Umsatzsteuer? Wie viel Steuer ist enthalten?',
         x: 'Der Akku hält ' + R(rng, 20, 40) + ' Stunden.', g: ['Preis mit Steuer: ' + EU(B) + ' (120 %)', 'USt: 20 %'], s: 'Preis ohne Steuer und Steuerbetrag',
         r: [EU(B) + ' ≙ 120 %', 'ohne Steuer: ' + fmt(B) + ' : 1,2 = ' + EU(N), 'Steuer: ' + EU(B) + ' ' + MI + ' ' + EU(N) + ' = ' + EU(S)], a: 'Ohne Steuer kosten sie ' + EU(N) + '. Es sind ' + EU(S) + ' Steuer enthalten.',
-        ok: fmt(B) + ' : 1,2', bad: [fmt(B) + ' · 0,8', fmt(B) + ' ' + MI + ' 20'] }); },
+        ok: fmt(B) + ' : 1,2', bad: [fmt(B) + ' · 0,8', fmt(B) + (N === 100 ? ' + ' : ' ' + MI + ' ') + '20'] }); },
     (rng) => { const k = R(rng, 5, 10), h = 6 * k, w = 100 * k, s = Math.sqrt(w * w + h * h), sr = round(s, 1);
       return P({ t: 'Eine Rampe für Rollstühle soll ' + h + ' cm Höhe überwinden. Sie darf höchstens 6 % Steigung haben: 6 cm Höhe auf 100 cm Länge.', f: 'Wie lang muss die Rampe waagrecht mindestens sein? Wie lang ist dann die schräge Fläche?',
         x: 'Die Rampe ist ' + R(rng, 100, 130) + ' cm breit.', g: ['Höhe: ' + h + ' cm', 'Steigung: 6 %'], s: 'waagrechte und schräge Länge',
