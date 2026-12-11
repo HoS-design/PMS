@@ -344,3 +344,27 @@ svg.dia text { font-family: 'Atkinson Hyperlegible', Arial, sans-serif; }
 .sa-antw > span:first-child { width: 16mm; flex: none; }
 .sa-line { flex: 1; border-bottom: 0.3mm solid #999; height: 5mm; }
 .sa-antw.s { display: block; margin-left: 5mm; }
+/* iKM PLUS */
+.ikm-q { font-size: 11pt; line-height: 1.45; margin: 0.6mm 0 1.2mm; }
+.ikm-q .ubt { margin: 1.5mm 0; }
+.ikm-figrow { display: flex; align-items: flex-end; gap: 8mm; margin: 1.5mm 0 1mm; }
+.ikm-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 6mm; margin: 1mm 0 1mm 2mm; font-size: 11pt; }
+.ikm-opts.w1 { grid-template-columns: 1fr; }
+.ikm-opt { display: flex; align-items: center; gap: 1.2mm; }
+.ikm-opt .cbox.on, .ikm-yn .cbox.on, .ikm-chart .cbox.on, .ikm-bp .cbox.on { border-color: var(--solc); position: relative; }
+.ikm-opt .cbox.on .sol, .ikm-yn .cbox.on .sol, .ikm-chart .cbox.on .sol, .ikm-bp .cbox.on .sol { position: absolute; left: 0.3mm; top: -1.4mm; font-style: normal; }
+.ikm-tf { width: 100%; }
+.ikm-tf td:first-child { width: 78%; }
+.ubt.ikm-small { width: auto; font-size: 10pt; }
+.ikm-num { display: flex; flex-wrap: wrap; gap: 3mm 10mm; font-size: 11pt; margin: 2mm 0 1mm 2mm; }
+.ikm-yn { display: flex; gap: 12mm; font-size: 11pt; margin: 1mm 0 1.5mm 2mm; }
+.ikm-claim { font-style: italic; margin: 1.2mm 0 0 4mm; }
+.ikm-model { margin: 1.2mm 0 0 2mm; font-size: 10.5pt; line-height: 1.4; }
+.ikm-k { margin: 1mm 0 0 2mm; font-size: 8.5pt; color: #666; font-style: normal; font-weight: 400; }
+.ikm-model .ikm-k { margin-left: 3mm; white-space: nowrap; }
+.ikm-charts { display: flex; gap: 3mm; flex-wrap: wrap; margin: 1mm 0; }
+.ikm-chart { font-size: 10.5pt; }
+.ikm-bp { display: flex; align-items: center; gap: 2mm; font-size: 10.5pt; margin: 0.6mm 0; }
+.ikm-bp svg { margin-left: 2mm; }
+.ikm-bps svg { display: block; margin: 0.5mm 0; }
+.ikm-bpgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 4mm; margin: 1mm 0; }
