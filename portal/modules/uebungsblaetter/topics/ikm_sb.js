@@ -162,7 +162,9 @@
     ['Die Polizei sucht den Dieb.', 'Der Dieb wird von der Polizei gesucht.', 'Der Dieb wurde von der Polizei gesucht.', 'Die Polizei wird den Dieb suchen.', 'Der Dieb ist von der Polizei suchen.'],
     ['Der Mechaniker repariert das Auto.', 'Das Auto wird vom Mechaniker repariert.', 'Das Auto wurde vom Mechaniker repariert.', 'Der Mechaniker wird das Auto reparieren.', 'Das Auto hat vom Mechaniker repariert.'],
     ['Die Lehrerin korrigiert die Tests.', 'Die Tests werden von der Lehrerin korrigiert.', 'Die Tests wurden von der Lehrerin korrigiert.', 'Die Lehrerin wird die Tests korrigieren.', 'Die Tests haben von der Lehrerin korrigiert.'],
-    ['Die Kinder schmücken die Klasse.', 'Die Klasse wird von den Kindern geschmückt.', 'Die Klasse wurde von den Kindern geschmückt.', 'Die Kinder werden die Klasse schmücken.', 'Die Klasse hat von den Kindern geschmückt.']];
+    ['Die Kinder schmücken die Klasse.', 'Die Klasse wird von den Kindern geschmückt.', 'Die Klasse wurde von den Kindern geschmückt.', 'Die Kinder werden die Klasse schmücken.', 'Die Klasse hat von den Kindern geschmückt.'],
+    ['Der Bäcker backt das Brot.', 'Das Brot wird vom Bäcker gebacken.', 'Das Brot wurde vom Bäcker gebacken.', 'Der Bäcker wird das Brot backen.', 'Das Brot hat vom Bäcker gebacken.'],
+    ['Die Trainerin lobt die Mannschaft.', 'Die Mannschaft wird von der Trainerin gelobt.', 'Die Mannschaft wurde von der Trainerin gelobt.', 'Die Trainerin wird die Mannschaft loben.', 'Die Mannschaft hat von der Trainerin gelobt.']];
   const passiv = (rng) => {
     const x = rng.fresh(PV, 1, z => '#pv#' + z[0])[0];
     const it = mc(rng, 'Welcher Satz ist das <b>Passiv</b> (gleiche Zeitform) von diesem Satz?<div class="ikm-claim">' + x[0] + '</div>', x.slice(1), true);
@@ -179,11 +181,29 @@
     const it = mc(rng, 'Gib den Satz in der indirekten Rede wieder. Welche Form (Konjunktiv I) passt?<div class="ikm-claim">' + x[0] + '<br>→ ' + x[1].replace('___', '______') + '</div>', [x[2]].concat(x[3]));
     it.solx = x[1].replace('___', x[2]) + ' (Konjunktiv I)'; return it;
   };
-  const GS = { ja: ['Ich freue mich, weil morgen die Ferien beginnen.', 'Als wir ankamen, regnete es.', 'Das ist das Buch, das ich dir empfohlen habe.', 'Sie hofft, dass der Bus pünktlich kommt.', 'Wenn du Zeit hast, ruf mich an.'],
-    nein: ['Ich freue mich, denn morgen beginnen die Ferien.', 'Wir kamen an, und es regnete.', 'Dieses Buch habe ich dir empfohlen.', 'Sie hofft auf einen pünktlichen Bus.', 'Es regnete, aber wir gingen trotzdem hinaus.', 'Ruf mich bitte heute Abend an.'] };
+  const GS = { ja: ['Ich freue mich, weil morgen die Ferien beginnen.', 'Als wir ankamen, regnete es.', 'Das ist das Buch, das ich dir empfohlen habe.', 'Sie hofft, dass der Bus pünktlich kommt.', 'Wenn du Zeit hast, ruf mich an.', 'Obwohl es kalt war, gingen wir schwimmen.', 'Der Hund, der im Garten bellt, gehört Tom.'],
+    nein: ['Ich freue mich, denn morgen beginnen die Ferien.', 'Wir kamen an, und es regnete.', 'Dieses Buch habe ich dir empfohlen.', 'Sie hofft auf einen pünktlichen Bus.', 'Es regnete, aber wir gingen trotzdem hinaus.', 'Ruf mich bitte heute Abend an.', 'Es war kalt, trotzdem gingen wir schwimmen.', 'Im Garten bellt der Hund von Tom.'] };
   const gliedsatz = (rng) => {
     const r = pick(rng, GS.ja), it = mc(rng, 'In welchem Satz steht ein <b>Gliedsatz</b> (Nebensatz)?', [r].concat(rng.shuffle(GS.nein).slice(0, 3)), true);
     it.solx = 'Im Gliedsatz steht das gebeugte Verb am Ende (' + r.replace(/\.$/, '') + '). Nach „denn“, „und“, „aber“ folgt ein Hauptsatz.'; return it;
+  };
+
+  const SZ = [['Komm bitte sofort her', '!', 'Aufforderungssatz'], ['Wann beginnt das Konzert', '?', 'Fragesatz'], ['Der Zug hat heute Verspätung', '.', 'Aussagesatz'],
+    ['Was für ein schöner Tag', '!', 'Ausrufesatz'], ['Hast du deine Hausübung gemacht', '?', 'Fragesatz'], ['Unsere Schule hat einen neuen Turnsaal', '.', 'Aussagesatz'],
+    ['Mach bitte das Fenster zu', '!', 'Aufforderungssatz'], ['Wie spät ist es', '?', 'Fragesatz'], ['Im Winter wird es früh dunkel', '.', 'Aussagesatz'], ['Hör sofort damit auf', '!', 'Aufforderungssatz']];
+  const satzart = (rng) => {
+    const x = rng.fresh(SZ, 1, z => '#sz#' + z[0])[0];
+    const it = mc(rng, 'Welche Satzart ist das?<div class="ikm-claim">' + x[0] + x[1] + '</div>', [x[2]].concat(['Aussagesatz', 'Fragesatz', 'Aufforderungssatz', 'Ausrufesatz'].filter(o => o !== x[2])));
+    it.solx = x[2] + (x[2] === 'Aufforderungssatz' ? ': Jemand soll etwas tun.' : x[2] === 'Ausrufesatz' ? ': Ein Gefühl wird ausgedrückt.' : x[2] === 'Fragesatz' ? ': Jemand möchte etwas wissen.' : ': Etwas wird festgestellt.'); return it;
+  };
+  const WR = [['Lena fragt: „Kommst du mit?“', 'Lena fragt „Kommst du mit?“'], ['„Ich komme gleich“, ruft Max.', '„Ich komme gleich.“, ruft Max.'],
+    ['„Wo warst du?“, fragt die Mutter.', '„Wo warst du“? fragt die Mutter.'], ['Der Trainer sagt: „Heute laufen wir.“', 'Der Trainer sagt: „heute laufen wir.“'],
+    ['„Pass auf!“, schreit Tim.', '„Pass auf“! schreit Tim.'], ['„Morgen“, sagt Oma, „backen wir einen Kuchen.“', '„Morgen“ sagt Oma „backen wir einen Kuchen.“'],
+    ['Mia ruft: „Ich habe gewonnen!“', 'Mia ruft: „Ich habe gewonnen“!']];
+  const woertlich = (rng) => {
+    const xs = rng.shuffle(WR).slice(0, 4); let ok; do { ok = xs.map(() => rng.int(2) === 1); } while (ok.filter(Boolean).length < 1 || ok.filter(Boolean).length > 3);
+    const it = tf('Ist die wörtliche Rede richtig geschrieben? Kreuze bei jedem Satz an.', xs.map((x, i) => [ok[i] ? x[0] : x[1], ok[i]]), 'Satz');
+    it.solx = 'Steht der Begleitsatz vorne, folgt ein Doppelpunkt. Steht er hinten, folgt nach dem Schlusszeichen ein Beistrich; ein Punkt fällt dann weg. Frage- und Rufzeichen stehen vor dem Schlusszeichen.'; return it;
   };
 
   // ================================================================ KF2 Wortarten und Wortstrukturen
@@ -238,6 +258,26 @@
     const x = rng.fresh(AB, 1, z => '#ab#' + z[2])[0];
     const it = mc(rng, 'Das Wort „' + x[2] + '“ ist aus „' + x[0] + '“ und „' + x[1] + '“ gebildet. Welche Wortart ist „' + x[2] + '“?', [x[3]].concat(['Nomen', 'Adjektiv', 'Verb', 'Pronomen'].filter(w => w !== x[3]).slice(0, 3)));
     it.solx = x[1] + ' macht aus „' + x[0] + '“ ein ' + x[3] + (x[3] === 'Nomen' ? ' (großgeschrieben)' : '') + '.'; return it;
+  };
+
+  const FA = [['Ich gebe ' + u('dem Hund') + ' Futter.', 'Dativ', 'Wem gebe ich Futter?'], [u('Der Hund') + ' bellt laut.', 'Nominativ', 'Wer bellt?'],
+    ['Das ist das Fahrrad ' + u('meines Bruders') + '.', 'Genitiv', 'Wessen Fahrrad ist das?'], ['Wir sehen uns ' + u('den Film') + ' an.', 'Akkusativ', 'Wen oder was sehen wir an?'],
+    ['Sie hilft ' + u('ihrer Freundin') + '.', 'Dativ', 'Wem hilft sie?'], ['Er wartet auf ' + u('den Bus') + '.', 'Akkusativ', 'Auf wen oder was wartet er?'],
+    ['Trotz ' + u('des Regens') + ' gehen wir hinaus.', 'Genitiv', 'Trotz wessen gehen wir hinaus?'], ['Mit ' + u('dem Rad') + ' bin ich schneller.', 'Dativ', 'Womit bin ich schneller?'],
+    [u('Mein Opa') + ' erzählt gern Geschichten.', 'Nominativ', 'Wer erzählt Geschichten?'], ['Ich besuche ' + u('meine Tante') + '.', 'Akkusativ', 'Wen besuche ich?']];
+  const fall = (rng) => {
+    const x = rng.fresh(FA, 1, z => '#fa#' + z[0])[0];
+    const it = mc(rng, 'In welchem Fall steht das unterstrichene Satzglied?<div class="ikm-claim">' + x[0] + '</div>', [x[1]].concat(['Nominativ', 'Genitiv', 'Dativ', 'Akkusativ'].filter(c => c !== x[1])));
+    it.solx = 'Frageprobe: ' + x[2] + ' → ' + x[1]; return it;
+  };
+  const ST = [['Der Elefant ist ___ als das Pferd. (groß)', 'größer', ['großer', 'am größten', 'mehr groß']], ['Dieser Weg ist ___ als der andere. (kurz)', 'kürzer', ['kurzer', 'am kürzesten', 'mehr kurz']],
+    ['Heute geht es mir ___ als gestern. (gut)', 'besser', ['guter', 'am besten', 'güter']], ['Ich trinke Tee ___ als Kaffee. (gern)', 'lieber', ['gerner', 'am liebsten', 'mehr gern']],
+    ['Der Großglockner ist der ___ Berg Österreichs. (hoch)', 'höchste', ['höher', 'hochste', 'höhere']], ['Im Winter sind die Tage ___ als im Sommer. (kurz)', 'kürzer', ['kurzer', 'kürzeste', 'mehr kurz']],
+    ['Lisa hat ___ Punkte als ich. (viel)', 'mehr', ['vieler', 'am meisten', 'mehrere']]];
+  const steigerung = (rng) => {
+    const x = rng.fresh(ST, 1, z => '#st#' + z[0])[0];
+    const it = mc(rng, 'Welche Form passt in die Lücke?<div class="ikm-claim">' + x[0].replace('___', '______') + '</div>', [x[1]].concat(x[2]));
+    it.solx = x[0].replace('___', x[1]).replace(/ \(.*\)$/, ''); return it;
   };
 
   // ================================================================ KF3 Wortschatz und sprachliche Ausdrucksmittel
@@ -296,7 +336,10 @@
   const SE = [['Ich habe heute keine Zeit.', 'Ich hab heut keine Zeit.', 'I hob heit ka Zeit.'],
     ['Gehen wir ins Kino?', 'Gehn wir ins Kino?', 'Gemma ins Kino?'],
     ['Was hast du gesagt?', 'Was hast gesagt?', 'Wos host gsogt?'],
-    ['Das Spiel war sehr spannend.', 'Das Match war voll spannend.', 'Des Match woa ur spannend.']];
+    ['Das Spiel war sehr spannend.', 'Das Match war voll spannend.', 'Des Match woa ur spannend.'],
+    ['Hast du schon gegessen?', 'Hast schon gegessen?', 'Hast scho gessn?'],
+    ['Ich weiß es nicht.', 'Ich weiß nicht.', 'I woaß ned.'],
+    ['Komm, wir gehen nach Hause.', 'Komm, gehn wir heim.', 'Kumm, gemma ham.']];
   const sprachebene = (rng) => {
     const x = rng.fresh(SE, 1, z => '#se#' + z[0])[0], ask = rng.int(2);
     const it = mc(rng, 'In welchem Satz wird ' + (ask ? '<b>Dialekt</b>' : '<b>Standardsprache</b>') + ' verwendet?', ask ? [x[2], x[0], x[1]] : [x[0], x[1], x[2]], true);
@@ -305,11 +348,35 @@
   const RG = [['eine E-Mail an die Direktorin', 'Sehr geehrte Frau Direktorin, ich möchte mich für die Exkursion anmelden.', ['Hey Frau Direktorin, ich will beim Ausflug mit!', 'Servus! Schreib mich bitte für den Ausflug auf.', 'Hallo, bin beim Ausflug dabei, passt?']],
     ['eine Bewerbung für ein Praktikum', 'Ich interessiere mich sehr für den Beruf der Tischlerin.', ['Tischlern ist voll cool, deshalb will ich zu euch.', 'I mog des Tischlern echt gern.', 'Tischlerin find ich mega, nehmt mich!']],
     ['einen Zeitungsbericht', 'Am Samstag fand in Graz ein Stadtlauf mit 3 000 Teilnehmern statt.', ['Am Samstag war in Graz so ein Lauf, echt lässig.', 'Leute, ihr glaubt nicht, was am Samstag los war!', 'Samstag, Graz, Lauf – mega Stimmung!']],
-    ['eine Entschuldigung an die Klassenvorständin', 'Liebe Frau Berger, ich konnte gestern leider nicht kommen, weil ich krank war.', ['Hi, war gestern nicht da, war krank, sorry!', 'Servus Frau Berger, i woa krank.', 'Gestern? Ging nicht. Krank. LG']]];
+    ['eine Entschuldigung an die Klassenvorständin', 'Liebe Frau Berger, ich konnte gestern leider nicht kommen, weil ich krank war.', ['Hi, war gestern nicht da, war krank, sorry!', 'Servus Frau Berger, i woa krank.', 'Gestern? Ging nicht. Krank. LG']],
+    ['eine Beschwerde an eine Firma', 'Sehr geehrte Damen und Herren, leider ist das bestellte Paket beschädigt angekommen.', ['Hallo Leute, euer Paket war voll kaputt!', 'Servus, des Packerl is hin.', 'Paket kaputt. Bitte Geld zurück!!!']],
+    ['eine Einladung an die Direktorin', 'Wir laden Sie herzlich zu unserem Schulfest am 20. Juni ein.', ['Kommen Sie halt vorbei, wird lässig!', 'Fest am 20. – sei dabei!', 'Wir feiern, kommts alle!']]];
   const register = (rng) => {
     const x = rng.fresh(RG, 1, z => '#rg#' + z[0])[0];
     const it = mc(rng, 'Welcher Satz passt am besten in ' + x[0] + '?', [x[1]].concat(x[2]), true);
     it.solx = 'Für offizielle Texte passt die Standardsprache, höflich und vollständig.'; return it;
+  };
+
+  const WFD = [['Im Kino ___ Mia ihrer Freundin etwas ins Ohr.', 'flüstert', ['brüllt', 'ruft', 'singt']], ['Der Dieb ___ leise durch das dunkle Haus.', 'schleicht', ['rennt', 'stampft', 'hüpft']],
+    ['Mit dem verstauchten Knöchel ___ Ben zum Arzt.', 'humpelt', ['joggt', 'tanzt', 'spaziert']], ['Die Kinder ___ fröhlich über die Wiese.', 'hüpfen', ['schleichen', 'humpeln', 'kriechen']],
+    ['Vor Schmerz ___ er laut auf.', 'schreit', ['flüstert', 'murmelt', 'erklärt']], ['Leise ___ Opa vor sich hin, sodass ihn niemand versteht.', 'murmelt', ['brüllt', 'verkündet', 'ruft']],
+    ['Die Lehrerin ___ die schwierige Aufgabe noch einmal.', 'erklärt', ['flüstert', 'brüllt', 'jammert']]];
+  const wortfeld = (rng) => {
+    const x = rng.fresh(WFD, 1, z => '#wd#' + z[0])[0];
+    const it = mc(rng, 'Welches Verb passt <b>am besten</b> in die Lücke?<div class="ikm-claim">' + x[0].replace('___', '______') + '</div>', [x[1]].concat(x[2]));
+    it.solx = x[0].replace('___', x[1]); return it;
+  };
+  const FB = [['Kompromiss', 'eine Einigung, bei der beide Seiten etwas nachgeben', ['ein heftiger Streit ohne Ende', 'eine Entscheidung, die nur einer trifft', 'ein Vertrag mit einer Firma']],
+    ['optimistisch', 'zuversichtlich, mit der Erwartung, dass es gut ausgeht', ['traurig und ängstlich', 'sehr genau und ordentlich', 'schnell beleidigt']],
+    ['tolerant', 'bereit, andere Meinungen und Lebensweisen gelten zu lassen', ['sehr streng', 'schnell wütend', 'nicht interessiert']],
+    ['Konsequenz', 'die Folge einer Handlung', ['der Anfang einer Geschichte', 'ein guter Ratschlag', 'eine Entschuldigung']],
+    ['präzise', 'ganz genau', ['ungefähr', 'sehr schnell', 'unhöflich']], ['Motivation', 'der Antrieb, etwas tun zu wollen', ['die Müdigkeit nach der Arbeit', 'eine Pause im Unterricht', 'die Angst vor einer Prüfung']],
+    ['Konflikt', 'ein Streit oder eine Auseinandersetzung', ['eine Feier unter Freunden', 'eine gute Zusammenarbeit', 'eine Reise ins Ausland']],
+    ['recherchieren', 'gezielt nach Informationen suchen', ['etwas auswendig lernen', 'einen Text abschreiben', 'eine Meinung vertreten']]];
+  const fremdbed = (rng) => {
+    const x = rng.fresh(FB, 1, z => '#fb#' + z[0])[0];
+    const it = mc(rng, 'Was bedeutet das Fremdwort „' + x[0] + '“?', [x[1]].concat(x[2]), true);
+    it.solx = x[0] + ': ' + x[1]; return it;
   };
 
   // ================================================================ KF4 Rechtschreibbewusstsein
@@ -359,8 +426,8 @@
     it.solx = 'Richtig: „' + x[3] + '“. Das Programm erkennt nur Wörter, die es nicht gibt – „' + x[1] + '“ gibt es, aber mit anderer Bedeutung.'; return it;
   };
   const FW = { a: [['Maschine', 'Maschiene', 'Mashine', 'Maschinne'], ['Theater', 'Teater', 'Theather', 'Thehater'], ['Computer', 'Kompjuter', 'Komputer', 'Computa'],
-    ['interessant', 'intressant', 'interresant', 'interessannt'], ['Diskussion', 'Diskusion', 'Dißkussion', 'Diskussjon']],
-    b: [['Rhythmus', 'Rythmus', 'Rhytmus', 'Rytmus'], ['Physik', 'Fysik', 'Phüsik', 'Physick'], ['Ingenieur', 'Ingeneur', 'Inschenör', 'Ingenier'], ['Restaurant', 'Restorant', 'Restaurang', 'Restaurannt'], ['Atmosphäre', 'Atmosfäre', 'Athmosphäre', 'Atmosphere']] };
+    ['interessant', 'intressant', 'interresant', 'interessannt'], ['Diskussion', 'Diskusion', 'Dißkussion', 'Diskussjon'], ['Chance', 'Schangse', 'Chanse', 'Schance'], ['Garage', 'Garasche', 'Garahge', 'Garrage']],
+    b: [['Rhythmus', 'Rythmus', 'Rhytmus', 'Rytmus'], ['Physik', 'Fysik', 'Phüsik', 'Physick'], ['Ingenieur', 'Ingeneur', 'Inschenör', 'Ingenier'], ['Restaurant', 'Restorant', 'Restaurang', 'Restaurannt'], ['Atmosphäre', 'Atmosfäre', 'Athmosphäre', 'Atmosphere'], ['Interview', 'Interwiew', 'Intervju', 'Interwiu'], ['Theorie', 'Teorie', 'Theori', 'Theorrie']] };
   const fremdwort = (rng, b) => {
     const x = rng.fresh(FW[b ? 'b' : 'a'], 1, z => '#fw#' + z[0])[0];
     const it = mc(rng, 'Welches Fremdwort ist richtig geschrieben?', x);
@@ -382,6 +449,21 @@
     it.solx = 'Im Wörterbuch stehen Verben in der Grundform, Nomen in der Einzahl, Adjektive in der Grundstufe: ' + x[0] + ' → ' + x[1] + '.'; return it;
   };
 
+  const DD = [['Ich hoffe, ___ du morgen kommst.', false, 'h'], ['___ Buch auf dem Tisch gehört mir.', true, 'b'], ['Er sagt, ___ es morgen regnet.', false, 's'],
+    ['Das Kind, ___ dort spielt, ist mein Bruder.', true, 'k'], ['Weißt du, ___ morgen schulfrei ist?', false, 'w'], ['___ ist mir wirklich egal.', true, 'e'],
+    ['Es ist wichtig, ___ wir zusammenhalten.', false, 'z'], ['Hast du ___ gesehen?', true, 'g'], ['Ich glaube nicht, ___ er Recht hat.', false, 'r'], ['Das Fahrrad, ___ ich mir wünsche, ist rot.', true, 'f']];
+  const dasdass = (rng) => {
+    const it = tf('Setze ein: <b>das</b> oder <b>dass</b>? Kreuze bei jedem Satz an.', rowsOf(rng, DD), 'Satz', ['das', 'dass']);
+    it.solx = '„das“ kann man durch „dieses“, „jenes“ oder „welches“ ersetzen. Geht das nicht, schreibt man „dass“ (Bindewort).'; return it;
+  };
+  const SS = [['Fluss', 'Fluß', 'Flus', 'Fluhs'], ['Fuß', 'Fuss', 'Fus', 'Fuhs'], ['Gras', 'Grass', 'Graß', 'Grahs'], ['Schloss', 'Schloß', 'Schlos', 'Schlohs'],
+    ['heißen', 'heissen', 'heisen', 'heihsen'], ['wissen', 'wißen', 'wisen', 'wiessen'], ['Kuss', 'Kuß', 'Kus', 'Kuhs'], ['Straße', 'Strasse', 'Strase', 'Strahse']];
+  const sz = (rng) => {
+    const x = rng.fresh(SS, 1, z => '#ss#' + z[0])[0];
+    const it = mc(rng, 'Welches Wort ist richtig geschrieben?', x);
+    it.solx = x[0] + ' · Nach kurzem Selbstlaut steht „ss“, nach langem Selbstlaut oder Doppellaut „ß“. Hört man beim Verlängern ein weiches „s“ (Gras – Gräser), schreibt man „s“.'; return it;
+  };
+
   // ------------------------------------------------------------ Vorrat je Kompetenzfeld (a: Stufe 1–2, b: Stufe 3–4)
   const BANK = [
     { k: 1, t: 'Satzglieder', g: (r, b) => satzglied(r, b), a: 1, b: 1 },
@@ -395,17 +477,23 @@
     { k: 1, t: 'Passiv', g: passiv, b: 1 },
     { k: 1, t: 'Indirekte Rede', g: konjunktiv, b: 1 },
     { k: 1, t: 'Gliedsätze', g: gliedsatz, b: 1 },
+    { k: 1, t: 'Satzarten', g: satzart, a: 1 },
+    { k: 1, t: 'Wörtliche Rede', g: woertlich, a: 1, b: 1, h: 1 },
     { k: 2, t: 'Wortarten', g: (r, b) => wortart(r, b), a: 1, b: 1 },
     { k: 2, t: 'Groß oder klein?', g: grossklein, a: 1, b: 1, h: 1 },
     { k: 2, t: 'Wortfamilie', g: wortfamilie, a: 1, b: 1 },
     { k: 2, t: 'Zusammengesetzte Wörter', g: grundwort, a: 1 },
     { k: 2, t: 'Wörter bilden', g: ableitung, a: 1, b: 1, h: 1 },
+    { k: 2, t: 'Steigerung', g: steigerung, a: 1 },
+    { k: 2, t: 'Die vier Fälle', g: fall, b: 1 },
     { k: 3, t: 'Gleiche Bedeutung', g: synonym, a: 1, b: 1, h: 1 },
     { k: 3, t: 'Gegenteil', g: gegenteil, a: 1 },
     { k: 3, t: 'Oberbegriff', g: oberbegriff, a: 1 },
     { k: 3, t: 'Redewendungen', g: (r, b) => redewendung(r, b), a: 1, b: 1, h: 1 },
     { k: 3, t: 'Sprachebenen', g: sprachebene, a: 1, b: 1 },
     { k: 3, t: 'Passende Sprache', g: register, b: 1 },
+    { k: 3, t: 'Treffende Verben', g: wortfeld, a: 1 },
+    { k: 3, t: 'Fremdwörter verstehen', g: fremdbed, b: 1 },
     { k: 4, t: 'Verwandte Wörter', g: stamm, a: 1 },
     { k: 4, t: 'Verlängern', g: (r, b) => verlaengern(r, b), a: 1, b: 1 },
     { k: 4, t: 'Lang oder kurz?', g: dehnung, a: 1, b: 1, h: 1 },
@@ -413,7 +501,9 @@
     { k: 4, t: 'Rechtschreibprogramm', g: programm, b: 1 },
     { k: 4, t: 'Fremdwörter', g: (r, b) => fremdwort(r, b), a: 1, b: 1 },
     { k: 4, t: 'Wörterbuch', g: woerterbuch, a: 1 },
-    { k: 4, t: 'Stichwort im Wörterbuch', g: grundform, b: 1 }
+    { k: 4, t: 'Stichwort im Wörterbuch', g: grundform, b: 1 },
+    { k: 4, t: 'das oder dass?', g: dasdass, a: 1, b: 1 },
+    { k: 4, t: 's, ss oder ß?', g: sz, b: 1 }
   ];
 
   // ------------------------------------------------------------ Höhen (wie iKM Mathematik, gleiche Bausteine) und Seiten
