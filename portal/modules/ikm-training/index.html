@@ -66,6 +66,7 @@
     .fach span { font-size: .84rem; color: var(--hos-muted); }
     .fach.active { border-color: var(--subject); background: var(--subject-soft); }
     .small { font-size: .84rem; }
+    .hos-pill.bad { background: var(--hos-bad-soft); border-color: var(--hos-bad-line); color: var(--hos-bad); }
 
     /* Ergebnis */
     .res-head { display: flex; gap: 14px; align-items: center; }
@@ -143,10 +144,10 @@
     const top = $('#top'), stage = $('#stage'), bottom = $('#bottom');
 
     const FACH = {
-      deutsch: { id: 'ikm-lesen', name: 'Deutsch – Lesen', short: 'Deutsch', body: 'subject-deutsch', badge: 'is-deutsch', img: 'Lesen_Buch-Stehend', info: 'Zwei Texte mit 14 Aufgaben' },
-      sprache: { id: 'ikm-sprache', name: 'Deutsch – Sprachbewusstsein', short: 'Deutsch', body: 'subject-deutsch', badge: 'is-deutsch', img: 'Korrigieren_Rotstift', info: '12 Aufgaben zu Satz, Wort und Schreibung' },
-      mathe: { id: 'ikm-mathe', name: 'Mathematik', short: 'Mathe', body: 'subject-mathe', badge: 'is-mathe', img: 'Mathe_Taschenrechner', info: '10 Aufgaben aus allen Bereichen' },
-      englisch: { id: 'ikm-englisch', name: 'Englisch – Listening und Reading', short: 'Englisch', body: 'subject-englisch', badge: 'is-english', img: 'Lesen_Buch-Sitzend', info: '7 Aufgaben mit 21 Punkten, mit Hörtexten' }
+      deutsch: { id: 'ikm-lesen', name: 'Deutsch – Lesen', short: 'Deutsch', body: 'subject-deutsch', badge: 'is-deutsch', img: 'Lesen_Buch-Stehend', info: 'Zwei Texte mit 14 Aufgaben', min: 30 },
+      sprache: { id: 'ikm-sprache', name: 'Deutsch – Sprachbewusstsein', short: 'Deutsch', body: 'subject-deutsch', badge: 'is-deutsch', img: 'Korrigieren_Rotstift', info: '12 Aufgaben zu Satz, Wort und Schreibung', min: 15 },
+      mathe: { id: 'ikm-mathe', name: 'Mathematik', short: 'Mathe', body: 'subject-mathe', badge: 'is-mathe', img: 'Mathe_Taschenrechner', info: '10 Aufgaben aus allen Bereichen', min: 20 },
+      englisch: { id: 'ikm-englisch', name: 'Englisch – Listening und Reading', short: 'Englisch', body: 'subject-englisch', badge: 'is-english', img: 'Lesen_Buch-Sitzend', info: '7 Aufgaben mit 21 Punkten, mit Hörtexten', min: 30 }
     };
     const AREA = {
       SK1: 'Informationen entnehmen', SK2: 'Schlussfolgerungen ziehen', SK3: 'Den Text als Ganzes erfassen', SK4: 'Reflektieren und beurteilen',
@@ -160,7 +161,9 @@
     const LV = { 3: [[1, 'Stufe 1 (leicht)'], [2, 'Stufe 2 (mittel)']], 4: [[3, 'Stufe 3 (schwer)'], [4, 'Stufe 4 (Profi)']] };
     const LVN = { 1: 'Stufe 1', 2: 'Stufe 2', 3: 'Stufe 3', 4: 'Stufe 4' };
 
-    let W = Object.assign({ fach: 'deutsch', kl: 3, level: 1, set: 1 }, R.load('wahl', {}));
+    let W = Object.assign({ fach: 'deutsch', kl: 3, level: 1, set: 1, zeit: 0 }, R.load('wahl', {}));
+    const ZEIT = [[0, 'ohne'], [15, '15 min'], [20, '20 min'], [30, '30 min'], [45, '45 min']];
+    if (!ZEIT.some(z => z[0] === W.zeit)) W.zeit = 0;
     if (!FACH[W.fach]) W.fach = 'deutsch';
     if (!LV[W.kl]) W.kl = 3;
     if (!LV[W.kl].some(x => x[0] === W.level)) W.level = LV[W.kl][0][0];
@@ -189,9 +192,11 @@
         '<div class="st-row"><span class="hos-label">Stufe</span>' + seg('level', LV[W.kl], W.level) + '</div>' +
         '<div class="st-row"><span class="hos-label">Aufgabenset</span>' + seg('set', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], ['neu', 'neu gemischt']], W.set) +
         '<span class="hos-muted small">Set 1–6 hat dieselben Aufgaben wie Blatt 1–6 im Übungsblatt-Generator.</span></div>' +
+        '<div class="st-row"><span class="hos-label">Zeitlimit</span>' + seg('zeit', ZEIT, W.zeit) +
+        '<span class="hos-muted small">Bei der iKM PLUS hast du pro Fach etwa 45 Minuten. Für dieses kürzere Set passen etwa ' + FACH[W.fach].min + ' Minuten.</span></div>' +
         (W.fach === 'englisch' ? '<div class="hos-merke">Für Listening brauchst du Kopfhörer oder Lautsprecher. Lies zuerst die Fragen, dann klick auf „Hörtext abspielen“. Jeder Hörtext läuft zweimal.</div>' : '') +
         '</section>';
-      bottom.innerHTML = '<div class="hos-feedback">' + esc(FACH[W.fach].name) + ' · ' + esc(LVN[W.level]) + ' · ' + (W.set === 'neu' ? 'neu gemischt' : 'Set ' + W.set) + '</div><button type="button" class="hos-btn primary" id="go">Los geht\'s →</button>';
+      bottom.innerHTML = '<div class="hos-feedback">' + esc(FACH[W.fach].name) + ' · ' + esc(LVN[W.level]) + ' · ' + (W.set === 'neu' ? 'neu gemischt' : 'Set ' + W.set) + (W.zeit ? ' · ' + W.zeit + ' Minuten' : '') + '</div><button type="button" class="hos-btn primary" id="go">Los geht\'s →</button>';
     }
 
     // ------------------------------------------------------------ Test aufbauen
@@ -250,7 +255,7 @@
         }
         screens.push({ nr, title: t.title, instr: t.instr, left, b, s, items: [] });
       });
-      T = { view: 'test', screens, cur: 0, t0: Date.now(), t1: 0, label: f.name + ' · ' + LVN[W.level] + ' · ' + (W.set === 'neu' ? 'neu gemischt' : 'Set ' + W.set), saved: false, sure: false };
+      T = { view: 'test', screens, cur: 0, t0: Date.now(), t1: 0, limit: (W.zeit || 0) * 60, timeUp: false, label: f.name + ' · ' + LVN[W.level] + ' · ' + (W.set === 'neu' ? 'neu gemischt' : 'Set ' + W.set) + (W.zeit ? ' · ' + W.zeit + ' min' : ''), saved: false, sure: false };
       screens.forEach(analyze);
     }
 
@@ -397,7 +402,15 @@
         (last && T.view === 'test' ? '<button type="button" class="hos-btn primary" id="submit2">Abgeben</button>' : '<button type="button" class="hos-btn primary" id="next"' + (last ? ' disabled' : '') + '>Weiter →</button>');
     }
     function changed() { if (!T || T.view !== 'test') return; T.sure = false; paintTop(); paintBottom(); }
-    function tick() { const c = $('#clock'); if (!c || !T) return; const s = Math.floor(((T.t1 || Date.now()) - T.t0) / 1000); c.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+    const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    function tick() {
+      const c = $('#clock'); if (!T) return;
+      const s = Math.floor(((T.t1 || Date.now()) - T.t0) / 1000);
+      if (!T.limit) { if (c) c.textContent = mmss(s); return; }
+      const left = Math.max(0, T.limit - s);
+      if (c) { c.textContent = 'noch ' + mmss(left); c.className = 'hos-pill' + (left <= 60 ? ' bad' : left <= 300 ? ' warn' : ''); c.title = 'Zeitlimit: ' + (T.limit / 60) + ' Minuten'; }
+      if (!left && T.view === 'test' && !T.t1) { T.timeUp = true; T.sure = true; submit(); }
+    }
     function startTimer() { stopTimer(); timer = setInterval(tick, 1000); }
     function stopTimer() { if (timer) clearInterval(timer); timer = null; }
 
@@ -436,10 +449,11 @@
     function viewResult() {
       stopTimer(); setSubject(W.fach);
       const p = T.max ? Math.round(T.pts / T.max * 100) : 0, secs = Math.round((T.t1 - T.t0) / 1000);
-      top.innerHTML = '<span class="hos-pill"><b>Ergebnis</b>&nbsp;· ' + esc(T.label) + '</span><span class="hos-spacer"></span><span class="hos-pill">Zeit: <b>' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') + '</b></span>';
+      top.innerHTML = '<span class="hos-pill"><b>Ergebnis</b>&nbsp;· ' + esc(T.label) + '</span><span class="hos-spacer"></span><span class="hos-pill' + (T.timeUp ? ' warn' : '') + '">Zeit: <b>' + mmss(Math.min(secs, T.limit || secs)) + '</b>' + (T.limit ? '&nbsp;von ' + (T.limit / 60) + ' min' : '') + '</span>';
       stage.className = 'hos-stage two';
       const img = T.pending ? 'Gesicht_Nachdenken-Idee' : p >= 80 ? 'Lob_Pokal' : p >= 50 ? 'Lob_Daumen-Hoch' : 'Gesicht_Nachdenken-Frage';
       let L = '<section class="hos-panel scroll"><div class="res-head"><img src="' + MINI(img) + '" alt=""><div><div class="res-big">' + T.pts + ' von ' + T.max + ' Punkten</div>' +
+        (T.timeUp ? '<div class="hos-feedback warn" style="margin:4px 0">Die Zeit war um – deine Antworten wurden automatisch abgegeben.</div>' : '') +
         '<div class="hos-muted">' + (T.pending ? 'Noch ' + T.pending + ' offene Antwort' + (T.pending > 1 ? 'en' : '') + ' selbst prüfen (rechts) – dann ist dein Ergebnis fertig.' : p + ' % · ' + (p >= 80 ? 'Sehr stark!' : p >= 50 ? 'Gut – schau dir die Fehler an.' : 'Schau dir die Lösungen in Ruhe an und übe die Bereiche mit wenig Punkten.')) + '</div></div></div>';
       L += '<table class="area-t">' + Object.keys(T.areas).filter(k => T.areas[k][1]).map(k => {
         const a = T.areas[k], q = Math.round(a[0] / a[1] * 100);
@@ -504,6 +518,7 @@
         if (k === 'kl') { W.kl = +v; W.level = LV[W.kl][0][0]; }
         if (k === 'level') W.level = +v;
         if (k === 'set') W.set = v === 'neu' ? 'neu' : +v;
+        if (k === 'zeit') W.zeit = +v;
         R.save('wahl', W); viewStart(); return;
       }
       if (t.id === 'go') { buildTest(); viewTest(); return; }
