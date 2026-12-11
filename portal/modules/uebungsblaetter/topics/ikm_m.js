@@ -25,8 +25,16 @@
   // ------------------------------------------------------------ Antwortformate
   const L4 = 'ABCD';
   // eine richtige Antwort aus vier; opts: [richtig, falsch, falsch, falsch] → werden gemischt
+  // Antwortmöglichkeiten ohne Doppelte; fehlen welche, werden Zahlen der richtigen Antwort leicht verändert
+  const plainO = (h) => String(h).replace(/<[^>]+>/g, '').replace(/&nbsp;|\s+/g, ' ').trim();
+  const tweak = (s, k) => String(s).replace(/(\d+(?:,\d+)?)/, (m) => { const dec = (m.split(',')[1] || '').length, v = parseFloat(m.replace(',', '.')) + k * Math.pow(10, -dec); return v <= 0 ? m : v.toFixed(dec).replace('.', ','); });
+  function uniqOpts(opts) {
+    const o = []; opts.forEach(x => { if (!o.some(y => plainO(y) === plainO(x))) o.push(x); });
+    for (let k = 1; o.length < 4 && k < 30; k++) { const c = tweak(opts[0], k % 2 ? Math.ceil(k / 2) : -Math.ceil(k / 2)); if (!o.some(y => plainO(y) === plainO(c))) o.push(c); }
+    return o.slice(0, 4);
+  }
   function mc(rng, q, opts, wide) {
-    const o = rng.shuffle(opts.map((t, i) => [t, i === 0]));
+    const o = rng.shuffle(uniqOpts(opts).map((t, i) => [t, i === 0]));
     const cell = (x, k, s) => '<div class="ikm-opt">' + (s && x[1] ? '<span class="cbox on">' + sol('✗') + '</span>' : box) + ' <b>' + L4[k] + '</b>&nbsp; ' + x[0] + '</div>';
     const grid = (s) => '<div class="ikm-opts' + (wide ? ' w1' : '') + '">' + o.map((x, k) => cell(x, k, s)).join('') + '</div>';
     return { q, body: grid(false), sol: grid(true), ans: L4[o.findIndex(x => x[1])] };

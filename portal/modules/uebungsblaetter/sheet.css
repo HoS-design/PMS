@@ -368,3 +368,24 @@ svg.dia text { font-family: 'Atkinson Hyperlegible', Arial, sans-serif; }
 .ikm-bp svg { margin-left: 2mm; }
 .ikm-bps svg { display: block; margin: 0.5mm 0; }
 .ikm-bpgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 4mm; margin: 1mm 0; }
+/* iKM PLUS – Deutsch */
+.story.poem .stz { margin: 0 0 2.2mm; }
+.story.poem .stz:last-child { margin-bottom: 0; }
+.story.poem .vl { position: relative; padding-left: 9mm; line-height: 1.5; }
+.story.poem .vn { position: absolute; left: 0; width: 6mm; text-align: right; font-size: 7.5pt; color: #888; top: 0.4mm; }
+.ikm-src { font-size: 8pt; color: #666; margin-top: 1mm; text-align: right; }
+.ikm-infobox { padding-bottom: 2mm; }
+.ikm-info .ikm-ih { font-weight: 700; font-size: 10.5pt; margin: 0 0 1.5mm; }
+.ikm-row { display: flex; gap: 4mm; align-items: flex-start; margin-bottom: 2mm; flex-wrap: wrap; }
+.ikm-panel { border: 0.25mm solid #ddd; border-radius: 1.5mm; padding: 1.5mm 2mm; }
+.ikm-ph { font-size: 9pt; margin-bottom: 1mm; color: #333; }
+.ikm-ph b { display: inline-grid; place-items: center; width: 4.5mm; height: 4.5mm; border-radius: 50%; background: var(--red); color: #fff; font-size: 8pt; margin-right: 1mm; }
+.ubt.ikm-it { width: auto; font-size: 9.5pt; margin: 0; }
+.ubt.ikm-ord { width: auto; min-width: 60%; }
+.ubt.ikm-ord td:first-child { width: 12mm; text-align: center; }
+.ikm-nbox { display: inline-block; width: 7mm; height: 6mm; border: 0.3mm solid #333; vertical-align: middle; }
+.ikm-match { display: flex; gap: 8mm; align-items: flex-start; }
+.ubt.ikm-ml { width: auto; }
+.ubt.ikm-ml td:last-child { width: 18mm; text-align: center; }
+.ikm-mr { font-size: 10.5pt; line-height: 1.7; margin-top: 1mm; }
+.ikm-k.ikm-ki { display: inline; margin: 0 0 0 2mm; white-space: nowrap; }
