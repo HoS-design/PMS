@@ -37,7 +37,7 @@
     const mc = (s) => qa(s).map(o => Object.assign(o, { o: o.r.split(' | ').map(y => y.trim()) }));
     return (x.P = { x, T, kreuz: mc(x.kreuz), haupt: mc(x.haupt), frage: qa(x.frage), warum: qa(x.warum), mein: qa(x.mein),
       rf: rows(x.rf).map(l => { const m = l.match(/^(\d*)\s*([+\-?])\s*(.*)$/); return { a: +m[1] || 0, k: { '+': 'R', '-': 'F', '?': 'N' }[m[2]], q: m[3] }; }),
-      wort: rows(x.wort).map(l => { const [w, r] = cut2(l, ' = '); return { w, o: r.split(' | ').map(y => y.trim()), a: T.findIndex(p => plain(p.p).toLowerCase().includes(w.toLowerCase())) + 1 }; }) });
+      wort: rows(x.wort).map(l => { const [w, r] = cut2(l, ' = '); return { w, o: r.split(' | ').map(y => y.trim()), a: T.findIndex(p => new RegExp('(?:^|[^a-zäöüß])' + w.toLowerCase() + '(?![a-zäöüß])').test(plain(p.p).toLowerCase())) + 1 }; }) });
   }
   // Text und Aufgaben einer Stufe: nur, was auf dieser Stufe im Text steht; Absätze neu gezählt
   function level(id, L) {
@@ -73,14 +73,14 @@
     const out = [], add = (t, sk, p) => { if (t) out.push(last(t, { sk: [sk], p })); };
     if (x.T.length > 2) add(LK.K.heads('sach')(r, 0), 3, 1);
     // Ankreuzen: Informationen (SK1) und Schlüsse (SK2) gemischt, nach dem Absatz geordnet
-    const nM = N([3, 3, 4], L), mc = LK.pick(r, x.k, x.kreuz, nM, q => q.q + ' ' + q.o.join(' '), ['2', '1'], q => q.s ? '2' : '1'); mc.forEach((q, i) => { q.p = [1, 1, 4, 7][i]; });
+    const nM = N([3, 3, 4], L), mc = LK.pick(r, x.k, x.kreuz, nM, q => q.q + ' ' + q.o.join(' '), L === 1 ? ['2', '1', '1'] : ['2', '1', '2', '1'], q => q.s ? '2' : '1'), nr = { true: 0, false: 0 }; mc.forEach(q => { q.p = (q.s ? [1, 4, 9] : [1, 5, 7])[nr[q.s]++] || 9; });
     mc.slice().sort((a, b) => a.a - b.a).forEach(q => add(mcTask(r, q, L), q.s ? 2 : 1, q.p));
     add(rfTask(x, r, N([5, 6, 6], L), L > 1), 1, 1);
     r.shuffle(x.wort).slice(0, N([2, 2, 3], L)).forEach((q, i) => add(mcTask(r, { q: 'Was bedeutet „' + q.w + '“ in Absatz ' + q.a + '?', o: q.o, a: 0 }, L), 2, [2, 6, 10][i]));
     LK.pick(r, x.k, x.frage, 2, q => q.q + ' ' + q.r).map((q, i) => [q, [1, 8][i]]).sort((a, b) => a[0].a - b[0].a).forEach(([q, p]) => add(openTask(q, 1, true), 1, p));
     LK.pick(r, x.k, x.warum, N([1, 1, 2], L), q => q.q).forEach((q, i) => add(openTask(q, 2), 2, [2, 9][i]));
     if (x.haupt.length) add(mcTask(r, x.haupt[r.int(x.haupt.length)], L), 3, 3);
-    if (x.mein.length) { const m = x.mein[r.int(x.mein.length)]; add(last(openTask({ q: m.q, r: 'Eigene Meinung. Darauf kommt es an: ' + m.r, a: 0 }, N([2, 3, 3], L)), { instr: N(['Schreib einen oder zwei Sätze.', 'Schreib zwei oder drei Sätze und begründe deine Meinung.', 'Schreib drei oder vier Sätze und begründe deine Meinung mit dem Text.'], L) }), 4, 1); }
+    if (x.mein.length) { const m = x.mein[r.int(x.mein.length)]; add(last(openTask({ q: m.q, r: 'Eigene Antwort. Darauf kommt es an: ' + m.r.replace(/^(?:Eine?|Mindestens|Zwei|Ob)\b/, z => z.toLowerCase()), a: 0 }, N([2, 3, 3], L)), { instr: N(['Schreib einen oder zwei Sätze.', 'Schreib zwei oder drei Sätze und begründe deine Meinung.', 'Schreib drei oder vier Sätze und begründe deine Meinung mit dem Text.'], L) }), 4, 1); }
     return out.map(t => last({ instr: '' }, t));
   }
 
