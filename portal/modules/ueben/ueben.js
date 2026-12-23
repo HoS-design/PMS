@@ -47,12 +47,13 @@
     keys.hidden = true;
     const h = decodeURIComponent(location.hash.slice(1));
     if (FACH[h]) { W.fach = h; return viewCatalog(); }
-    const m = h.match(/^([a-z0-9-]+?)(?:-([1-4]))?(?:-([1-6]|v\d+))?$/), t = m && UB.topics.find(x => x.id === m[1] && !x.review);
+    const m = h.match(/^([a-z0-9-]+?)(?:-([1-4]))?(?:-([1-6]|v\d+))?(-lesen)?$/), t = m && UB.topics.find(x => x.id === m[1] && !x.review);
     if (!t) return viewCatalog();
     W.fach = fachOf(t); if (!t.klassen.includes(W.klasse)) W.klasse = t.klassen[0];
-    if (m[2] && t.levels[m[2]]) return startRun(t, +m[2], m[3] || newSet());
+    if (m[2] && t.levels[m[2]]) return m[4] && canRead(t) ? startRun(t, +m[2], /^v/.test(m[3]) ? m[3] : '1', true) : startRun(t, +m[2], m[3] || newSet());
     viewTopic(t);
   }
+  const canRead = (t) => !!t.lesen && t.lesen();   // VU: eigener Lesetext je Thema (vu_lesen.js)
   const newSet = () => 'v' + (6 * (16667 + Math.floor(Math.random() * 149990)) + Math.floor(Math.random() * 6));
 
   // ------------------------------------------------------------ Themenliste
@@ -69,8 +70,8 @@
   function paintList(q) {
     const list = topicsOf(W.fach, W.klasse); let h = ''; q = q.trim().toLowerCase();
     if (q) {
-      const m = q.replace(/^code:?\s*/, '').match(/^([a-z0-9-]+?)-([1-4])-([1-6]|v\d+)$/), t = m && UB.topics.find(x => x.id === m[1]);
-      if (t) h += '<div class="cat-area">Dein Blatt</div><div class="cat-grid"><button type="button" class="cat-item" data-go="' + esc(m[0]) + '"><img src="' + IMG(t.img) + '" alt=""><span><b>' + esc(t.title) + '</b><small>Stufe ' + m[2] + ' · Blatt ' + esc(m[3].replace('v', '')) + '</small></span></button></div>';
+      const m = q.replace(/^code:?\s*/, '').match(/^([a-z0-9-]+?)-([1-4])-([1-6]|v\d+)(-lesen)?$/), t = m && UB.topics.find(x => x.id === m[1]);
+      if (t) h += '<div class="cat-area">Dein Blatt</div><div class="cat-grid"><button type="button" class="cat-item" data-go="' + esc(m[0]) + '"><img src="' + IMG(t.img) + '" alt=""><span><b>' + esc(t.title) + '</b><small>Stufe ' + m[2] + (m[4] ? ' · Lesetext' : ' · Blatt ' + esc(m[3].replace('v', ''))) + '</small></span></button></div>';
       const hit = (x) => (x.title + ' ' + x.id).toLowerCase().includes(q), here = list.filter(hit), other = q.length < 3 ? [] : UB.topics.filter(x => !x.review && x.area !== 'ikm' && !UB.online.PAPER.includes(x.id) && !list.includes(x) && hit(x)).slice(0, 24);
       if (here.length) h += '<div class="cat-area">Gefunden</div><div class="cat-grid">' + here.map(x => item(x)).join('') + '</div>';
       if (other.length) h += '<div class="cat-area">Andere Klassen und Fächer</div><div class="cat-grid">' + other.map(x => item(x, FACH[fachOf(x)][0] + ' · ' + x.klassen.map(k => k + '.').join(', ') + ' Klasse')).join('') + '</div>';
@@ -82,6 +83,8 @@
   }
 
   // ------------------------------------------------------------ Thema: Stufe wählen
+  const readBox = (t, s) => !canRead(t) ? '' : '<div class="rd"><img src="' + IMG('Lesen_Buch-Stehend') + '" alt=""><div><b>Lesen: ' + esc(UB.vuLese.title(t.id)) + '</b><div class="hos-muted small">' + esc(UB.vuLese.art(t.id)) + ' mit Aufgaben wie bei der iKM PLUS. Je höher die Stufe, desto länger der Text.</div><div class="rd-b">' +
+    [1, 2, 3].map(l => { const x = s[t.id + '|L' + l]; return '<button type="button" class="hos-btn small" data-read="' + l + '" data-id="' + t.id + '">Stufe ' + l + (x ? ' · ' + x.p + ' %' : '') + '</button>'; }).join('') + '</div></div></div>';
   function viewTopic(t) {
     T = null; subject(fachOf(t)); const s = stand();
     top.innerHTML = '<button type="button" class="hos-btn small" data-home="1">← Themen</button><span class="hos-pill"><b>' + esc(t.title) + '</b></span>';
@@ -90,13 +93,13 @@
       [1, 2, 3, 4].filter(l => t.levels[l]).map(l => {
         const n = build(t, l, 'b1').screens.length, x = s[t.id + '|' + l];
         return '<button type="button" class="lv" data-level="' + l + '" data-id="' + t.id + '"' + (n ? '' : ' disabled') + '><b>Stufe ' + l + ' · ' + LV[l] + '</b><ul>' + t.levels[l].ichkann.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul><span class="last">' + (!n ? 'Diese Stufe gibt es nur auf dem Blatt.' : x ? 'Zuletzt ' + x.p + ' % auf Anhieb richtig' : n1(n, 'Aufgabe', 'Aufgaben')) + '</span></button>';
-      }).join('') + '</div>' + (t.merk ? '<details class="ix-merk"><summary>Merkkasten</summary><div>' + t.merk + '</div></details>' : '') + '</section>';
+      }).join('') + '</div>' + readBox(t, s) + (t.merk ? '<details class="ix-merk"><summary>Merkkasten</summary><div>' + t.merk + '</div></details>' : '') + '</section>';
     bottom.innerHTML = '<div class="hos-feedback">Tippe auf eine Stufe, dann geht es los.</div><a class="hos-btn" href="/uebungsblaetter/#' + t.id + '">Blatt ausdrucken</a>';
   }
 
   // ------------------------------------------------------------ Übung aufbauen
-  function build(t, level, set) {
-    const tasks = t.mix && (/^v/.test(set) || set === 'b1') ? t.mix(level, set) : t.build(level, UB.makeRng(t.id + '|' + level + '|' + (/^v/.test(set) ? set : 'b' + String(set).replace(/^b/, ''))));
+  function build(t, level, set, read) {
+    const tasks = read ? t.read(level, /^v/.test(set) ? set : 'b1') : t.mix && (/^v/.test(set) || set === 'b1') ? t.mix(level, set) : t.build(level, UB.makeRng(t.id + '|' + level + '|' + (/^v/.test(set) ? set : 'b' + String(set).replace(/^b/, ''))));
     const screens = [], paper = [], info = []; let ctx = '', fresh = true;
     tasks.forEach(k => {
       if (k.solOnly) return;
@@ -112,10 +115,10 @@
     });
     return { screens, paper, info };
   }
-  function startRun(t, level, set) {
-    const b = build(t, level, set);
+  function startRun(t, level, set, read) {
+    const b = build(t, level, set, read);
     if (!b.screens.length) return viewTopic(t);
-    T = Object.assign({ t, level, set, cur: 0, saved: false, t0: Date.now() }, b);
+    T = Object.assign({ t, level, set, read: !!read, key: t.id + '|' + (read ? 'L' : '') + level, code: t.id + '-' + level + '-' + set + (read ? '-lesen' : ''), cur: 0, saved: false, t0: Date.now() }, b);
     T.screens.forEach((sc, i) => {
       const d = document.createElement('div'); d.className = 'ubx'; d.hidden = true;
       d.innerHTML = '<div class="task"><h3><span class="nr">' + (i + 1) + '</span>' + esc(sc.title) + '</h3>' + (sc.instr ? '<p class="instr">' + esc(sc.instr) + '</p>' : '') + (sc.how ? '<p class="how">' + esc(sc.how) + '</p>' : '') + '</div>';
@@ -145,7 +148,7 @@
   const pts = (sc) => ({ first: sc.slots.filter(s => s.pt === 2).length, second: sc.slots.filter(s => s.pt === 1).length, all: sc.slots.length });
   const state = (sc) => { if (!sc.done) return ''; const p = pts(sc); return p.first === p.all ? ' done' : p.first + p.second ? ' part' : ' bad'; };
   function paintTop() {
-    top.innerHTML = '<button type="button" class="hos-btn small" data-topicview="1">← Stufen</button><span class="hos-pill"><b>' + esc(T.t.title) + '</b>&nbsp;· Stufe ' + T.level + (/^v/.test(T.set) ? '' : ' · Blatt ' + T.set) + '</span><div class="hos-steps">' +
+    top.innerHTML = '<button type="button" class="hos-btn small" data-topicview="1">← Stufen</button><span class="hos-pill"><b>' + esc(T.t.title) + '</b>&nbsp;· Stufe ' + T.level + (T.read ? ' · Lesetext' : /^v/.test(T.set) ? '' : ' · Blatt ' + T.set) + '</span><div class="hos-steps">' +
       T.screens.map((s, i) => '<button type="button" class="hos-step' + (i === T.cur ? ' current' : '') + state(s) + '" data-step="' + i + '" aria-label="Aufgabe ' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>';
   }
   function paintBottom() {
@@ -229,17 +232,17 @@
     const openT = T.screens.filter(s => !s.done).length, sum = T.screens.reduce((a, s) => { const p = pts(s); a.first += p.first; a.second += p.second; a.all += p.all; return a; }, { first: 0, second: 0, all: 0 });
     const p = Math.round(sum.first / sum.all * 100); T.view = 'result'; keys.hidden = true;
     if (!T.saved && !openT) {
-      T.saved = true; const s = stand(); s[T.t.id + '|' + T.level] = { p, d: Date.now() }; R.save('stand', s);
-      R.round({ score: sum.first, total: sum.all, label: FACH[fachOf(T.t)][0] + ': ' + T.t.title + ', Stufe ' + T.level, wrong: T.screens.filter(x => pts(x).first < pts(x).all).map(x => x.title + ': ' + pts(x).first + ' von ' + pts(x).all) });
+      T.saved = true; const s = stand(); s[T.key] = { p, d: Date.now() }; R.save('stand', s);
+      R.round({ score: sum.first, total: sum.all, label: FACH[fachOf(T.t)][0] + ': ' + T.t.title + (T.read ? ' (Lesetext)' : '') + ', Stufe ' + T.level, wrong: T.screens.filter(x => pts(x).first < pts(x).all).map(x => x.title + ': ' + pts(x).first + ' von ' + pts(x).all) });
     }
     top.innerHTML = '<button type="button" class="hos-btn small" data-topicview="1">← Stufen</button><span class="hos-pill"><b>Ergebnis</b>&nbsp;· ' + esc(T.t.title) + ' · Stufe ' + T.level + '</span>';
     stage.className = 'hos-stage one';
-    const img = p >= 80 ? 'Lob_Pokal' : p >= 50 ? 'Lob_Daumen-Hoch' : 'Gesicht_Nachdenken-Idee', code = T.t.id + '-' + T.level + '-' + T.set;
+    const img = p >= 80 ? 'Lob_Pokal' : p >= 50 ? 'Lob_Daumen-Hoch' : 'Gesicht_Nachdenken-Idee', code = T.code;
     stage.innerHTML = '<section class="hos-panel scroll"><div class="res-head"><img src="' + IMG(img) + '" alt=""><div><div class="res-big">' + sum.first + ' von ' + sum.all + ' auf Anhieb richtig</div><div class="hos-muted">' +
       (sum.second ? n1(sum.second, 'Stelle hast', 'Stellen hast') + ' du im zweiten Versuch geschafft. ' : '') + (openT ? n1(openT, 'Aufgabe ist', 'Aufgaben sind') + ' noch offen. Mach sie fertig, dann wird dein Ergebnis gespeichert.' : p >= 80 ? 'Das sitzt! Probier die nächste Stufe.' : p >= 50 ? 'Gut! Mit neuen Aufgaben wirst du noch sicherer.' : 'Lies den Merkkasten und übe diese Stufe noch einmal.') + '</div></div></div>' +
       '<table class="res-t">' + T.screens.map((s, i) => { const x = pts(s), c = !s.done ? '' : tone(x.first / x.all * 100); return '<tr data-step="' + i + '" tabindex="0"><td>' + (i + 1) + '. ' + esc(s.title) + '</td><td class="r ' + c + '">' + (s.done ? x.first + ' / ' + x.all : 'offen') + '</td></tr>'; }).join('') + '</table>' +
       '<p class="hos-muted small">Tippe auf eine Aufgabe, um sie noch einmal anzusehen.' + (T.paper.length ? ' Nur auf dem ausgedruckten Blatt: ' + esc(T.paper.join(', ')) + '.' : '') + '</p></section>';
-    const nx = T.level < 4 && T.t.levels[T.level + 1] && build(T.t, T.level + 1, 'b1').screens.length;
+    const nx = T.level < 4 && T.t.levels[T.level + 1] && build(T.t, T.level + 1, 'b1', T.read).screens.length;
     bottom.innerHTML = '<div class="hos-feedback ' + (openT ? 'warn' : 'good') + '">' + (openT ? 'Noch nicht fertig.' : 'Gespeichert. Unter „Meine Ergebnisse“ (oben) kannst du es zeigen.') + '</div><a class="hos-btn soft" href="/uebungsblaetter/#' + code + '">Blatt ausdrucken</a>' +
       '<button type="button" class="hos-btn' + (p >= 80 && nx ? '' : ' primary') + '" id="again">Neue Aufgaben</button>' + (nx ? '<button type="button" class="hos-btn' + (p >= 80 ? ' primary' : '') + '" id="up">Stufe ' + (T.level + 1) + ' →</button>' : '');
   }
@@ -251,6 +254,7 @@
     if (d.topic) { go(d.topic); return; }
     if (d.go) { go(d.go); return; }
     if (d.home) { history.replaceState(null, '', location.pathname + location.search); viewCatalog(); return; }
+    if (d.read) { go(d.id + '-' + d.read + '-1-lesen'); return; }
     if (d.level) { go(d.id + '-' + d.level + '-' + newSet()); return; }
     if (d.topicview) { go(T.t.id); return; }
     if (!T) return;
@@ -259,8 +263,8 @@
     else if (t.id === 'solve') check(true);
     else if (t.id === 'skip') { const n = T.screens.findIndex((s, i) => i > T.cur && !s.done); if (n >= 0) show(n); else viewResult(); }
     else if (t.id === 'next') { let n = T.screens.findIndex((s, i) => i > T.cur && !s.done); if (n < 0) n = T.screens.findIndex(s => !s.done); if (n < 0) viewResult(); else show(n); }
-    else if (t.id === 'again') go(T.t.id + '-' + T.level + '-' + newSet());
-    else if (t.id === 'up') go(T.t.id + '-' + (T.level + 1) + '-' + newSet());
+    else if (t.id === 'again') go(T.t.id + '-' + T.level + '-' + newSet() + (T.read ? '-lesen' : ''));
+    else if (t.id === 'up') go(T.t.id + '-' + (T.level + 1) + '-' + newSet() + (T.read ? '-lesen' : ''));
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || !T || T.view !== 'run') return; const x = e.target; if (!x.matches('.ix-in, .ix-txt') || x.dataset.long) return;

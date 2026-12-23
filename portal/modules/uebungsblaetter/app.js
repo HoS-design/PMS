@@ -19,7 +19,7 @@
     if (mh) { state.merkheft = true; state.fach = mh[1] || 'deutsch'; if (mh[2] && +mh[2] >= 1 && +mh[2] <= 4) state.klasse = +mh[2]; return; }
     if (['#mathe', '#deutsch', '#englisch', '#vu'].includes(location.hash)) { state.fach = location.hash.slice(1); state.topic = null; state.merkheft = false; return; }
     state.merkheft = false;
-    const m = location.hash.replace('#', '').match(/^([a-z0-9-]+?)(?:-(\d))?(?:-(\d+|v\d+))?(?:-(domino|memory|trimino|info|lzk))?$/);
+    const m = location.hash.replace('#', '').match(/^([a-z0-9-]+?)(?:-(\d))?(?:-(\d+|v\d+))?(?:-(domino|memory|trimino|info|lesen|lzk))?$/);
     if (!m) return;
     const t = UB.topics.find(x => x.id === m[1]);
     if (!t || (t.review && !showDrafts)) return;
@@ -110,6 +110,7 @@
   function sheetList() {
     // VU: Infoblatt (eines je Thema), LZK (Gruppe A und B)
     if (state.format === 'info') return [{ blatt: 1 }];
+    if (state.format === 'lesen') return [state.variant ? { variant: state.variant } : { blatt: 1 }];
     if (state.format === 'lzk') return state.variant ? [{ variant: state.variant }, { variant: String(+state.variant + 1) }] : [{ blatt: 1 }, { blatt: 2 }];
     if (state.format !== 'blatt') return [state.variant ? { variant: state.variant } : { blatt: state.blatt || 1 }];
     if (state.variant) { const base = +state.variant; return Array.from({ length: BLATT_COUNT }, (_, i) => ({ variant: String(base + i) })); }
@@ -123,7 +124,7 @@
   function buildSheet(t, solution, b) {
     const code = state.topic + '-' + state.level + '-' + (b.variant ? 'v' + b.variant : b.blatt) + (state.format !== 'blatt' ? '-' + state.format : '');
     const blattLabel = (b.variant ? 'Zusatzblatt ' + b.variant : 'Blatt ' + b.blatt) + (t.sheetName ? ' · ' + t.sheetName(b.variant ? +b.variant : b.blatt - 1) : '');
-    if (state.format === 'info' || state.format === 'lzk') return t.special(state.format, { level: state.level, seed: seedText(b), nr: b.variant ? +b.variant : b.blatt - 1, solution, code, klasse: state.klasse, img: IMG });
+    if (/^(?:info|lesen|lzk)$/.test(state.format)) return t.special(state.format, { level: state.level, seed: seedText(b), nr: b.variant ? +b.variant : b.blatt - 1, solution, code, klasse: state.klasse, img: IMG });
     if (state.format !== 'blatt') return UB.cards.build(t, { format: state.format, level: state.level, klasse: state.klasse, fach: fachOf(t), seed: seedText(b), solution, code, meta: (b.variant ? 'Zusatzset ' + b.variant : 'Set ' + b.blatt) });
     const rng = UB.makeRng(seedText(b));
     // solOnly: Baustein nur in der Lösung (z. B. Hörtexte zum Vorlesen)
@@ -221,7 +222,7 @@
     renderCatalog();
     // Dieselben Aufgaben am Bildschirm (portal/modules/ueben)
     const ot = !state.merkheft && UB.topics.find(x => x.id === state.topic), nr = state.variant ? 'v' + state.variant : state.blatt || 1;
-    $('onlineBtn').href = !ot ? '/ueben/#' + state.fach : ot.area === 'ikm' ? '/portal/modules/ikm-training/#' + state.fach : '/ueben/#' + ot.id + (state.format === 'blatt' ? '-' + state.level + '-' + nr : '');
+    $('onlineBtn').href = !ot ? '/ueben/#' + state.fach : ot.area === 'ikm' ? '/portal/modules/ikm-training/#' + state.fach : '/ueben/#' + ot.id + (state.format === 'blatt' ? '-' + state.level + '-' + nr : state.format === 'lesen' ? '-' + state.level + '-lesen' : '');
     $('onlineBtn').style.display = ot && /^m-(?:dreieck|viereck)konstruktion$/.test(ot.id) ? 'none' : '';
 
     if (state.merkheft) {
@@ -250,20 +251,20 @@
       return;
     }
     const av = UB.cards.available(t, state.level);
-    av.info = av.lzk = !!t.special;
+    av.info = av.lzk = !!t.special; av.lesen = !!t.lesen && t.lesen();
     if (state.format !== 'blatt' && !av[state.format]) state.format = 'blatt';
-    document.querySelectorAll('#formatSeg button').forEach(b => { const f = b.dataset.format, off = f !== 'blatt' && !av[f]; b.hidden = /^(?:info|lzk)$/.test(f) && !t.special; b.classList.toggle('off', off); b.setAttribute('aria-disabled', off ? 'true' : 'false'); b.classList.toggle('active', f === state.format); b.title = off ? 'Für dieses Thema und diese Stufe nicht möglich' : ''; });
-    const special = state.format === 'info' || state.format === 'lzk', cardsMode = state.format !== 'blatt' && !special;
-    document.querySelector('[data-view="blatt"]').textContent = cardsMode ? 'Karten' : state.format === 'info' ? 'Infoblatt' : state.format === 'lzk' ? 'LZK' : 'Übungsblatt';
+    document.querySelectorAll('#formatSeg button').forEach(b => { const f = b.dataset.format, off = f !== 'blatt' && !av[f]; b.hidden = /^(?:info|lesen|lzk)$/.test(f) && !t.special; b.classList.toggle('off', off); b.setAttribute('aria-disabled', off ? 'true' : 'false'); b.classList.toggle('active', f === state.format); b.title = off ? 'Für dieses Thema und diese Stufe nicht möglich' : ''; });
+    const special = /^(?:info|lesen|lzk)$/.test(state.format), lesen = state.format === 'lesen', cardsMode = state.format !== 'blatt' && !special;
+    document.querySelector('[data-view="blatt"]').textContent = cardsMode ? 'Karten' : state.format === 'info' ? 'Infoblatt' : lesen ? 'Leseblatt' : state.format === 'lzk' ? 'LZK' : 'Übungsblatt';
     document.querySelector('[data-view="loesung"]').textContent = state.format === 'info' ? 'Unterrichtsablauf' : 'Lösung';
     const n = sheetList().length;
-    $('printBtn').textContent = state.format === 'info' ? 'Infoblatt drucken' : state.format === 'lzk' ? 'LZK A und B drucken' : cardsMode ? 'Karten drucken' : n > 1 ? n + ' Blätter drucken' : 'Blatt drucken';
+    $('printBtn').textContent = state.format === 'info' ? 'Infoblatt drucken' : lesen ? 'Leseblatt drucken' : state.format === 'lzk' ? 'LZK A und B drucken' : cardsMode ? 'Karten drucken' : n > 1 ? n + ' Blätter drucken' : 'Blatt drucken';
     $('printSolBtn').textContent = state.format === 'info' ? 'Ablauf drucken' : state.format === 'lzk' ? 'Lösung drucken' : !cardsMode && n > 1 ? n + ' Lösungen drucken' : 'Lösung drucken';
     $('previewScale').innerHTML = buildAll(t, state.view === 'loesung');
     if (cardsMode) UB.cards.fit($('previewScale'));
     else { $('previewScale').style.transform = 'none'; finishSheets($('previewScale')); }
-    $('sheetInfo').textContent = t.title + ' · ' + UB.LEVEL_NAMES[state.level] + ' · ' + (cardsMode ? UB.cards.FORMATS[state.format].label + ' · ' : '') + (special ? (state.format === 'info' ? 'Infoblatt' : 'LZK Gruppe A und B') : cardsMode ? (state.variant ? 'Zusatzset ' + state.variant : 'Set ' + (state.blatt || 1)) : state.variant ? n + ' neue Blätter' : state.blatt ? 'Blatt ' + state.blatt : 'Blatt 1–' + n);
-    setMsg(t.review ? 'Entwurf: Dieses Thema ist noch nicht freigegeben. Bitte in der Lehrer-Ansicht prüfen.' : state.format === 'info' ? 'Zum Erarbeiten des Themas und fürs Epochenbuch. „Unterrichtsablauf“ zeigt einen Vorschlag für die Stunden.' : state.format === 'lzk' ? 'Zwei Gruppen mit verschiedenen Aufgaben. Die Punkte stehen nur auf der Lösung. „Neue Blätter“ erzeugt eine neue LZK.' : cardsMode ? 'In 100 % drucken (am besten auf dickeres Papier) und entlang der Strichlinien ausschneiden. Die Lösung dient zur Selbstkontrolle.' :
+    $('sheetInfo').textContent = t.title + ' · ' + UB.LEVEL_NAMES[state.level] + ' · ' + (cardsMode ? UB.cards.FORMATS[state.format].label + ' · ' : '') + (special ? (state.format === 'info' ? 'Infoblatt' : lesen ? 'Leseblatt „' + UB.vuLese.title(t.id) + '“ (' + UB.vuLese.art(t.id) + ')' : 'LZK Gruppe A und B') : cardsMode ? (state.variant ? 'Zusatzset ' + state.variant : 'Set ' + (state.blatt || 1)) : state.variant ? n + ' neue Blätter' : state.blatt ? 'Blatt ' + state.blatt : 'Blatt 1–' + n);
+    setMsg(t.review ? 'Entwurf: Dieses Thema ist noch nicht freigegeben. Bitte in der Lehrer-Ansicht prüfen.' : state.format === 'info' ? 'Zum Erarbeiten des Themas und fürs Epochenbuch. „Unterrichtsablauf“ zeigt einen Vorschlag für die Stunden.' : lesen ? 'Lesekompetenz wie bei der iKM PLUS: ein Text und Aufgaben zum Finden, Verstehen und Beurteilen. Höhere Stufen haben einen längeren Text. Beidseitig drucken. „Neue Blätter“ stellt andere Fragen zum selben Text.' : state.format === 'lzk' ? 'Zwei Gruppen mit verschiedenen Aufgaben. Die Punkte stehen nur auf der Lösung. „Neue Blätter“ erzeugt eine neue LZK.' : cardsMode ? 'In 100 % drucken (am besten auf dickeres Papier) und entlang der Strichlinien ausschneiden. Die Lösung dient zur Selbstkontrolle.' :
       (n > 1 && t.fach === 'vu' ? 'Sechs Blätter mit sechs Methoden, auch als Stationen verwendbar.' + (t.still ? '' : ' Blatt 3 hat einen Ausschneidebogen: einseitig drucken.') : n > 1 ? n + ' verschiedene Blätter zum selben Thema – alle werden zusammen gedruckt. Jedes hat unten einen eigenen Code.' : 'Tipp: Erst selbst lösen, dann mit der Lösung vergleichen.'), t.review ? 'warn' : '');
     writeHash();
     fitPreview();
@@ -296,7 +297,7 @@
       // Erst sichtbar (außerhalb des Bildschirms) setzen und anpassen, dann drucken
       const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;left:-10000px;top:0';
       tmp.innerHTML = buildAll(t, solution); document.body.appendChild(tmp);
-      if (!/^(?:blatt|info|lzk)$/.test(state.format)) UB.cards.fit(tmp); else finishSheets(tmp);
+      if (!/^(?:blatt|info|lesen|lzk)$/.test(state.format)) UB.cards.fit(tmp); else finishSheets(tmp);
       $('printArea').innerHTML = tmp.innerHTML; tmp.remove();
     }
     const imgs = Array.from($('printArea').querySelectorAll('img'));
@@ -342,6 +343,7 @@
     const t = UB.topics.find(x => x.id === state.topic);
     if (!t || state.merkheft) { setMsg('Wähle zuerst links ein Thema, dann das Format.', 'warn'); return; }
     if (b.classList.contains('off')) {
+      if (!UB.cards.FORMATS[b.dataset.format]) { setMsg('Zu „' + t.title + '“ gibt es noch kein Leseblatt.', 'warn'); return; }
       const name = UB.cards.FORMATS[b.dataset.format].label;
       setMsg(name + ' gibt es für „' + t.title + '“ auf ' + UB.LEVEL_NAMES[state.level] + ' nicht: Die Aufgaben sind dafür zu lang oder haben zu wenige verschiedene Antworten.' + (b.dataset.format === 'trimino' ? ' Probiere eine andere Stufe oder Domino/Memory.' : ''), 'warn');
       return;

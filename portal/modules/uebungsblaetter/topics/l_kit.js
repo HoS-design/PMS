@@ -219,5 +219,5 @@
     }).join('');
   }
 
-  UB.lesenKit = { K, textBox, pool };
+  UB.lesenKit = { K, textBox, pool, pick: pickGuarded };
 })();

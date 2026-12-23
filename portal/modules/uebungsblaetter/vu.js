@@ -28,7 +28,7 @@
      loes:   'WORT WORT'     mögliche Lösungswörter des Kreuzworträtsels (sonst Begriffe des Themas)
      einstieg: Idee für den Einstieg (Unterrichtsablauf)      mehr: 'Idee ; Idee'  Vertiefung, Lehrausgang, Praxis
      ernst:  true            ernstes Thema: keine Rätsel und Spiele })
-   Dazu gibt es für jedes Thema ein Infoblatt (mit Unterrichtsablauf) und eine LZK (Gruppe A/B).
+   Dazu gibt es für jedes Thema ein Infoblatt (mit Unterrichtsablauf), ein Leseblatt (vu_lesen.js) und eine LZK (Gruppe A/B).
    ===================================================================== */
 (function () {
   'use strict';
@@ -369,7 +369,7 @@
     const st = [
       ['1. Stunde', '**Einstieg:** ' + (d.einstieg || 'Frage auf dem Infoblatt vorlesen, Vermutungen an der Tafel sammeln.') + '||**Erarbeiten:** Infoblatt lesen, Schlüsselwörter unterstreichen, zu zweit nacherzählen.||**Sichern:** Blatt 1 (Lesen und Lücken).'],
       ['2. Stunde', '**Wiederholen:** Drei Begriffe erklären lassen, die Klasse errät sie.||**Üben:** ' + (has(4) ? 'Blatt 4 (Bild, Karte, Zeit), dann ' : '') + (has(3) ? (d.still ? 'Blatt 3 (Ordnen und Verstehen).' : 'Blatt 3 (Schneiden und Kleben) fürs Epochenbuch.') : 'Blatt 2.')],
-      ['3. Stunde', '**Stationen:** Blatt 2 und Blatt 5 zur Wahl, dazu ' + (d.ernst ? 'Üben am Bildschirm' : 'Memory oder Domino') + ' für Schnelle. Selbstkontrolle mit der Lösung.'],
+      ['3. Stunde', '**Stationen:** Blatt 2 und Blatt 5 zur Wahl, dazu ' + (d.ernst ? 'Üben am Bildschirm' : 'Memory oder Domino') + ' für Schnelle. Selbstkontrolle mit der Lösung.' + (d.lesen() ? '||**Lesekompetenz:** Leseblatt „' + UB.vuLese.title(d.id) + '“ (' + UB.vuLese.art(d.id) + ') in drei Stufen, auch als eigene Lesestunde oder Hausübung.' : '')],
       ['4. Stunde', '**Forschen und Gestalten:** Blatt 6. Zur Wahl: ' + T.join(', ') + '. Ergebnisse kurz vorstellen.'],
       ['5. Stunde', '**Festigen:** Üben am Bildschirm (Code unten auf jedem Blatt), offene Fragen klären.||**Überprüfen:** LZK, Gruppe A und B.']];
     const bl = [
@@ -462,9 +462,12 @@
     d.sheetName = (n) => d.still && n % 6 === 2 ? 'Ordnen und Verstehen' : (d.ernst ? SHEETS_E : SHEETS)[n % 6];
     d.pairs = (L, rng, want) => d.ernst ? [] : rng.shuffle(K.wort.map(x => ({ q: md(x.e), a: esc(x.w), instr: 'Welcher Begriff passt zur Erklärung?' }))).slice(0, want || 40);
     d.merk = infoHtml(K) + '<div class="vmw">' + K.wort.slice(0, 8).map(x => '<div><b>' + esc(x.w) + '</b> ' + md(x.e) + '</div>').join('') + '</div>';
-    d.special = (f, o) => f === 'info' ? infoSheet(d, K, o) : lzk(d, K, o);
-    d.pool = () => poolView(d, K);
+    d.lesen = () => !!UB.vuLese && UB.vuLese.has(d.id);
+    d.read = (L, seed) => clean(UB.vuLese.online(d, K, L, seed));
+    d.special = (f, o) => f === 'info' ? infoSheet(d, K, o) : f === 'lesen' ? UB.vuLese.sheet(d, K, o) : lzk(d, K, o);
+    d.pool = () => poolView(d, K) + (d.lesen() ? UB.vuLese.pool(d.id) : '');
     UB.register(d);
   };
   UB.vu.B = B;
+  UB.vu.H = { head, foot, sect, height, paginate, md, rows, cut2, list, A4, canMeasure };
 })();

@@ -143,3 +143,9 @@ a.hos-btn { text-decoration: none; }
   .ubx .vlabs, .ubx .vlabs.c3, .ubx .vsalat, .ubx .vinfo, .ix-merk .vinfo, .ix-merk .vmw { grid-template-columns: minmax(0, 1fr); }
   .ubx .vev { columns: 1; }
 }
+/* VU: Lesetext zum Thema */
+.rd { display: flex; gap: 14px; align-items: center; margin-top: 12px; border: 2px solid var(--hos-line); border-radius: 14px; padding: 10px 14px; background: #fff; }
+.rd img { width: 58px; height: 58px; object-fit: contain; flex: none; }
+.rd b { font-size: 1.05rem; color: var(--subject-strong); }
+.rd-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ubx .story.vlt { font-size: 1.05rem; line-height: 1.6; }
