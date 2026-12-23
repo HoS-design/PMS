@@ -242,7 +242,7 @@ Was vom Silber blieb :: Leopold bekam einen großen Teil des Silbers. Damit grü
 5* Woran merkt man, dass der Text die Geschichte vom Sänger nicht glaubt? => Es heißt, sie sei wohl erfunden. | Es heißt, der Sänger sei gestorben. | Der Text nennt kein einziges Lied. | Der Text nennt keine einzige Burg.
 `,
     haupt: `
-Welche Überschrift passt auch zum ganzen Text? => Wie eine Beleidigung zu Lösegeld und neuen Städten führte | Wie Leopold das Heilige Land allein eroberte | Wie der Sänger Blondel den König aus der Burg befreite | Wie man im Mittelalter ein Huhn am Spieß zubereitete
+Welche Überschrift passt auch zum ganzen Text? => Wie ein König gefangen und mit seinem Silber eine Stadt gebaut wurde | Wie Leopold das Heilige Land allein eroberte | Wie der Sänger Blondel den König aus der Burg befreite | Wie man im Mittelalter ein Huhn am Spieß zubereitete
 `,
     rf: `
 1 + Der Diener bezahlte auf dem Markt.

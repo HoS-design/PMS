@@ -187,7 +187,7 @@ Berühmt nach dem Tod :: Mary Anning starb 1847. Erst viel später erkannte man,
 5 Was zeigten Marys Funde? => Früher lebten Tiere, die es heute nicht mehr gibt. | Vor langer Zeit lebten Menschen und Dinosaurier gemeinsam. | Im Meer leben noch immer Drachen. | Die Erde ist erst wenige Jahre alt.
 `,
     haupt: `
-Welcher Satz passt am besten zum ganzen Text? => Eine Frau ohne viel Schulbildung macht wichtige Entdeckungen. | Ein mutiger Hund rettet ein Mädchen vor den großen Wellen. | Ein reicher Forscher gründet ein Museum. | Eine Familie macht Urlaub am Meer.
+Welcher Satz passt am besten zum ganzen Text? => Ein Mädchen aus armer Familie macht wichtige Entdeckungen. | Ein mutiger Hund rettet ein Mädchen vor den großen Wellen. | Ein reicher Forscher gründet ein Museum. | Eine Familie macht Urlaub am Meer.
 `,
     rf: `
 1 + Mary stammte aus einer armen Familie.
@@ -349,7 +349,7 @@ So wird es gemacht :: Leg zuerst eine Schicht Steine in das Glas. Darauf kommt e
 5* Was würde passieren, wenn man das Glas in einen finsteren Keller stellt? => Die Pflanzen würden bald sterben, weil das Licht fehlt. | Die Pflanzen würden schneller wachsen und bald blühen. | Es würde sich nichts ändern. | Im Glas würde mehr Sauerstoff entstehen.
 `,
     haupt: `
-Was für ein Text ist das? => Er erklärt, wie man etwas macht und warum es funktioniert. | Er erzählt eine erfundene Geschichte über einen Mann in England. | Er wirbt für ein Geschäft. | Er berichtet über einen Unfall.
+Was für ein Text ist das? => Er erklärt Schritt für Schritt, wie man etwas macht. | Er erzählt eine erfundene Geschichte über einen Mann in England. | Er wirbt für ein Geschäft. | Er berichtet über einen Unfall.
 `,
     rf: `
 1 + Pflanzen können in einem verschlossenen Glas leben.
@@ -391,7 +391,7 @@ Mit 16 am Ziel :: **Sint Maarten.** Am 21. Jänner 2012 segelte Laura Dekker in 
 Streit vor dem Start :: Fast wäre die Reise verboten worden. Schon mit 13 Jahren wollte Laura losfahren. Doch ein Gericht in den Niederlanden sagte Nein: zu jung, zu gefährlich! Laura gab nicht auf. Sie lernte, wie man Wunden versorgt und Feuer löscht. Im Sommer 2010 durfte sie endlich starten.
 [2] Über drei Ozeane :: Lauras Boot hieß „Guppy“, wie der kleine Fisch. Von Europa segelte sie über den Atlantik und durch den Panamakanal in den Pazifik. Dann ging es weiter nach Australien, über den Indischen Ozean und um die Südspitze von Afrika herum. Unterwegs machte sie in vielen Häfen Halt.
 [3] Sturm, Stille, Schulbücher :: Auf dem Meer war Laura manchmal wochenlang allein. Sie schlief nur in kurzen Stücken, denn sie musste immer wieder nach großen Schiffen Ausschau halten. Es gab hohe Wellen und Tage ganz ohne Wind. Schulaufgaben hatte sie auch dabei. Über das Internet und ein Telefon hielt sie Kontakt zu ihrem Vater.
-War das richtig? :: Bis heute streiten die Menschen über diese Reise. Die einen bewundern Lauras Mut. Die anderen meinen, dass Kinder solche Gefahren noch nicht einschätzen können. Laura selbst sagte später, dass sie auf dem Meer vor allem eines gelernt habe: sich selbst zu vertrauen.
+War das richtig? :: Bis heute streiten die Menschen über diese Reise. Die einen bewundern Lauras Mut. Die anderen meinen, dass Kinder solche Gefahren noch nicht einschätzen können. Laura selbst hat ihre Reise nie bereut.
 `,
     hx: 'So wird ein Segelboot gebaut',
     kreuz: `
@@ -413,7 +413,7 @@ Was macht der Zeitungsbericht? => Er berichtet von der Reise und nennt verschied
 3 + Das Boot war nach einem Fisch benannt.
 4 - Laura musste während der Reise nichts für die Schule tun.
 5 + Nicht alle Menschen fanden die Reise gut.
-5 - Laura sagt, dass sie auf dem Meer nichts gelernt hat.
+5 - Laura hat ihre Reise später sehr bereut.
 ? Das Boot hat 50 000 Euro gekostet.
 ? Laura wurde auf der Reise schwer krank.
 ? Laura hatte eine Katze an Bord.

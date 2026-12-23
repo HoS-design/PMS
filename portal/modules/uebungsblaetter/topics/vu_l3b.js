@@ -300,7 +300,7 @@ Wie geht es weiter? :: Im Gemeindeamt wird über neue Regeln nachgedacht. Soll m
 5* Warum ist der letzte Satz witzig und traurig zugleich? => Selbst das Schild, das um Ruhe bittet, wird zum Fotomotiv. | Das Schild ist in vier Sprachen falsch geschrieben. | Frau Gruber hat sich selbst fotografiert. | Der Gast möchte das Schild gleich kaufen.
 `,
     haupt: `
-Wie berichtet der Text über den Tourismus? => Er zeigt Vorteile und Nachteile aus verschiedenen Sichtweisen. | Er zeigt nur die Nachteile und ist gegen alle Gäste. | Er zeigt nur die Vorteile und wirbt für einen Urlaub. | Er erklärt die Geschichte des Ortes seit der Eisenzeit.
+Worum geht es in dem Bericht? => Ein kleiner Ort hat sehr viele Gäste und sucht nach Lösungen. | Ein kleiner Ort hat zu wenig Gäste und macht deshalb Werbung. | Ein kleiner Ort in China wird von Touristen aus Österreich besucht. | Ein kleiner Ort in Oberösterreich bekommt ein neues Museum.
 `,
     rf: `
 1 + Manche Gäste halten Wohnhäuser für ein Museum.

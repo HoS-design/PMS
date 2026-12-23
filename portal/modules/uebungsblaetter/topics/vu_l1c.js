@@ -348,7 +348,7 @@ Was das Eis freigibt :: Der Rückzug bringt auch Überraschendes ans Licht. An d
 5* Was will der Bergführer mit seinem letzten Satz sagen? => Der Gletscher ist kaum noch zu sehen. | Fotos sind schöner als die Natur. | Seine Enkel gehen nicht gern wandern. | Er ist zu alt zum Wandern.
 `,
     haupt: `
-Welche Aussage passt zum ganzen Text? => Der Gletscher verschwindet, und das hat Folgen für uns. | Der Gletscher ist ein beliebtes Ziel für Schifahrer. | Der Gletscher wächst in kalten Wintern wieder nach. | Der Gletscher ist gefährlich und soll gesperrt werden.
+Welche Aussage passt zum ganzen Text? => Der Gletscher wird immer kleiner, weil es wärmer wird. | Der Gletscher ist ein beliebtes Ziel für Schifahrer. | Der Gletscher wächst in kalten Wintern wieder nach. | Der Gletscher ist gefährlich und soll gesperrt werden.
 `,
     rf: `
 1 + Die Pasterze ist der größte Gletscher Österreichs.

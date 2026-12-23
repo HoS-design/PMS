@@ -25,7 +25,8 @@
   const SK = ['', 'Informationen finden', 'Schlüsse ziehen', 'Den Text als Ganzes erfassen', 'Nachdenken und beurteilen'];
   const OPT = 'ABCD', plain = (s) => s.replace(/\*\*/g, '').replace(/\s*\/\/\s*/g, ' ');
 
-  UB.vuLesen = (id, x) => { DATA[id] = x; };
+  // Zahlen wie 28 800 nicht am Zeilenende trennen
+  UB.vuLesen = (id, x) => { Object.keys(x).forEach(k => { x[k] = x[k].replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0'); }); DATA[id] = x; };
   const has = (id) => !!DATA[id];
 
   function parse(id) {
