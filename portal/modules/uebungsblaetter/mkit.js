@@ -177,5 +177,7 @@
   const pickT = (rng, list, pre) => { const k = rng.int(list.length); return Object.assign(list[k](rng), { key: pre + k }); };
   const L4 = (id, ichkann, tasks) => { const t = UB.topics.find(x => x.id === id); if (t) t.levels[4] = { ichkann, tasks }; };
   const text = (title, instr, list, pre, n, lines) => task({ title, instr, n, mode: 'lines', lines: lines || 2, gen: (rng) => pickT(rng, list, pre) });
-  UB.M = { uniq, R, round, gcd, lcm, fmt, frac, fracR, mixed, karo, grid, task, info, rect, cuboid, angle, rtri, numberLine, NB, MINUS, pickT, L4, text };
+  // „Stimmt das?“: je vier Aufgaben sind genau zwei falsch, in zufälliger Reihenfolge
+  const falsch = (rng, i, key) => { const P = rng.falschP || (rng.falschP = {}), k = key + '|' + Math.floor(i / 4); return (P[k] || (P[k] = rng.shuffle([true, true, false, false])))[i % 4]; };
+  UB.M = { falsch, uniq, R, round, gcd, lcm, fmt, frac, fracR, mixed, karo, grid, task, info, rect, cuboid, angle, rtri, numberLine, NB, MINUS, pickT, L4, text };
 })();
