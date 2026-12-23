@@ -148,7 +148,7 @@
         html += '<div class="sh-ichkann"><b>Das kannst du jetzt – kreuze an:</b><table>' +
           t.levels[state.level].ichkann.map(s => '<tr><td>' + esc(s) + '</td><td class="self">☐ sicher&nbsp; ☐ fast&nbsp; ☐ noch nicht</td></tr>').join('') + '</table></div>';
       }
-      html += '<footer class="sh-foot"><span>chatisthisreal.at/uebungsblaetter</span><span>Code: ' + esc(code) + (pages.length > 1 ? ' · ' + (pi + 1) + '/' + pages.length : '') + '</span></footer></article>';
+      html += '<footer class="sh-foot"><span>chatisthisreal.at/uebungsblaetter' + (solution || t.area === 'ikm' || /konstruktion$/.test(t.id) ? '' : ' · am Bildschirm üben: chatisthisreal.at/ueben') + '</span><span>Code: ' + esc(code) + (pages.length > 1 ? ' · ' + (pi + 1) + '/' + pages.length : '') + '</span></footer></article>';
       return html;
     }).join('');
   }
@@ -213,6 +213,10 @@
     $('blattBtns').innerHTML = single ? '<button type="button" class="hos-btn small soft" id="allBtn">alle ' + BLATT_COUNT + ' Blätter</button>' : '';
     if (single) $('allBtn').addEventListener('click', () => { state.blatt = 0; state.variant = null; render(); });
     renderCatalog();
+    // Dieselben Aufgaben am Bildschirm (portal/modules/ueben)
+    const ot = !state.merkheft && UB.topics.find(x => x.id === state.topic), nr = state.variant ? 'v' + state.variant : state.blatt || 1;
+    $('onlineBtn').href = !ot ? '/ueben/#' + state.fach : ot.area === 'ikm' ? '/portal/modules/ikm-training/#' + state.fach : '/ueben/#' + ot.id + (state.format === 'blatt' ? '-' + state.level + '-' + nr : '');
+    $('onlineBtn').style.display = ot && /^m-(?:dreieck|viereck)konstruktion$/.test(ot.id) ? 'none' : '';
 
     if (state.merkheft) {
       ['printSolBtn', 'poolBtn', 'variantBtn'].forEach(id => { $(id).disabled = true; });
