@@ -356,7 +356,7 @@ D | Das Leben auf der Burg war besser als das Leben im Dorf. | sicherer; mehr zu
   });
 
   UB.vu({
-    id: 'vu-mastadt', title: 'Die Stadt im Mittelalter und die Pest', area: 'vu-mittelalter', klassen: [3], img: 'MiniHoS_Geste_Willkommen',
+    id: 'vu-mastadt', title: 'Die Stadt im Mittelalter und die Pest', area: 'vu-mittelalter', klassen: [2, 3], img: 'MiniHoS_Geste_Willkommen',
     frage: '„Stadtluft macht frei!“ Warum wollten so viele Bauern in die Stadt, obwohl es dort **stank, eng war und die Pest kam**?',
     kann: ['Du kannst erklären, wie Städte entstanden und wer dort lebte.', 'Du kannst beschreiben, was eine Zunft war.', 'Du kannst Ursachen und Folgen der Pest nennen.'],
     einstieg: 'Heutige Familiennamen sammeln, die aus Berufen kommen (Schmied, Weber, Müller, Wagner): Was haben diese Leute gemacht?',

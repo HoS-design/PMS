@@ -359,7 +359,7 @@
     const name = '<div class="sh-name"><span>Name:</span><span class="short">Klasse:</span><span class="short">Datum:</span></div>';
     const lead = (d.frage ? bubble(d.frage) : '') + '<p class="instr vles">Lies die Kästen. Unterstreiche in jedem Kasten die zwei wichtigsten Wörter. Erzähl danach deiner Nachbarin oder deinem Nachbarn, was du dir gemerkt hast.</p>' + infoHtml(K);
     const own = (n) => '<section class="task"><h3>Das merke ich mir</h3>' + wl(n) + '</section>', ask = '<section class="task"><h3>Meine Frage zum Thema</h3>' + wl(1) + '</section>';
-    const go = (l, n) => paginate([lead, fig, words(n), fig2, zeit].concat(l).filter(Boolean), (h, i, last) => '<article class="sheet fach-vu vinfosheet">' + head(d, o, kick, d.title, 'Infoblatt · ' + (i ? 'Seite ' + (i + 1) : ep), d.img) + (i ? '' : name) + h + foot(o, d.id + '-info') + '</article>');
+    const go = (l, n) => flow([lead, fig, words(n), fig2, zeit].concat(l).filter(Boolean), (h, i, last) => '<article class="sheet fach-vu vinfosheet">' + head(d, o, kick, d.title, 'Infoblatt · ' + (i ? 'Seite ' + (i + 1) : ep), d.img) + (i ? '' : name) + h + foot(o, d.id + '-info') + '</article>');
     // Schreibzeilen nur, solange dafür keine eigene Seite nötig ist
     // (und weniger Wörter, wenn damit zwei Seiten reichen)
     const cnt = (x) => x.split('<article').length - 1, n = [15, 12, 10, 8].find(k => cnt(go([], k)) <= 2) || 15, base = cnt(go([], n)); for (const l of [[own(4), ask], [own(3), ask], [own(2), ask], [own(2)]]) { const x = go(l, n); if (cnt(x) === base) return x; } return go([], n);
@@ -433,6 +433,13 @@
     return list.concat(fitCache[key].map(([i, k]) => Array.isArray(p.plus[i]) ? p.plus[i][k] : p.plus[i]), cut);
   }
   // Abschnitte auf A4-Seiten verteilen; frame(inhalt, seite, letzte) liefert die ganze Seite
+  // Infoblatt: Jeder Block kommt auf die erste Seite, auf der noch Platz ist – so bleiben keine halben Seiten leer
+  function flow(blocks, frame) {
+    if (!canMeasure()) return frame(blocks.join(''), 0, true);
+    const pages = [], fits = (p, i, b) => height(frame(p.concat([b]).join(''), i, true).replace('<article class="', '<article style="min-height:0" class="')) <= A4;
+    blocks.forEach(b => { const i = pages.findIndex((p, k) => fits(p, k, b)); if (i < 0) pages.push([b]); else pages[i].push(b); });
+    return pages.map((p, i) => frame(p.join(''), i, i === pages.length - 1)).join('');
+  }
   function paginate(blocks, frame) {
     if (!canMeasure()) return frame(blocks.join(''), 0, true);
     const pages = []; let cur = []; const fixed = blocks.some(b => /^<!--brk-->/.test(b));   // Umbruch schon festgelegt (LZK)
