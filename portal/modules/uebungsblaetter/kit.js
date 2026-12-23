@@ -189,6 +189,11 @@
     };
     if (spec.inline) {
       const head = [spec.head || (def.lang === 'en' ? 'Task' : 'Aufgabe'), spec.col || (def.lang === 'en' ? 'Answer' : 'Lösung')];
+      if (spec.two) {   // kurze Wörter: zwei Paare nebeneinander
+        const cell = (x, s) => x ? [mark(x.q) + hintOf(x), s ? sol(esc(x.a)) : ''] : ['', ''], half = Math.ceil(its.length / 2);
+        const rows = (s) => Array.from({ length: half }, (_, i) => cell(its[i], s).concat(cell(its[i + half], s)));
+        return { body: table(head.concat(head), rows(false), 'even'), sol: table(head.concat(head), rows(true), 'even') };
+      }
       return {
         body: table(head, its.map(x => [mark(x.q) + hintOf(x), ''])),
         sol: table(head, its.map(x => [mark(x.q) + hintOf(x), sol(esc(x.a))]))
