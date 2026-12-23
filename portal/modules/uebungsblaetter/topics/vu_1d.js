@@ -112,7 +112,7 @@ Ein Spiel ist gratis, aber man kann Münzen kaufen. Wie verdient die Firma Geld?
 WAS KOSTET GELIEHENES GELD => Zinsen
 WAS ZAHLT MAN FUER DIE WOHNUNG => Miete
 WAS BEKOMMT MAN FUER ARBEIT => Lohn`,
-    daten: [{ t: 'Das Haushaltsbuch von Lena', i: 'Das ist Lenas Mai. Rechne und beantworte die Fragen.', h: () => T(['Datum', 'Was?', 'Einnahme', 'Ausgabe'], [['1. 5.', 'Taschengeld', '20 €', ''], ['3. 5.', 'Eis', '', '3 €'], ['8. 5.', 'Zeitschrift', '', '4 €'], ['12. 5.', 'Geld von Oma', '10 €', ''], ['15. 5.', 'Kino', '', '9 €'], ['22. 5.', 'Geschenk für Mia', '', '6 €']]), q: `
+    daten: [{ t: 'Das Haushaltsbuch von Lena', i: 'Das ist Lenas Mai. Rechne und beantworte die Fragen.', h: () => T(['Datum', 'Was?', 'Einnahme', 'Ausgabe'], [['1. 5.', 'Taschengeld', '20 €', '–'], ['3. 5.', 'Eis', '–', '3 €'], ['8. 5.', 'Zeitschrift', '–', '4 €'], ['12. 5.', 'Geld von Oma', '10 €', '–'], ['15. 5.', 'Kino', '–', '9 €'], ['22. 5.', 'Geschenk für Mia', '–', '6 €']]), q: `
 Wie viel hat Lena insgesamt eingenommen? => 30 € (20 € + 10 €)
 Wie viel hat sie ausgegeben? => 22 € (3 € + 4 € + 9 € + 6 €)
 Wie viel bleibt am Monatsende übrig? => 8 €
