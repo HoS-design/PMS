@@ -192,7 +192,7 @@ svg.karo { display: block; margin: 1.2mm 0 0; }
 svg.karo text, svg.mfig text { font-family: 'Atkinson Hyperlegible', Arial, sans-serif; }
 svg.karo text { font-size: 4.1px; text-anchor: middle; fill: #111; }
 svg.karo text.gs { fill: #c62828; font-weight: 700; }
-svg.mfig { display: block; }
+svg.mfig { display: block; overflow: visible; }
 .fr .blank { border-bottom: none; min-width: 2.6em !important; display: inline-block; height: 1.15em; }
 /* Geometrie: Konstruktionsfelder (maßstabsgetreu, Druck in 100 %) */
 .kfeld { border: 0.35mm dashed #9a9a9a; border-radius: 2mm; margin: 1mm 0 1.5mm; position: relative; width: 180mm; max-width: 100%; box-sizing: border-box; overflow: hidden; }

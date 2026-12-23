@@ -148,6 +148,7 @@
     if (spec.asText) {
       const col = spec.col || (en ? 'Answer' : 'Lösung');
       return {
+        opts: spec.opts.map(o => o[1]),   // für das Üben am Bildschirm: Auswahl statt Eintippen
         body: table([head, col], its.map(x => [mark(x.q), blank(spec.w || 9)])),
         sol: table([head, col], its.map(x => [mark(x.q), sol(esc(optLabel(spec, x.k)))]))
       };
@@ -408,7 +409,7 @@
         }
         const t = T[spec.type](def, spec, rng, level);
         rng.dealSub = null;
-        return { title: t.title || spec.title, instr: t.instr || spec.instr || '', body: t.body, sol: t.sol, plain: !!(t.plain || spec.plain), newPage: !!(t.newPage || spec.newPage), solOnly: !!(t.solOnly || spec.solOnly) };
+        return { title: t.title || spec.title, instr: t.instr || spec.instr || '', body: t.body, sol: t.sol, opts: t.opts, plain: !!(t.plain || spec.plain), newPage: !!(t.newPage || spec.newPage), solOnly: !!(t.solOnly || spec.solOnly) };
       });
     };
     def.pairs = (level, rng, want) => collectPairs(def, level, rng, want || 40);

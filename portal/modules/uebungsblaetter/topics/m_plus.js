@@ -14,7 +14,7 @@
   };
   // Behauptung prüfen: list liefert [Anzeige, richtiger Wert, falscher Wert]
   const stimmt = (title, n, cols, w, gen, instr) => task({ title, instr: instr || 'Rechne nach. Schreibe „richtig“ oder verbessere das Ergebnis.', n, cols, w,
-    gen: (rng, lv, i) => { const [q, ok, bad] = gen(rng), show = M.falsch(rng, i, title) && bad !== ok ? bad : ok; return { q: q + ' = ' + show + ' &nbsp;{?}', a: show === ok ? 'richtig' : 'falsch: ' + ok, key: q }; } });
+    gen: (rng, lv, i) => { let g = gen(rng); const f = M.falsch(rng, i, title); for (let t = 0; f && g[1] === g[2] && t < 15; t++) g = gen(rng); const [q, ok, bad] = g, show = f && bad !== ok ? bad : ok; return { q: q + ' = ' + show + ' &nbsp;{?}', a: show === ok ? 'richtig' : 'falsch: ' + ok, key: q }; } });
   const texte = (title, instr, list, pre, n, lines) => M.text(title, instr, list, 'P' + pre, n, lines);
 
   // ------------------------------------------------------------ Rechenregeln

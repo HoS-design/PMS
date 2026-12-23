@@ -125,6 +125,7 @@
     const also = [...exp.matchAll(/\((?:auch|oder|oder auch|also|or)[:\s]\s*([^)]*)\)/g)].map(m => m[1]);
     const base = exp.replace(/\s*\((?:auch|oder|oder auch|also|or)[:\s][^)]*\)/g, '');
     [base].concat(also).forEach(b => b.split(/\s+\/\s+/).concat(b).forEach(p => { add(p); if (/\(/.test(p)) { add(p.replace(/\s*\([^)]*\)/g, '')); add(p.replace(/[()]/g, '')); } }));
+    const two = exp.match(/^([^()]+)\s\(([^()]+)\)$/); if (two && two[2].split(' ').length <= 2) add(two[2]);   // „Vergangenheit (Perfekt)“
     return out;
   }
   const listOf = (s) => s.toLowerCase().split(/\s*[,;/|<]\s*|\s+-\s+|-(?=\s)|\s+/).map(x => x.replace(/^-+|[."]/g, '')).filter(Boolean).join('|');
@@ -192,7 +193,7 @@
     el.className = long ? 'ix-txt' + (o.mode === 'calc' ? ' ix-calc' : '') : 'ix-in'; el.autocomplete = 'off'; el.autocapitalize = 'off'; el.spellcheck = false; el.setAttribute('autocorrect', 'off');
     if (o.en) el.lang = 'en';
     const t = o.mode === 'calc' ? calcTargets(exp, o.answer) : null;
-    if (o.mode === 'calc' && !t.list && !t.any.length) o.mode = nums(exp).length ? 'num' : 'open';
+    if (o.mode === 'calc' && !t.list && !t.any.length) o.mode = nums(t.full).length ? 'num' : 'open';
     el.placeholder = o.mode === 'calc' ? 'dein Ergebnis' : '';
     el.setAttribute('aria-label', 'Deine Antwort');
     if (!long) {
@@ -278,6 +279,12 @@
 
   // ------------------------------------------------------------ Umwandeln
   const OPEN_T = /eigene|Eigene |Antworten sind verschieden|Überarbeite|[Ss]achlich|[Ff]ormell|Bewerbungssprache|Höflich bitten|Wünsche|Denk über|[Bb]egründe|Meinung|Beantworte|Die Lehre|Kernaussage|Beschreib|Gegenargument|Stärken|Einleitungss|Ohne wörtliche|Gespräch|Was wäre|Erkläre|Erzähle|Zum Nachdenken|Überlegen statt|vergleichen|Diagramme kritisch|About you|[Yy]our (?:own|sentences|opinion)|[Oo]pinion|Answer (?:the|in)|Think|Explain|Say why|Give reasons|Write about/;
+  // Antworten aus einer festen Gruppe: immer die ganze Gruppe zur Auswahl anbieten
+  const FAM = [['spitzer Winkel', 'rechter Winkel', 'stumpfer Winkel', 'gestreckter Winkel', 'erhabener Winkel'], ['spitz', 'recht', 'stumpf', 'gestreckt', 'erhaben'], ['Nominativ', 'Genitiv', 'Dativ', 'Akkusativ'],
+    ['Wer oder was?', 'Wessen?', 'Wem?', 'Wen oder was?'], ['spitzwinkelig', 'rechtwinkelig', 'stumpfwinkelig'], ['gleichseitig', 'gleichschenkelig', 'allgemein'], ['Strecke', 'Strahl', 'Gerade'], ['ja', 'nein'], ['yes', 'no'],
+    ['Zehntel', 'Hundertstel', 'Tausendstel'], ['am', 'is', 'are'], ['at', 'in', 'on'], ['by', 'on'], ['for', 'since'], ['who', 'which', 'whose', 'where'], ['Grund', 'Gegengrund', 'Bedingung', 'Zweck', 'Folge', 'Zeit'],
+    ['1. Fall – Wer oder was?', '2. Fall – Wessen?', '3. Fall – Wem?', '4. Fall – Wen oder was?'], ['make', 'do', 'take', 'have', 'give'],
+    ['Gegenwart (Präsens)', 'Mitvergangenheit (Präteritum)', 'Vergangenheit (Perfekt)', 'Zukunft (Futur I)'], ['Präsens', 'Präteritum', 'Perfekt', 'Plusquamperfekt', 'Futur I', 'Futur II']];
   const CLOSED_T = /^(?:Einheitliche Form|Passiv|Ins Präsens setzen|Verbindungswörter|Quiz time)/;
   const OPEN_A = /^(?:e\.g\.|z\. ?B\.|zum Beispiel|Beispiel:|for example|Eigen|Own |Mögliche|Individuell)/i;
   const isCross = (el) => !!el && (/✗|✓/.test(el.textContent) || /^ja$/.test(el.textContent.trim()) || !!el.querySelector('.cbox.on') || el.classList.contains('on'));
@@ -381,7 +388,7 @@
     // 10. Sachaufgaben mit Plan: am Bildschirm zählt das Ergebnis
     const plan = $('table.sa-plan', b);
     if (plan) { const rows = $$('table.sa-plan tr', s), last = plain($('td', rows[rows.length - 1])), steps = $$('.sa-steps .sol', s).map(plain); const h = mk('div', 'ix-res'), x = mk('i'); h.append(x); plan.replaceWith(h); put(S.input(x, steps[steps.length - 1] || last, inputOpts({ mode: 'calc', answer: last, rows: 1 }))); how.add('Rechne auf einem Zettel und schreib das Ergebnis auf.'); }
-    $$('.sa-item', b).forEach((it, i) => { const si = $$('.sa-item', s)[i]; if (!si) return; $$('svg.karo', it).forEach(x => x.remove()); const a = $('.sa-antw', it), so = $$('.sa-antw .sol', si).map(plain).join(' '), st = $$('.sa-steps .sol', si).map(plain); if (!a) return; const x = mk('i'); a.replaceWith(x); put(S.input(x, st[st.length - 1] || so, inputOpts({ mode: 'calc', answer: so, rows: 1 }))); how.add('Rechne auf einem Zettel und schreib das Ergebnis auf.'); });
+    $$('.sa-item', b).forEach((it, i) => { const si = $$('.sa-item', s)[i]; if (!si) return; $$('svg.karo', it).forEach(x => x.remove()); const a = $('.sa-antw', it), so = $$('.sa-antw .sol', si).map(plain).join(' '), st = $$('.sa-steps .sol', si).map(plain); if (!a) return; const x = mk('i'); a.replaceWith(x); const r = st.slice().reverse().find(z => /[=≈]/.test(z)), last = st[st.length - 1] || '', why = !/[=≈]/.test(last) && last.split(' ').length > 8; put(S.input(x, why ? last : r || so, inputOpts({ mode: why ? 'open' : 'calc', answer: so, rows: why ? 2 : 1 }))); how.add('Rechne auf einem Zettel und schreib das Ergebnis auf.'); });
     // 11. Rechnen im Kästchenraster: Ergebnis eintippen
     const grids = $$('svg.grid', b), gsol = $$('svg.grid', s);
     if (grids.length && grids.length === gsol.length) grids.forEach((g, i) => {
@@ -436,12 +443,13 @@
     }
     if (gaps.length) {
       const ex = gaps.map(g => g[1]), set = Array.from(new Set(ex)), sym = ex.every(x => /^[<>=+−\-|⊥∥≤≥]$/.test(x)), numeric = ex.filter(x => nums(x).length).length > ex.length / 3;
-      const few = sym || (!numeric && gaps.length >= 5 && set.length >= 2 && set.length <= 5 && set.length <= gaps.length * 0.6 && set.every(x => x.length <= 26 && !/\s\/\s/.test(x)));
+      const fam = task.opts && set.every(x => task.opts.includes(x)) ? task.opts : gaps.length >= 3 ? FAM.find(f => set.every(x => f.includes(x))) : null;
+      const few = sym || fam || (!numeric && !set.some(x => /^falsch|^wrong/.test(x)) && gaps.length >= 5 && set.length >= 2 && set.length <= 5 && set.length <= gaps.length * 0.6 && set.every(x => x.length <= 26 && !/\s\/\s/.test(x)));
       const symOpts = sym ? (set.every(x => '<>='.includes(x)) ? (set.includes('=') ? ['<', '=', '>'] : ['<', '>']) : set.every(x => '+−-'.includes(x)) ? ['+', '−'] : set.slice().sort()) : null;
       const digits = math && ex.every(x => /^[\d\s]+(?:,\d+)?$/.test(x)), typed = wb && !$('.ix-sort', b);
       gaps.sort((x, y) => x[0].compareDocumentPosition(y[0]) & 4 ? -1 : 1);
       gaps.forEach(g => {
-        if (few && !typed) { const o = (symOpts || set.slice().sort((x, y) => x.localeCompare(y, 'de'))); put(o.length <= 3 || sym ? S.buttons(g[0], g[1], o) : S.select(g[0].tagName === 'TD' ? g[0] : (() => { const h = mk('span', 'ix-host'); g[0].replaceWith(h); return h; })(), g[1], o)); return; }
+        if (few && !typed) { const o = (symOpts || fam || set.slice().sort((x, y) => x.localeCompare(y, 'de'))); put(o.length <= 3 || sym ? S.buttons(g[0], g[1], o) : S.select(g[0].tagName === 'TD' ? g[0] : (() => { const h = mk('span', 'ix-host'); g[0].replaceWith(h); return h; })(), g[1], o)); return; }
         const words = g[1].split(/\s+/).length, soft = /^(?:schreiben|lesen|e-writing|e-reading)$/.test(topic.area), td = g[0].tagName === 'TD';
         const short = math && nums(g[1]).length > 0 && words < 6, alt = /[Bb]edeut|Synonym|Gegenteil|[Tt]reffend|What's it|What is it|in English|Finde das/.test(T);
         const open = !typed && !short && !CLOSED_T.test(task.title || '') && ((OPEN_A.test(g[1]) && (words > 3 || /^(?:e\.g|z\.)/.test(g[1]))) || (td && soft && (words > 3 || topic.area === 'schreiben' || topic.area === 'e-writing')) || (td && OPEN_T.test(T)));
@@ -449,6 +457,7 @@
         if (alt || /[Ww]ord famil|more than one|mehrere|manchmal|verschieden/.test(T)) x.override = true;
         put(x);
       });
+      if (set.some(x => /^falsch/.test(x))) how.add('Schreib „richtig“ oder das verbesserte Ergebnis.');
       if (typed) {   // Wörterkasten: Wort antippen, es kommt in die gewählte Lücke
         wb.innerHTML = wb.textContent.split(' · ').map(w => '<span class="ix-chip" role="button" tabindex="0">' + esc(w.trim()) + '</span>').join(''); wb.classList.add('ix-wb');
         let foc = null; const ins = slots.filter(x => x.el).map(x => x.el);

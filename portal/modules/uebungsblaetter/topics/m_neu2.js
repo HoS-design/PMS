@@ -11,7 +11,7 @@
   const noCard = (t) => { t.gen = null; return t; };
   const EUR = (x) => fmt(x, Number.isInteger(round(x, 2)) ? 0 : 2) + ' €';
   const stimmt = (n, cols, w, gen) => noCard(task({ title: 'Stimmt das?', instr: 'Rechne nach. Schreibe „richtig“ oder verbessere das Ergebnis.', n, cols, w,
-    gen: (rng, lv, i) => { const [q, ok, bad] = gen(rng), show = M.falsch(rng, i, 'st') && bad !== ok ? bad : ok; return { q: q + ' = ' + show + ' &nbsp;{?}', a: show === ok ? 'richtig' : 'falsch: ' + ok, key: q }; } }));
+    gen: (rng, lv, i) => { let g = gen(rng); const f = M.falsch(rng, i, 'st'); for (let t = 0; f && g[1] === g[2] && t < 15; t++) g = gen(rng); const [q, ok, bad] = g, show = f && bad !== ok ? bad : ok; return { q: q + ' = ' + show + ' &nbsp;{?}', a: show === ok ? 'richtig' : 'falsch: ' + ok, key: q }; } }));
   // eigene Aufgabe mit Tabelle o. Ä.: f(rng, zeigeLösung, zufallswerte)
   const own = (title, instr, make, draw) => ({ type: 'fn', fn: (rng) => { const d = make(rng); return { title, instr, body: draw(d, false), sol: draw(d, true) }; } });
 

@@ -120,7 +120,7 @@
   // Rechteck (nicht maßstabsgetreu) mit Beschriftung der Seiten
   function rect(a, b, la, lb) {
     const W = 34, H = Math.max(10, Math.min(24, 34 * (b / a)));
-    return svgBox(W + 14, H + 10, '<rect x="7" y="2" width="' + W + '" height="' + H + '" fill="#f3f6ff" stroke="#111" stroke-width="0.45"/>' +
+    return svgBox(W + 24, H + 10, '<rect x="7" y="2" width="' + W + '" height="' + H + '" fill="#f3f6ff" stroke="#111" stroke-width="0.45"/>' +
       lbl(7 + W / 2, H + 7, la) + lbl(W + 8.5, 2 + H / 2 + 1.2, lb, 'start'));
   }
   // Quader in Schrägriss
