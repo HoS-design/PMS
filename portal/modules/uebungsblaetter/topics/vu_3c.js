@@ -604,7 +604,7 @@ S | Eine Wiesenpflanze | Name; Blütenfarbe; Blütezeit; Blattform; Wird bestäu
   });
 
   UB.vu({
-    id: 'vu-wasser', title: 'Wasser: Kreislauf und Eigenschaften', area: 'vu-wasser', klassen: [3], img: 'MiniHoS_Forschen_Reagenzglas',
+    id: 'vu-wasser', title: 'Wasser: Kreislauf und Eigenschaften', area: 'vu-wasser', klassen: [3], img: 'MiniHoS_Forschen_Lupe',
     frage: 'Das Wasser in deinem Glas könnte schon ein Dinosaurier getrunken haben. **Wie ist das möglich?**',
     kann: ['Du kannst den Wasserkreislauf erklären.', 'Du kennst die drei Zustände des Wassers und ihre Übergänge.', 'Du kannst erklären, warum Eis schwimmt und warum das für Fische wichtig ist.'],
     einstieg: 'Ein Glas, randvoll mit Wasser: Wie viele Münzen passen noch hinein, bevor es überläuft? Schätzen und ausprobieren.',
@@ -841,7 +841,7 @@ T | Aus dem Leben einer Teichmuschel | Erzähle als Muschel, wie dein Teich in d
   });
 
   UB.vu({
-    id: 'vu-zelle', title: 'Die Zelle und das Mikroskop', area: 'vu-wasser', klassen: [3], img: 'MiniHoS_Forschen_Mikroskop',
+    id: 'vu-zelle', title: 'Die Zelle und das Mikroskop', area: 'vu-wasser', klassen: [3], img: 'MiniHoS_Forschen_Lupe-Blatt',
     frage: 'Ein Elefant und eine Maus haben fast gleich große Bausteine. Der Elefant hat nur mehr davon. **Woraus bestehen alle Lebewesen?**',
     kann: ['Du kannst die Teile einer Pflanzen- und einer Tierzelle nennen.', 'Du kannst Pflanzenzelle und Tierzelle vergleichen.', 'Du kennst die Teile des Mikroskops und kannst es richtig bedienen.'],
     einstieg: 'Rätselbilder unter dem Mikroskop (Salz, Haar, Zwiebelhaut, Feder): Was könnte das sein?',
