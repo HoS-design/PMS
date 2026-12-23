@@ -220,7 +220,7 @@
   };
   B.wer = (d, K, r, L, n) => {
     const its = [], seen = new Set(); r.shuffle(K.wer).forEach(x => { if (its.length < n && !seen.has(x.a)) { its.push(x); seen.add(x.a); } }); if (its.length < 3) return null;
-    const wb = L < 3 ? wbox(r.shuffle(its.map(x => x.a.split(' / ')[0]))) : '', f = (s) => '<div class="vwer">' + its.map(x => '<div class="item"><span>„' + md(x.q) + '“</span> ' + (s ? sol(esc(x.a)) : blank(11)) + '</div>').join('') + '</div>';
+    const wb = L < 3 ? wbox(r.shuffle(its.map(x => x.a.split(' / ')[0]))) : '', f = (s) => '<div class="vwer">' + its.map(x => '<div class="item"><span>' + (d.werT ? md(x.q) : '„' + md(x.q) + '“') + '</span> ' + (s ? sol(esc(x.a)) : blank(11)) + '</div>').join('') + '</div>';
     return { title: d.werT || 'Wer oder was bin ich?', instr: L < 3 ? 'Die Lösungen stehen im Kasten.' : 'Löse die Rätsel.', body: wb + f(false), sol: wb + f(true) };
   };
 
@@ -317,9 +317,9 @@
       : { must: [B.luecken(d, K, r, L, 9, 3), B.rf(d, K, r, L, 5, true)], plus: [[B.erklaeren(d, K, r, L, 4), B.erklaeren(d, K, r, L, 3), B.erklaeren(d, K, r, L, 2)], B.merke()] },
     (d, K, r, L) => d.ernst ? { must: [B.paare(d, K, r, L, N([6, 7, 7], L)), L > 1 ? B.erklaeren(d, K, r, L, N([0, 3, 4], L)) : B.sortieren(d, K, r, L)], plus: [[B.wer(d, K, r, L, 5), B.wer(d, K, r, L, 3)], B.merke()] }
       : { must: [B.kreuz(d, K, r, L), L < 3 ? B.paare(d, K, r, L, N([5, 6], L)) : B.erklaeren(d, K, r, L, 4)], plus: [L < 3 ? [B.saetze(L), B.saetze(1)] : [B.salat(d, K, r, L, 6), B.salat(d, K, r, L, 4)], L < 3 ? null : B.saetze(2)] },
-    (d, K, r, L) => { const x = B.schere(d, K, r, L); return x.length ? { must: x.filter(q => q.title !== 'Erkläre es in eigenen Worten.'), plus: [x.find(q => q.title === 'Erkläre es in eigenen Worten.'), B.partner(K)] } : { must: [B.sortieren(d, K, r, L), B.zeit(d, K, r, L, 6)], plus: [] }; },
+    (d, K, r, L) => { const x = d.still ? [] : B.schere(d, K, r, L); return x.length ? { must: x.filter(q => q.title !== 'Erkläre es in eigenen Worten.'), plus: [x.find(q => q.title === 'Erkläre es in eigenen Worten.'), B.partner(K)] } : { must: [B.sortieren(d, K, r, L), B.zeit(d, K, r, L, 6)], plus: [[B.denk(d, K, r, L, 2), B.denk(d, K, r, L, 1)], B.merke()] }; },
     (d, K, r, L) => { const b = B.bild(d, K, r, L), z = B.zeit(d, K, r, L, N([5, 6, 7], L)), w = (n) => B.wer(d, K, r, L, n), t = B.daten(d, K, r, L, N([3, 3, 4], L));
-      if ((!b || (L === 2 && K.bild.length < 2)) && t) return { must: [t, L > 1 && z ? z : w(4)], plus: [L > 1 && z ? w(4) : z, [B.fragen(d, K, r, L, 2), B.fragen(d, K, r, L, 1)]] };
+      if ((!b || (L === 2 && K.bild.length < 2)) && t) return { must: [t, L > 1 && z ? z : w(4)], plus: [L > 1 && z ? w(4) : z, [B.fragen(d, K, r, L, 2), B.fragen(d, K, r, L, 1)]], less: [B.daten(d, K, r, L, 3), L > 1 && z ? B.zeit(d, K, r, L, 5) : w(4)] };
       if (b && L === 2 && K.bild.length < 2 && z) return { must: [z, w(5)], plus: [B.sortieren(d, K, r, 1), [B.fragen(d, K, r, L, 2), B.fragen(d, K, r, L, 1)]] };
       return b ? { must: [b], plus: [t, z, [w(5), w(4), w(3)], [B.fragen(d, K, r, L, 2), B.fragen(d, K, r, L, 1)]] } : { must: [z, w(5)], plus: [B.sortieren(d, K, r, L), B.fragen(d, K, r, L, 2)] }; },
     (d, K, r, L) => d.ernst ? { must: [B.fehler(d, K, r, L, N([3, 4, 5], L)), B.weg(d, K, r, L, 3)], plus: [[B.denk(d, K, r, L, 2), B.denk(d, K, r, L, 1)], B.merke()] }
@@ -368,7 +368,7 @@
     const has = (n) => ({ 3: K.folge.length || K.sort.length, 4: K.bild.length || K.zeit.length || K.daten.length }[n]), T = K.tun.map(x => ({ F: 'Versuch', T: 'Schreibauftrag', C: 'Comic', Z: 'Zeichnen', S: 'Steckbrief', I: 'Interview', D: 'Pro und Kontra' }[x.k] + ' „' + x.t + '“'));
     const st = [
       ['1. Stunde', '**Einstieg:** ' + (d.einstieg || 'Frage auf dem Infoblatt vorlesen, Vermutungen an der Tafel sammeln.') + '||**Erarbeiten:** Infoblatt lesen, Schlüsselwörter unterstreichen, zu zweit nacherzählen.||**Sichern:** Blatt 1 (Lesen und Lücken).'],
-      ['2. Stunde', '**Wiederholen:** Drei Begriffe erklären lassen, die Klasse errät sie.||**Üben:** ' + (has(4) ? 'Blatt 4 (Bild, Karte, Zeit), dann ' : '') + (has(3) ? 'Blatt 3 (Schneiden und Kleben) fürs Epochenbuch.' : 'Blatt 2.')],
+      ['2. Stunde', '**Wiederholen:** Drei Begriffe erklären lassen, die Klasse errät sie.||**Üben:** ' + (has(4) ? 'Blatt 4 (Bild, Karte, Zeit), dann ' : '') + (has(3) ? (d.still ? 'Blatt 3 (Ordnen und Verstehen).' : 'Blatt 3 (Schneiden und Kleben) fürs Epochenbuch.') : 'Blatt 2.')],
       ['3. Stunde', '**Stationen:** Blatt 2 und Blatt 5 zur Wahl, dazu ' + (d.ernst ? 'Üben am Bildschirm' : 'Memory oder Domino') + ' für Schnelle. Selbstkontrolle mit der Lösung.'],
       ['4. Stunde', '**Forschen und Gestalten:** Blatt 6. Zur Wahl: ' + T.join(', ') + '. Ergebnisse kurz vorstellen.'],
       ['5. Stunde', '**Festigen:** Üben am Bildschirm (Code unten auf jedem Blatt), offene Fragen klären.||**Überprüfen:** LZK, Gruppe A und B.']];
@@ -423,8 +423,10 @@
   const pageHtml = (d, l, L) => { let n = 0; return '<article class="sheet fach-vu" style="min-height:0">' + head(d, DUMMY, UB.FACH.vu, d.title, 'Blatt', d.img) + '<div class="sh-name"><span>Name:</span></div>' + l.map(x => taskHtml(x, x.plain ? 0 : ++n)).join('') + '<div class="sh-ichkann"><b>Das kannst du jetzt – kreuze an:</b><table>' + d.levels[L].ichkann.map(q => '<tr><td>' + esc(q) + '</td><td class="self">☐ sicher&nbsp; ☐ fast&nbsp; ☐ noch nicht</td></tr>').join('') + '</table></div>' + foot(DUMMY) + '</article>'; };
   const fitCache = {};
   function fill(d, p, L, key) {
-    const must = p.must.filter(Boolean), cut = must.filter(x => x.cut), list = must.filter(x => !x.cut);
+    const must = p.must.filter(Boolean), cut = must.filter(x => x.cut); let list = must.filter(x => !x.cut);
     if (!canMeasure()) return list.concat(p.plus.map(q => Array.isArray(q) ? q.find(Boolean) : q).filter(Boolean), cut);
+    // zu viel für eine Seite: kürzere Fassung nehmen
+    if (p.less) { const k = key + '#kurz'; if (fitCache[k] == null) fitCache[k] = height(pageHtml(d, list, L)) > A4; if (fitCache[k]) list = p.less.filter(Boolean); }
     if (!fitCache[key]) {
       const pick = [];
       p.plus.forEach((q, i) => { const alt = Array.isArray(q) ? q : [q]; const k = alt.findIndex(x => x && height(pageHtml(d, list.concat(pick.map(z => z.x), [x]), L)) <= A4); if (k >= 0) pick.push({ x: alt[k], i, k }); });
@@ -457,7 +459,7 @@
       return clean(fill(d, PLAN[s](d, K, r, L, /\|b$/.test(dl.deck)), L, dl.deck + '#' + s));
     };
     d.mix = (L, seed) => clean(MIX(d, K, UB.makeRng(d.id + '#' + L + '#' + seed), L));
-    d.sheetName = (n) => (d.ernst ? SHEETS_E : SHEETS)[n % 6];
+    d.sheetName = (n) => d.still && n % 6 === 2 ? 'Ordnen und Verstehen' : (d.ernst ? SHEETS_E : SHEETS)[n % 6];
     d.pairs = (L, rng, want) => d.ernst ? [] : rng.shuffle(K.wort.map(x => ({ q: md(x.e), a: esc(x.w), instr: 'Welcher Begriff passt zur Erklärung?' }))).slice(0, want || 40);
     d.merk = infoHtml(K) + '<div class="vmw">' + K.wort.slice(0, 8).map(x => '<div><b>' + esc(x.w) + '</b> ' + md(x.e) + '</div>').join('') + '</div>';
     d.special = (f, o) => f === 'info' ? infoSheet(d, K, o) : lzk(d, K, o);
