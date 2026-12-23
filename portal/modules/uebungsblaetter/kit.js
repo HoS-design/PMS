@@ -250,7 +250,7 @@
   T.write = (def, spec, rng) => {
     const x = pick(def, Object.assign({}, spec, { n: 1 }), rng)[0];
     const check = spec.check ? '<div class="checklist"><b>' + (def.lang === 'en' ? 'Checklist:' : 'Checkliste:') + '</b> ' + spec.check.map(c => '☐ ' + esc(c)).join('&nbsp;&nbsp; ') + '</div>' : '';
-    const plan = spec.plan ? table(def.lang === 'en' ? ['Part', 'Notes'] : ['Teil', 'Stichwörter'], spec.plan.map(r => ['<b>' + esc(r[0]) + '</b><br><span class="hint">' + esc(r[1]) + '</span>', '']), 'plan') : '';
+    const plan = spec.plan ? table(def.lang === 'en' ? ['Part', 'Notes'] : ['Teil', 'Stichwörter'], spec.plan.map(r => ['<b>' + esc(r[0]) + '</b><br><span class="hint">' + esc(r[1]) + '</span>', '']), spec.planClass || 'plan') : '';
     const note = spec.note ? '<div class="item"><b>' + esc(spec.note) + '</b></div>' : '';
     return {
       body: '<div class="prompt">' + mark(x.q) + '</div>' + check + plan + note + (spec.lines === 0 ? '' : lines(spec.lines || 10)),
@@ -329,6 +329,7 @@
   }
   function specPairs(def, spec, rng, level) {
     const out = [];
+    if (spec.nocards) return out;   // Aufgaben mit freien Antworten passen nicht auf Karten
     if (spec.type === 'fn') {
       if (!spec.gen || spec.pmode === 'grid') return out;
       for (let i = 0; i < (spec.n || 6); i++) {

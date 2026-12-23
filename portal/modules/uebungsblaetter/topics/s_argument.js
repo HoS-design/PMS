@@ -146,7 +146,7 @@ Erörtere die Frage: **Sollen Schulen Noten abschaffen?** => Einleitung ; Argume
       3: {
         ichkann: ['Du kannst eine dialektische Erörterung planen und schreiben (Schularbeitsprobe).'],
         tasks: [
-          { type: 'write', pool: 'auftragE', lines: 0, check: ['Einleitung mit Hinführung und Frage', 'Gegenseite zuerst', 'stärkstes Argument zuletzt', 'jedes Argument mit Begründung und Beispiel', 'Verbindungswörter', 'begründetes Fazit', 'Präsens'], plan: [['Einleitung', 'Anlass, Frage'], ['Contra', 'zwei Argumente (schwach → stark)'], ['Pro', 'zwei bis drei Argumente (schwach → stark)'], ['Schluss', 'Abwägung, Meinung, Ausblick']], note: 'Schreibe die Erörterung in dein Heft (etwa 300–350 Wörter).', title: 'Schreibauftrag' }
+          { type: 'write', pool: 'auftragE', lines: 0, planClass: 'plan tall', check: ['Einleitung mit Hinführung und Frage', 'Gegenseite zuerst', 'stärkstes Argument zuletzt', 'jedes Argument mit Begründung und Beispiel', 'Verbindungswörter', 'begründetes Fazit', 'Präsens'], plan: [['Einleitung', 'Anlass, Frage'], ['Contra', 'zwei Argumente (schwach → stark)'], ['Pro', 'zwei bis drei Argumente (schwach → stark)'], ['Schluss', 'Abwägung, Meinung, Ausblick']], note: 'Schreibe die Erörterung in dein Heft (etwa 300–350 Wörter).', title: 'Schreibauftrag' }
         ]
       }
     }

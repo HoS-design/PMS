@@ -86,7 +86,7 @@
   const pickPool = (level) => POOL.filter(parts => parts.every(p => levelRoles[level === 1 ? 2 : level].includes(p.role)) || level === 3);
 
   function taskAbgrenzen(level, rng) {
-    const its = rng.fresh(pickPool(level), 4, sentence);
+    const its = rng.fresh(pickPool(level), level === 1 ? 5 : 4, sentence);
     return {
       title: 'Grenze die Satzglieder ab.',
       instr: 'Mach die Verschiebeprobe. Zeichne Striche zwischen die Satzglieder und schreibe die Anzahl ins Kästchen.',
@@ -96,7 +96,7 @@
   }
 
   function taskBestimmen(level, rng) {
-    const its = rng.fresh(level === 4 ? POOL.filter(p => p.length >= 4) : pickPool(level), level === 4 ? 4 : 4, sentence);
+    const its = rng.fresh(level === 4 ? POOL.filter(p => p.length >= 4) : pickPool(level), level === 1 ? 5 : 4, sentence);
     const label = (r) => ROLES[r].kurz;
     const instr = level === 1 ? 'Die Satzglieder sind schon getrennt. Schreibe S (Subjekt) und P (Prädikat) unter die richtigen Satzglieder, unter alle anderen einen Strich (–). Frage: Wer oder was? – Was tut …?' :
       (level === 2 ? 'Schreibe die Abkürzung unter jedes Satzglied: S, P, O3 oder O4.' : 'Schreibe die Abkürzung unter jedes Satzglied: S, P, O3, O4, ZE, OE, AE oder BE.');

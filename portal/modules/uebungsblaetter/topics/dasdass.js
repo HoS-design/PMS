@@ -154,7 +154,7 @@
 
   function taskEinsetzen(level, rng) {
     const types = level === 1 ? ['A', 'K'] : (level === 2 ? ['A', 'R', 'K'] : ['A', 'R', 'D', 'K']);
-    const nItems = level === 1 ? 8 : (level === 4 ? 5 : 9);
+    const nItems = level === 1 ? 11 : (level === 4 ? 5 : 9);
     if (level === 4) level = 3;
     const pool = ITEMS.filter(x => types.includes(x.t));
     // je Art mindestens ein Satz; über die 6 Blätter verteilt (fresh) statt pro Blatt zufällig
@@ -212,7 +212,7 @@
       4: { ichkann: ['Du setzt das und dass auch in Sätzen mit mehreren Lücken richtig.', 'Du bestimmst jedes das als Artikel, Relativpronomen oder Demonstrativpronomen.', 'Du bildest Satzgefüge, die mit „Dass …“ beginnen.'] }
     },
     build(level, rng) {
-      if (level === 1) return [taskEinsetzen(1, rng), taskRegel(1)];
+      if (level === 1) return [taskEinsetzen(1, rng), taskVerbinden(1, rng), taskRegel(1)];
       if (level === 2) return [taskEinsetzen(2, rng), taskVerbinden(2, rng), taskRegel(2)];
       if (level === 4) return [taskMulti(rng), taskEinsetzen(4, rng), taskVorne(rng)];
       return [taskEinsetzen(3, rng), taskVerbinden(3, rng)];

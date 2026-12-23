@@ -57,6 +57,20 @@
 .sg-dot { font-size: 12pt; padding-bottom: 7mm; }
 
 .sh-spacer { flex: 1; }
+.sh-spacer.rechenplatz { margin-top: 3mm; }
+.sh-spacer.rechenplatz span { display: block; font-size: 8.5pt; color: #666; margin-bottom: 0.8mm; }
+.sh-spacer.rechenplatz svg { display: block; }
+/* Sicherheitsnetz: läuft ein zufällig gemischtes Blatt über, werden nur die Abstände enger (Schriftgröße bleibt) */
+.sheet.tight { padding-top: 8mm; padding-bottom: 7mm; }
+.sheet.tight .task { margin-top: 2.6mm; }
+.sheet.tight .wline { height: 7mm; }
+.sheet.tight .ubt td { height: 6.3mm; }
+.sheet.tight .item { margin: 0.8mm 0; }
+.sheet.tight .item.roomy { margin: 2.2mm 0; }
+.sheet.tighter { line-height: 1.32; }
+.sheet.tighter .wline { height: 6.4mm; }
+.sheet.tighter .ab { margin: 0.7mm 0 1mm; }
+.sheet.tighter .gapwrap .item { margin: 1mm 0; }
 .sh-ichkann { margin-top: 3mm; border: 0.4mm solid var(--red); border-radius: 2.5mm; padding: 2.5mm 3.5mm; font-size: 10pt; break-inside: avoid; }
 .sh-ichkann b { color: var(--red); }
 .sh-ichkann table { width: 100%; border-collapse: collapse; margin-top: 1mm; }
@@ -86,6 +100,7 @@
 .sol.comma { font-style: normal; font-weight: 900; font-size: 1.25em; }
 .ubt.plan td { height: 17mm; vertical-align: top; }
 .ubt.plan td:first-child { width: 42mm; }
+.ubt.plan.tall td { height: 27mm; }
 .story { font-size: 10pt; line-height: 1.45; border: 0.3mm solid #bbb; border-radius: 2mm; padding: 2mm 3.5mm; margin: 1mm 0 2mm; text-align: justify; }
 .story h4 { margin: 0 0 1mm; font-size: 11pt; }
 .ubt.plan.sm td { height: 10mm; }

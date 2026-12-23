@@ -143,6 +143,21 @@
     }).join('');
   }
 
+  // Nach dem Setzen (Element muss sichtbar oder außerhalb des Bildschirms liegen):
+  // 1. Kein Blatt darf über eine A4-Seite laufen – notfalls werden die Abstände etwas enger.
+  // 2. Mathe-Blätter bekommen im freien Rest der Seite Rechenkästchen (nur auf dem Blatt, nicht in der Lösung).
+  const A4 = 1123, MM = 96 / 25.4;
+  function finishSheets(root) {
+    root.querySelectorAll('.sheet').forEach(s => {
+      ['tight', 'tighter'].forEach(c => { if (s.offsetHeight > A4 + 1) s.classList.add(c); });
+      if (!s.classList.contains('fach-mathe') || s.classList.contains('solution') || s.classList.contains('merkheft')) return;
+      const sp = s.querySelector('.sh-spacer'); if (!sp || sp.firstChild) return;
+      const rows = Math.floor((sp.offsetHeight / MM - 9.5) / 5); if (rows < 4) return;
+      sp.classList.add('rechenplatz');
+      sp.innerHTML = '<span>Platz zum Rechnen</span>' + UB.M.karo(36, rows);
+    });
+  }
+
   // ------------------------------------------------------------------
   // Merkheft: alle Merkkästen der Klasse, automatisch auf A4-Seiten verteilt
   // ------------------------------------------------------------------
@@ -223,6 +238,7 @@
     $('printSolBtn').textContent = !cardsMode && n > 1 ? n + ' Lösungen drucken' : 'Lösung drucken';
     $('previewScale').innerHTML = buildAll(t, state.view === 'loesung');
     if (cardsMode) UB.cards.fit($('previewScale'));
+    else { $('previewScale').style.transform = 'none'; finishSheets($('previewScale')); }
     $('sheetInfo').textContent = t.title + ' · ' + UB.LEVEL_NAMES[state.level] + ' · ' + (cardsMode ? UB.cards.FORMATS[state.format].label + ' · ' : '') + (cardsMode ? (state.variant ? 'Zusatzset ' + state.variant : 'Set ' + (state.blatt || 1)) : state.variant ? n + ' neue Blätter' : state.blatt ? 'Blatt ' + state.blatt : 'Blatt 1–' + n);
     setMsg(t.review ? 'Entwurf: Dieses Thema ist noch nicht freigegeben. Bitte in der Lehrer-Ansicht prüfen.' : cardsMode ? 'In 100 % drucken (am besten auf dickeres Papier) und entlang der Strichlinien ausschneiden. Die Lösung dient zur Selbstkontrolle.' :
       (n > 1 ? n + ' verschiedene Blätter zum selben Thema – alle werden zusammen gedruckt. Jedes hat unten einen eigenen Code.' : 'Tipp: Erst selbst lösen, dann mit der Lösung vergleichen.'), t.review ? 'warn' : '');
@@ -253,12 +269,13 @@
     const t = UB.topics.find(x => x.id === state.topic);
     if (state.merkheft) $('printArea').innerHTML = buildMerkheft();
     else if (!t) return;
-    else if (state.format !== 'blatt') {
-      // Karten erst sichtbar (außerhalb des Bildschirms) setzen, Schrift anpassen, dann drucken
+    else {
+      // Erst sichtbar (außerhalb des Bildschirms) setzen und anpassen, dann drucken
       const tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;left:-10000px;top:0';
-      tmp.innerHTML = buildAll(t, solution); document.body.appendChild(tmp); UB.cards.fit(tmp);
+      tmp.innerHTML = buildAll(t, solution); document.body.appendChild(tmp);
+      if (state.format !== 'blatt') UB.cards.fit(tmp); else finishSheets(tmp);
       $('printArea').innerHTML = tmp.innerHTML; tmp.remove();
-    } else $('printArea').innerHTML = buildAll(t, solution);
+    }
     const imgs = Array.from($('printArea').querySelectorAll('img'));
     Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => window.print());
   }

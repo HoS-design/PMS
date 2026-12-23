@@ -62,11 +62,12 @@
 
   // ------------------------------------------------------------- Aufgaben
   // spec: { title, instr, n, cols, gen(rng, level, i) → {q, a, key?}, mode: 'inline'|'lines'|'karo'|'grid', w, lines, karo:[c,r] }
-  function items(spec, rng, level) {
+  function items(spec, rng, level, n) {
     const out = [];
-    for (let i = 0; i < spec.n; i++) {
+    for (let i = 0; i < n; i++) {
       let it, tries = 0;
       do { it = spec.gen(rng, level, i); tries++; } while (tries < 30 && (rng.used.has('M:' + (it.key || it.q)) || out.some(o => (o.key || o.q) === (it.key || it.q))));
+      if (tries >= 30) UB.M.dup = (UB.M.dup || 0) + 1;   // nur für die Prüfung: zu wenig verschiedene Aufgaben
       rng.used.add('M:' + (it.key || it.q));
       out.push(it);
     }
@@ -77,11 +78,14 @@
     return (q.includes('{?}') ? q : q + ' = {?}').replace(/\{\?\}/g, () => { const a = arr[i++]; return ans === null ? blank(w || 4) : sol(a); });
   };
 
+  // Zahl und Einheit nicht am Zeilenende trennen
+  const unit = (h) => String(h).replace(/(\d) (?=(?:mm|cm|dm|km|m|ml|cl|dl|l|mg|g|dag|kg|t|s|min|h|°C|€|%)(?![a-zäöüß]))/g, '$1&nbsp;');
+
   function task(spec) {
-    return {
+    const me = {
       type: 'fn',
       fn: (rng, level) => {
-        const its = items(spec, rng, level);
+        const its = items(spec, rng, level, me.n || spec.n);
         const mode = spec.mode || 'inline';
         const cols = spec.cols || 2;
         let body, solH;
@@ -95,15 +99,16 @@
           solH = '<div class="mgrid c' + cols + '">' + its.map(it => cell(it, true)).join('') + '</div>';
         } else {
           const after = mode === 'karo' ? (spec.karo ? karo(spec.karo[0], spec.karo[1]) : karo(34, 4)) : lines(spec.lines || 2);
-          const cell = (it, s) => '<div class="mi tx">' + (its.length > 1 ? '<b class="mlet">' + 'abcdefghij'[its.indexOf(it)] + ')</b> ' : '') + it.q + (s ? '<div class="ma">' + sol(it.a) + '</div>' : after) + '</div>';
+          const cell = (it, s) => '<div class="mi tx">' + (its.length > 1 ? '<b class="mlet">' + 'abcdefghij'[its.indexOf(it)] + ')</b> ' : '') + unit(it.q) + (s ? '<div class="ma">' + sol(it.a) + '</div>' : after) + '</div>';
           body = '<div class="mgrid c' + (spec.cols || 1) + '">' + its.map(it => cell(it, false)).join('') + '</div>';
           solH = '<div class="mgrid c' + (spec.cols || 1) + '">' + its.map(it => cell(it, true)).join('') + '</div>';
         }
         return { title: spec.title, instr: spec.instr || '', body, sol: solH };
       },
       // für Domino/Memory/Trimino: Frage-Antwort-Paare aus demselben Generator
-      gen: spec.gen, n: spec.n, pmode: spec.mode || 'inline', pinstr: spec.instr || ''
+      gen: spec.gen, n: spec.n, cols: spec.cols || (spec.mode === 'lines' || spec.mode === 'karo' ? 1 : 2), pmode: spec.mode || 'inline', pinstr: spec.instr || ''
     };
+    return me;
   }
 
   // Merk- oder Infokasten als Aufgabe ohne Lösungsteil

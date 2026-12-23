@@ -79,7 +79,7 @@
   }
 
   function taskErkennen(level, rng) {
-    const ps = rng.fresh(PAIRS.filter(x => level === 3 || !x.man), level === 1 ? 8 : 6, x => x.a);
+    const ps = rng.fresh(PAIRS.filter(x => level === 3 || !x.man), level === 1 ? 12 : 6, x => x.a);
     const its = ps.map((x, i) => ({ s: i % 2 ? x.p : x.a, isP: !!(i % 2) }));
     const sh = rng.shuffle(its);
     return {
