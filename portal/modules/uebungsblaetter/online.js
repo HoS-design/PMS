@@ -290,6 +290,9 @@
   const isCross = (el) => !!el && (/✗|✓/.test(el.textContent) || /^ja$/.test(el.textContent.trim()) || !!el.querySelector('.cbox.on') || el.classList.contains('on'));
 
   function convert(task, topic, instr) {
+    // Aufgaben mit eigener Fassung für den Bildschirm (vu.js): online = { body, sol, title?, instr?, opts? }; null = nur auf Papier
+    if (task.online === null) return { el: dom(task.body), sol: dom(task.sol), slots: [], kind: 'print', how: '' };
+    if (task.online) { task.title = task.online.title || task.title; if (task.online.instr != null) task.instr = task.online.instr; task = Object.assign({}, task, task.online); }
     const en = topic.lang === 'en', math = topic.fach === 'mathe', b = dom(task.body), s = dom(task.sol), slots = [], how = new Set();
     b.className = 'ix-body'; s.className = 'ix-solution';
     const T = (task.title || '') + ' ' + (task.instr || '');
@@ -420,7 +423,7 @@
       if (!e && wl.length === 1) e = allSol.map(plain).join(' ');
       if (!e) return;
       if (tapOrder(w, prev, e)) return;
-      const open = CLOSED_T.test(task.title || '') ? false : OPEN_A.test(e) || OPEN_T.test(T) || topic.area === 'lesen' || topic.area === 'e-reading' || topic.area === 'schreiben' || topic.area === 'e-writing', rows = w.children.length;
+      const open = task.open ? true : CLOSED_T.test(task.title || '') ? false : OPEN_A.test(e) || OPEN_T.test(T) || topic.area === 'lesen' || topic.area === 'e-reading' || topic.area === 'schreiben' || topic.area === 'e-writing', rows = w.children.length;
       const calc = math && nums(e).length && !open;
       let pre = '';
       if (!calc && !open && prev) { const c = prev.cloneNode(true); $$('.hint, .labs, .numbox', c).forEach(x => x.remove()); const t = plain(c).replace(/\s*→.*$/, ''); const d = wordDiff(t, e, en), n = Math.max(t.split(/\s+/).length, e.split(/\s+/).length); if (n > 2 && d.keep / n >= 0.5 && /[Ff]ehler|[Mm]istake|[Rr]ichtig|[Vv]erbesser|[Cc]orrect|Satzzeichen/.test(T)) pre = t; }

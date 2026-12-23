@@ -244,6 +244,10 @@
   background: #16a34a;
 }
 
+.app-header .badge-main.is-vu {
+  background: #b0531c;
+}
+
 .app-header .header-actions {
   margin-left: auto;
   display: flex;

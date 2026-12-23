@@ -135,3 +135,11 @@ a.hos-btn { text-decoration: none; }
   .ubx .story.gedicht.g2 .gt { columns: 1; }
   .ubx .ubt th, .ubx .ubt td { padding: 6px 7px; }
 }
+/* VU-Bausteine am Bildschirm */
+.ubx .vfigw svg { max-width: 100%; height: auto; }
+.ubx .vwer .item { flex-wrap: wrap; } .ubx .vlabs .item { align-items: center; }
+.ubx .vlabs .ix-host { flex: 1; min-width: 0; } .ubx .vlabs .ix-sel { width: 100%; max-width: 100%; }
+@media (max-width: 700px) {
+  .ubx .vlabs, .ubx .vlabs.c3, .ubx .vsalat, .ubx .vinfo, .ix-merk .vinfo, .ix-merk .vmw { grid-template-columns: minmax(0, 1fr); }
+  .ubx .vev { columns: 1; }
+}

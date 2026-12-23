@@ -319,6 +319,7 @@
   // ---------------------------------------------------------------- Zusammenbau
   UB.MERK = M;
   UB.merkBody = function (t) {
+    if (t.fach === 'vu') return t.merk;   // schon fertig gestaltet (vu.js)
     const e = M[t.id] || {};
     if (e.html) return e.html;
     const auto = autoBody(t.merk);

@@ -11,7 +11,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const IMG = (n) => '/assets/minihos/' + (/^MiniHoS_/.test(n) ? n : 'MiniHoS_' + n) + '.webp?v=2';
   const top = $('#top'), stage = $('#stage'), bottom = $('#bottom'), keys = $('#keys');
-  const FACH = { deutsch: ['Deutsch', 'is-deutsch'], mathe: ['Mathe', 'is-mathe'], englisch: ['Englisch', 'is-english'] };
+  const FACH = { deutsch: ['Deutsch', 'is-deutsch'], mathe: ['Mathe', 'is-mathe'], englisch: ['Englisch', 'is-englisch'], vu: ['VU', 'is-vu'] };
   const fachOf = (t) => t.fach || 'deutsch';
   const LV = { 1: 'leicht', 2: 'mittel', 3: 'schwer', 4: 'Profi' };
   let W = Object.assign({ fach: 'deutsch', klasse: 1 }, R.load('wahl', {}));
@@ -77,7 +77,7 @@
       $('#list').innerHTML = h || '<p class="hos-muted">Kein Thema gefunden.</p>'; return;
     }
     Object.keys(UB.AREAS).forEach(a => { const ts = list.filter(t => t.area === a); if (ts.length) h += '<div class="cat-area">' + esc(UB.AREAS[a]) + '</div><div class="cat-grid">' + ts.map(t => item(t)).join('') + '</div>'; });
-    if (W.klasse > 2) h += '<div class="cat-area">iKM PLUS</div><div class="cat-grid"><a class="cat-item" href="/portal/modules/ikm-training/#' + W.fach + '"><img src="' + IMG('Lob_Ziel') + '" alt=""><span><b>iKM PLUS Training</b><small>üben wie bei der Testung</small></span></a></div>';
+    if (W.klasse > 2 && W.fach !== 'vu') h += '<div class="cat-area">iKM PLUS</div><div class="cat-grid"><a class="cat-item" href="/portal/modules/ikm-training/#' + W.fach + '"><img src="' + IMG('Lob_Ziel') + '" alt=""><span><b>iKM PLUS Training</b><small>üben wie bei der Testung</small></span></a></div>';
     $('#list').innerHTML = h;
   }
 
@@ -96,7 +96,7 @@
 
   // ------------------------------------------------------------ Übung aufbauen
   function build(t, level, set) {
-    const tasks = t.build(level, UB.makeRng(t.id + '|' + level + '|' + (/^v/.test(set) ? set : 'b' + String(set).replace(/^b/, ''))));
+    const tasks = t.mix && (/^v/.test(set) || set === 'b1') ? t.mix(level, set) : t.build(level, UB.makeRng(t.id + '|' + level + '|' + (/^v/.test(set) ? set : 'b' + String(set).replace(/^b/, ''))));
     const screens = [], paper = [], info = []; let ctx = '', fresh = true;
     tasks.forEach(k => {
       if (k.solOnly) return;

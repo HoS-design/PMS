@@ -46,6 +46,7 @@
 .hos-app.subject-deutsch  { --subject: #c62828; --subject-strong: #9f1d1d; --subject-soft: #fdecec; --subject-line: #f5c2c2; }
 .hos-app.subject-mathe    { --subject: #2563eb; --subject-strong: #1e40af; --subject-soft: #eaf1ff; --subject-line: #bfd3fb; }
 .hos-app.subject-englisch { --subject: #16a34a; --subject-strong: #166534; --subject-soft: #e8f8ee; --subject-line: #b7e7c7; }
+.hos-app.subject-vu       { --subject: #b0531c; --subject-strong: #7f3a11; --subject-soft: #fbeee5; --subject-line: #efcbb3; }
 .hos-app.subject-andere   { --subject: #ca8a04; --subject-strong: #854d0e; --subject-soft: #fdf6e3; --subject-line: #f1dca0; }
 
 /* ---------- Seite ---------- */
