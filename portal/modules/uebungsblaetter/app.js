@@ -68,7 +68,7 @@
     });
     if (!list.length) html = '<p class="cat-empty">Für die ' + state.klasse + '. Klasse kommen bald Themen dazu.</p>';
     const q = ($('catSearch') && $('catSearch').value) || '';
-    $('catalog').innerHTML = '<input type="search" class="cat-search" id="catSearch" placeholder="Thema suchen …" aria-label="Thema suchen">' + html;
+    $('catalog').innerHTML = '<input type="search" class="cat-search" id="catSearch" placeholder="Thema suchen …" aria-label="Thema suchen">' + html + '<div id="catOther"></div>';
     const inp = $('catSearch');
     inp.value = q;
     const filter = () => {
@@ -82,6 +82,16 @@
         while (n && !n.classList.contains('cat-area')) { if (n.dataset.topic && !n.hidden) any = true; n = n.nextElementSibling; }
         h.hidden = !any;
       });
+      // Treffer aus anderen Klassen und Fächern (nur im Titel gesucht): ein Klick wechselt dorthin
+      const FN = { deutsch: 'Deutsch', mathe: 'Mathematik', englisch: 'Englisch' };
+      const other = v.length < 3 ? [] : UB.topics.filter(t => (!t.review || showDrafts) && !list.includes(t) && (t.title + ' ' + t.id).toLowerCase().includes(v)).slice(0, 12);
+      $('catOther').innerHTML = other.length ? '<div class="cat-area">Andere Klassen und Fächer</div>' + other.map(t => '<button type="button" class="cat-item" data-other="' + t.id + '"><img src="' + IMG(t.img) + '" alt=""><span><b>' + esc(t.title) + '</b><small>' + FN[fachOf(t)] + ' · ' + t.klassen.map(k => k + '.').join(', ') + ' Klasse</small></span></button>').join('')
+        : v && !$('catalog').querySelector('[data-topic]:not([hidden])') ? '<p class="cat-empty">Kein Thema gefunden.</p>' : '';
+      $('catOther').querySelectorAll('[data-other]').forEach(b => b.addEventListener('click', () => {
+        const t = UB.topics.find(x => x.id === b.dataset.other);
+        state.fach = fachOf(t); if (!t.klassen.includes(state.klasse)) state.klasse = t.klassen[0];
+        state.topic = t.id; state.blatt = 0; state.variant = null; state.merkheft = false; inp.value = ''; render();
+      }));
     };
     inp.addEventListener('input', filter);
     if (q) filter();

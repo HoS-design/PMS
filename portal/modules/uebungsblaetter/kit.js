@@ -195,8 +195,8 @@
         return { body: table(head.concat(head), rows(false), 'even'), sol: table(head.concat(head), rows(true), 'even') };
       }
       return {
-        body: table(head, its.map(x => [mark(x.q) + hintOf(x), ''])),
-        sol: table(head, its.map(x => [mark(x.q) + hintOf(x), sol(esc(x.a))]))
+        body: table(head, its.map(x => [mark(x.q) + hintOf(x), '']), 'ans'),
+        sol: table(head, its.map(x => [mark(x.q) + hintOf(x), sol(esc(x.a))]), 'ans')
       };
     }
     const nl = spec.lines || 1;

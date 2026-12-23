@@ -102,6 +102,7 @@
 .ubt.plan td:first-child { width: 42mm; }
 .ubt.plan.tall td { height: 27mm; }
 .ubt.qa th:first-child { width: 38mm; }
+.ubt.ans th:last-child { min-width: 46mm; }
 .story { font-size: 10pt; line-height: 1.45; border: 0.3mm solid #bbb; border-radius: 2mm; padding: 2mm 3.5mm; margin: 1mm 0 2mm; text-align: justify; }
 .story h4 { margin: 0 0 1mm; font-size: 11pt; }
 .ubt.plan.sm td { height: 10mm; }
