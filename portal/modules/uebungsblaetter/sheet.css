@@ -607,3 +607,5 @@ svg.vfig { display: block; max-width: 100%; height: auto; }
 .vskbox { font-size: 9pt; line-height: 1.4; display: grid; grid-template-columns: auto auto; gap: 0 6mm; } .vskbox > b { grid-column: 1 / -1; }
 .vlese .hint, .vlese .vsk { white-space: nowrap; }
 .sheet.vlese.solution .task { margin-top: 1.7mm; } .sheet.vlese.solution .item { margin-top: 0; margin-bottom: 0; } .sheet.vlese.solution .item, .sheet.vlese.solution .opts, .sheet.vlese.solution .lheads { font-size: 9.5pt; line-height: 1.3; } .sheet.vlese.solution .task h3 { font-size: 11pt; } .sheet.vlese.solution .ubt { font-size: 9.5pt; }
+/* Infoblatt: QR-Code zum Üben am Bildschirm */
+.vqr { width: 19mm; flex: none; margin-left: auto; margin-right: -3mm; text-align: center; font-size: 7.5pt; line-height: 1; font-weight: 700; color: #444; } .vqr svg { display: block; width: 19mm; height: 19mm; }

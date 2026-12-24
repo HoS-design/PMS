@@ -2,10 +2,13 @@
    Themen, Baukasten und Reihenfolge kommen aus dem Übungsblatt-Generator (dessen index.html nennt alle Themen-Dateien) –
    ein neues Thema im Generator erscheint hier von selbst. Umwandeln und Prüfen: ../uebungsblaetter/online.js
 
-   Adresse: #thema  (Stufe wählen) · #thema-stufe-blatt (wie der Code auf dem gedruckten Blatt) · #thema-stufe-v123456 (gemischt) · #mathe */
+   VU steht hier nicht zur Auswahl (die Materialien sind für Lehrpersonen: ../vu). Erst ein VU-Link, ein QR-Code oder der Code eines
+   VU-Blatts lädt die VU-Themen nach und blendet das Fach auf diesem Gerät ein.
+
+   Adresse: #thema  (Stufe wählen) · #thema-stufe-blatt (wie der Code auf dem gedruckten Blatt) · #thema-stufe-v123456 (gemischt) · #mathe · #vu-2 (alle VU-Themen der 2. Klasse) */
 (function () {
   'use strict';
-  const GEN = '/portal/modules/uebungsblaetter/';
+  const GEN = '/portal/modules/uebungsblaetter/', VU = '/portal/modules/vu/';
   const R = HoSResults.init({ app: 'ueben', title: 'Üben am Bildschirm', onReset: () => route() });
   const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,23 +18,28 @@
   const fachOf = (t) => t.fach || 'deutsch';
   const LV = { 1: 'leicht', 2: 'mittel', 3: 'schwer', 4: 'Profi' };
   let W = Object.assign({ fach: 'deutsch', klasse: 1 }, R.load('wahl', {}));
-  if (!FACH[W.fach]) W.fach = 'deutsch';
+  if (!FACH[W.fach] || (W.fach === 'vu' && !W.vu)) W.fach = 'deutsch';
   let T = null;   // laufende Übung
   const stand = () => R.load('stand', {}) || {};
   const tone = (p) => (p >= 80 ? 'ok' : p >= 50 ? 'mid' : 'no');
   const n1 = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
   // ------------------------------------------------------------ Themen laden
-  function load() {
-    return fetch(GEN + 'index.html', { cache: 'no-cache' }).then(r => r.text()).then(html => {
-      const list = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(s => !/^(?:https?:)?\/\//.test(s) && !/(?:^|\/)(?:app|cards|merkheft|tts|online|hos-results)\.js/.test(s) && !/topics\/ikm_/.test(s));
-      const v = (list[0] || '').split('?')[1]; list.push('online.js' + (v ? '?' + v : ''));
+  const have = new Set();
+  function load(from, extra) {
+    return fetch(from + 'index.html', { cache: 'no-cache' }).then(r => r.text()).then(html => {
+      const v = (html.match(/engine\.js\?(v=\w+)/) || [])[1];
+      const list = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).concat(extra ? extra + (v ? '?' + v : '') : []).map(s => s[0] === '/' ? s : from + s)
+        .filter(s => !/^\/\//.test(s) && !/\/(?:app|blatt|cards|merkheft|tts|seite|qrcode|hos-results)\.js/.test(s) && !/topics\/ikm_/.test(s) && !have.has(s.split('?')[0]));
       return new Promise((ok, no) => {
-        let open = list.length;
-        list.forEach(src => { const s = document.createElement('script'); s.src = src[0] === '/' ? src : GEN + src; s.async = false; s.onload = () => { if (!--open) ok(); }; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
+        let open = list.length; if (!open) return ok();
+        list.forEach(src => { have.add(src.split('?')[0]); const s = document.createElement('script'); s.src = src; s.async = false; s.onload = () => { if (!--open) ok(); }; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
       });
     });
   }
+  let vuReady = false, vuJob = null;
+  const loadVU = () => vuJob || (vuJob = load(VU).then(() => { vuReady = true; }).catch(e => { vuJob = null; throw e; }));
+  const failed = () => { stage.innerHTML = '<section class="hos-panel"><p>Die Aufgaben konnten nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.</p></section>'; bottom.innerHTML = '<div class="hos-feedback bad">Laden fehlgeschlagen.</div>'; };
   const topicsOf = (fach, kl) => {
     const l = UB.topics.filter(t => !t.review && t.area !== 'ikm' && fachOf(t) === fach && t.klassen.includes(kl) && !UB.online.PAPER.includes(t.id)), ord = UB.ORDER && UB.ORDER[fach + '-' + kl];
     if (!ord) return l; const pos = (t) => { const i = ord.indexOf(t.id); return i < 0 ? ord.length + l.indexOf(t) : i; };
@@ -46,7 +54,12 @@
   function route() {
     keys.hidden = true;
     const h = decodeURIComponent(location.hash.slice(1));
-    if (FACH[h]) { W.fach = h; return viewCatalog(); }
+    if (/^vu(?:$|-)/.test(h) || (!h && W.fach === 'vu')) {
+      if (!vuReady) { stage.innerHTML = '<section class="hos-panel"><p class="hos-muted">Die Aufgaben werden geladen …</p></section>'; loadVU().then(route).catch(failed); return; }
+      W.vu = true;
+    }
+    const f = h.match(/^([a-z]+)(?:-([1-4]))?$/);
+    if (f && FACH[f[1]]) { W.fach = f[1]; if (f[2]) W.klasse = +f[2]; return viewCatalog(); }
     const m = h.match(/^([a-z0-9-]+?)(?:-([1-4]))?(?:-([1-6]|v\d+))?(-lesen)?$/), t = m && UB.topics.find(x => x.id === m[1] && !x.review);
     if (!t) return viewCatalog();
     W.fach = fachOf(t); if (!t.klassen.includes(W.klasse)) W.klasse = t.klassen[0];
@@ -60,19 +73,24 @@
   function dots(t) { const s = stand(); return '<span class="dots" title="Stufe 1 bis 4">' + [1, 2, 3, 4].map(l => { const x = s[t.id + '|' + l]; return '<i' + (x ? ' class="' + tone(x.p) + '"' : '') + '></i>'; }).join('') + '</span>'; }
   const item = (t, sub) => '<button type="button" class="cat-item" data-topic="' + t.id + '"><img src="' + IMG(t.img) + '" alt="" loading="lazy"><span><b>' + esc(t.title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + dots(t) + '</button>';
   function viewCatalog() {
+    if (W.fach === 'vu' && !vuReady) return route();
     T = null; subject(W.fach); R.save('wahl', W);
-    top.innerHTML = seg('fach', Object.keys(FACH).map(f => [f, FACH[f][0]]), W.fach) + '<b class="small">Klasse:</b>' + seg('klasse', [[1, '1.'], [2, '2.'], [3, '3.'], [4, '4.']], W.klasse) + '<span class="hos-spacer"></span><span class="hos-muted small">Die Punkte zeigen, welche Stufen du schon geübt hast.</span>';
+    top.innerHTML = seg('fach', Object.keys(FACH).filter(f => f !== 'vu' || W.vu).map(f => [f, FACH[f][0]]), W.fach) + '<b class="small">Klasse:</b>' + seg('klasse', [[1, '1.'], [2, '2.'], [3, '3.'], [4, '4.']], W.klasse) + '<span class="hos-spacer"></span><span class="hos-muted small">Die Punkte zeigen, welche Stufen du schon geübt hast.</span>';
     stage.className = 'hos-stage one';
     stage.innerHTML = '<section class="hos-panel scroll"><input type="search" class="cat-search" id="q" placeholder="Thema suchen oder Blatt-Code eingeben" aria-label="Thema suchen"><div id="list"></div></section>';
-    bottom.innerHTML = '<div class="hos-feedback">Wähle ein Thema.</div><a class="hos-btn" href="/uebungsblaetter/#' + W.fach + '">Übungsblätter zum Ausdrucken</a>';
+    bottom.innerHTML = '<div class="hos-feedback">Wähle ein Thema.</div>' + paper(W.fach, 'Übungsblätter zum Ausdrucken');
     const q = $('#q'); q.addEventListener('input', () => paintList(q.value)); paintList('');
   }
+  const paper = (h, text, cls) => /^vu(?:$|-)/.test(h) ? '' : '<a class="hos-btn' + (cls || '') + '" href="/uebungsblaetter/#' + h + '">' + text + '</a>';   // VU-Blätter druckt die Lehrperson
   function paintList(q) {
     const list = topicsOf(W.fach, W.klasse); let h = ''; q = q.trim().toLowerCase();
     if (q) {
+      if (/^(?:code:?\s*)?vu-[a-z]{3}/.test(q) && !vuReady) { $('#list').innerHTML = '<p class="hos-muted">Einen Moment …</p>'; loadVU().then(() => { const x = $('#q'); if (x) paintList(x.value); }).catch(failed); return; }
+      const c = q.replace(/^code:?\s*/, ''), only = /^vu-/.test(c) && UB.topics.find(x => x.id === c);
+      if (only) h += '<div class="cat-area">Dein Blatt</div><div class="cat-grid">' + item(only) + '</div>';
       const m = q.replace(/^code:?\s*/, '').match(/^([a-z0-9-]+?)-([1-4])-([1-6]|v\d+)(-lesen)?$/), t = m && UB.topics.find(x => x.id === m[1]);
       if (t) h += '<div class="cat-area">Dein Blatt</div><div class="cat-grid"><button type="button" class="cat-item" data-go="' + esc(m[0]) + '"><img src="' + IMG(t.img) + '" alt=""><span><b>' + esc(t.title) + '</b><small>Stufe ' + m[2] + (m[4] ? ' · Lesetext' : ' · Blatt ' + esc(m[3].replace('v', ''))) + '</small></span></button></div>';
-      const hit = (x) => (x.title + ' ' + x.id).toLowerCase().includes(q), here = list.filter(hit), other = q.length < 3 ? [] : UB.topics.filter(x => !x.review && x.area !== 'ikm' && !UB.online.PAPER.includes(x.id) && !list.includes(x) && hit(x)).slice(0, 24);
+      const hit = (x) => (x.title + ' ' + x.id).toLowerCase().includes(q), here = list.filter(hit), other = q.length < 3 || only ? [] : UB.topics.filter(x => !x.review && (fachOf(x) !== 'vu' || W.vu) && x.area !== 'ikm' && !UB.online.PAPER.includes(x.id) && !list.includes(x) && hit(x)).slice(0, 24);
       if (here.length) h += '<div class="cat-area">Gefunden</div><div class="cat-grid">' + here.map(x => item(x)).join('') + '</div>';
       if (other.length) h += '<div class="cat-area">Andere Klassen und Fächer</div><div class="cat-grid">' + other.map(x => item(x, FACH[fachOf(x)][0] + ' · ' + x.klassen.map(k => k + '.').join(', ') + ' Klasse')).join('') + '</div>';
       $('#list').innerHTML = h || '<p class="hos-muted">Kein Thema gefunden.</p>'; return;
@@ -94,7 +112,7 @@
         const n = build(t, l, 'b1').screens.length, x = s[t.id + '|' + l];
         return '<button type="button" class="lv" data-level="' + l + '" data-id="' + t.id + '"' + (n ? '' : ' disabled') + '><b>Stufe ' + l + ' · ' + LV[l] + '</b><ul>' + t.levels[l].ichkann.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul><span class="last">' + (!n ? 'Diese Stufe gibt es nur auf dem Blatt.' : x ? 'Zuletzt ' + x.p + ' % auf Anhieb richtig' : n1(n, 'Aufgabe', 'Aufgaben')) + '</span></button>';
       }).join('') + '</div>' + readBox(t, s) + (t.merk ? '<details class="ix-merk"><summary>Merkkasten</summary><div>' + t.merk + '</div></details>' : '') + '</section>';
-    bottom.innerHTML = '<div class="hos-feedback">Tippe auf eine Stufe, dann geht es los.</div><a class="hos-btn" href="/uebungsblaetter/#' + t.id + '">Blatt ausdrucken</a>';
+    bottom.innerHTML = '<div class="hos-feedback">Tippe auf eine Stufe, dann geht es los.</div>' + paper(t.id, 'Blatt ausdrucken');
   }
 
   // ------------------------------------------------------------ Übung aufbauen
@@ -243,7 +261,7 @@
       '<table class="res-t">' + T.screens.map((s, i) => { const x = pts(s), c = !s.done ? '' : tone(x.first / x.all * 100); return '<tr data-step="' + i + '" tabindex="0"><td>' + (i + 1) + '. ' + esc(s.title) + '</td><td class="r ' + c + '">' + (s.done ? x.first + ' / ' + x.all : 'offen') + '</td></tr>'; }).join('') + '</table>' +
       '<p class="hos-muted small">Tippe auf eine Aufgabe, um sie noch einmal anzusehen.' + (T.paper.length ? ' Nur auf dem ausgedruckten Blatt: ' + esc(T.paper.join(', ')) + '.' : '') + '</p></section>';
     const nx = T.level < 4 && T.t.levels[T.level + 1] && build(T.t, T.level + 1, 'b1', T.read).screens.length;
-    bottom.innerHTML = '<div class="hos-feedback ' + (openT ? 'warn' : 'good') + '">' + (openT ? 'Noch nicht fertig.' : 'Gespeichert. Unter „Meine Ergebnisse“ (oben) kannst du es zeigen.') + '</div><a class="hos-btn soft" href="/uebungsblaetter/#' + code + '">Blatt ausdrucken</a>' +
+    bottom.innerHTML = '<div class="hos-feedback ' + (openT ? 'warn' : 'good') + '">' + (openT ? 'Noch nicht fertig.' : 'Gespeichert. Unter „Meine Ergebnisse“ (oben) kannst du es zeigen.') + '</div>' + paper(code, 'Blatt ausdrucken', ' soft') +
       '<button type="button" class="hos-btn' + (p >= 80 && nx ? '' : ' primary') + '" id="again">Neue Aufgaben</button>' + (nx ? '<button type="button" class="hos-btn' + (p >= 80 ? ' primary' : '') + '" id="up">Stufe ' + (T.level + 1) + ' →</button>' : '');
   }
 
@@ -271,6 +289,5 @@
     e.preventDefault(); const l = T.screens[T.cur].slots.filter(s => s.el && !s.el.readOnly).map(s => s.el), n = l.slice(l.indexOf(x) + 1).find(y => !y.value.trim()) || l.find(y => !y.value.trim()); if (n) n.focus(); else check(false);
   });
 
-  load().then(() => { window.addEventListener('hashchange', route); window.Ueben = { state: () => T }; route(); })
-    .catch(() => { stage.innerHTML = '<section class="hos-panel"><p>Die Aufgaben konnten nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu.</p></section>'; bottom.innerHTML = '<div class="hos-feedback bad">Laden fehlgeschlagen.</div>'; });
+  load(GEN, 'online.js').then(() => { window.addEventListener('hashchange', route); window.Ueben = { state: () => T, loadVU }; route(); }).catch(failed);
 })();

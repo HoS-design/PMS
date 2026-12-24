@@ -348,7 +348,7 @@
 
   // ---------------------------------------------------------------- Infoblatt, Unterrichtsablauf, LZK
   const head = (d, o, kick, title, meta, img) => '<header class="sh-head"><div><div class="sh-kicker">' + kick + '</div><h1>' + esc(title) + '</h1><div class="sh-meta">' + esc(meta) + '</div></div><img class="sh-img" src="' + o.img(img) + '" alt=""></header>';
-  const foot = (o, code) => '<div class="sh-spacer"></div><footer class="sh-foot"><span>chatisthisreal.at/uebungsblaetter</span><span>Code: ' + esc(code || o.code) + '</span></footer>';
+  const foot = (o, code) => '<div class="sh-spacer"></div><footer class="sh-foot"><span>' + (o.solution ? 'chatisthisreal.at/vu' : o.fuss || 'Am Bildschirm üben: chatisthisreal.at/ueben') + '</span><span>' + (o.nummer || 'Code: ' + esc(code || o.code)) + '</span></footer>';
   const sect = (n, t) => '<section class="task"><h3>' + (n ? '<span class="nr">' + n + '</span>' : '') + esc(t.title) + (t.pts ? '<span class="vpts">' + t.pts + ' P</span>' : '') + '</h3>' + (t.instr ? '<p class="instr">' + esc(t.instr) + '</p>' : '') + t.h + '</section>';
   function infoSheet(d, K, o) {
     const kick = UB.FACH.vu + ' · ' + o.klasse + '. Klasse', ep = UB.AREAS[d.area];
@@ -359,7 +359,7 @@
     const name = '<div class="sh-name"><span>Name:</span><span class="short">Klasse:</span><span class="short">Datum:</span></div>';
     const lead = (d.frage ? bubble(d.frage) : '') + '<p class="instr vles">Lies die Kästen. Unterstreiche in jedem Kasten die zwei wichtigsten Wörter. Erzähl danach deiner Nachbarin oder deinem Nachbarn, was du dir gemerkt hast.</p>' + infoHtml(K);
     const own = (n) => '<section class="task"><h3>Das merke ich mir</h3>' + wl(n) + '</section>', ask = '<section class="task"><h3>Meine Frage zum Thema</h3>' + wl(1) + '</section>';
-    const go = (l, n) => flow([lead, fig, words(n), fig2, zeit].concat(l).filter(Boolean), (h, i, last) => '<article class="sheet fach-vu vinfosheet">' + head(d, o, kick, d.title, 'Infoblatt · ' + (i ? 'Seite ' + (i + 1) : ep), d.img) + (i ? '' : name) + h + foot(o, d.id + '-info') + '</article>');
+    const go = (l, n) => flow([lead, fig, words(n), fig2, zeit].concat(l).filter(Boolean), (h, i, last) => '<article class="sheet fach-vu vinfosheet">' + head(d, o, kick, d.title, 'Infoblatt · ' + (i ? 'Seite ' + (i + 1) : ep), d.img).replace('<img class="sh-img"', (i || !UB.qr ? '' : '<div class="vqr">' + UB.qr('https://chatisthisreal.at/ueben/#' + d.id) + '<span>Üben</span></div>') + '<img class="sh-img"') + (i ? '' : name) + h + foot(o, d.id) + '</article>');
     // Schreibzeilen nur, solange dafür keine eigene Seite nötig ist
     // (und weniger Wörter, wenn damit zwei Seiten reichen)
     const cnt = (x) => x.split('<article').length - 1, n = [15, 12, 10, 8].find(k => cnt(go([], k)) <= 2) || 15, base = cnt(go([], n)); for (const l of [[own(4), ask], [own(3), ask], [own(2), ask], [own(2)]]) { const x = go(l, n); if (cnt(x) === base) return x; } return go([], n);
@@ -371,14 +371,14 @@
       ['2. Stunde', '**Wiederholen:** Drei Begriffe erklären lassen, die Klasse errät sie.||**Üben:** ' + (has(4) ? 'Blatt 4 (Bild, Karte, Zeit), dann ' : '') + (has(3) ? (d.still ? 'Blatt 3 (Ordnen und Verstehen).' : 'Blatt 3 (Schneiden und Kleben) fürs Epochenbuch.') : 'Blatt 2.')],
       ['3. Stunde', '**Stationen:** Blatt 2 und Blatt 5 zur Wahl, dazu ' + (d.ernst ? 'Üben am Bildschirm' : 'Memory oder Domino') + ' für Schnelle. Selbstkontrolle mit der Lösung.' + (d.lesen() ? '||**Lesekompetenz:** Leseblatt „' + UB.vuLese.title(d.id) + '“ (' + UB.vuLese.art(d.id) + ') in drei Stufen, auch als eigene Lesestunde oder Hausübung.' : '')],
       ['4. Stunde', '**Forschen und Gestalten:** Blatt 6. Zur Wahl: ' + T.join(', ') + '. Ergebnisse kurz vorstellen.'],
-      ['5. Stunde', '**Festigen:** Üben am Bildschirm (Code unten auf jedem Blatt), offene Fragen klären.||**Überprüfen:** LZK, Gruppe A und B.']];
+      ['5. Stunde', '**Festigen:** Üben am Bildschirm (QR-Code auf dem Infoblatt oder Code unten auf jedem Blatt), offene Fragen klären.||**Überprüfen:** LZK, Gruppe A und B.']];
     const bl = [
       '<section class="task"><h3>Lernziele</h3><ul class="vul">' + d.kann.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></section>',
       '<section class="task"><h3>Vorschlag für die Stunden</h3><table class="ubt vstd"><tbody>' + st.map(x => '<tr><th>' + x[0] + '</th><td>' + x[1].split('||').map(y => '<div>' + md(y) + '</div>').join('') + '</td></tr>').join('') + '</tbody></table></section>',
       '<section class="task"><h3>Differenzieren</h3><ul class="vul"><li>Stufe 1: mit Wortkasten und kurzen Aufgaben. Stufe 2: mehr Begriffe, ein Wort bleibt übrig. Stufe 3: ohne Hilfen, mit eigenen Sätzen.</li><li>„Neue Blätter“ erzeugt frische Varianten, zum Beispiel als Hausübung, für den Förderunterricht oder als Reserve, wenn die Klasse schneller fertig ist.</li></ul></section>',
       (d.mehr ? '<section class="task"><h3>Vertiefen</h3><ul class="vul">' + list(d.mehr).map(x => '<li>' + md(x) + '</li>').join('') + '</ul></section>' : ''),
       '<section class="task"><h3>Fragen fürs Gespräch</h3><div class="vqa">' + K.denk.map(x => '<div><b>' + md(x.q) + '</b><br>' + md(x.a) + '</div>').join('') + '</div></section>'].filter(Boolean);
-    return paginate(bl, (h, i) => '<article class="sheet fach-vu solution vplan">' + head(d, o, kick, d.title, 'Unterrichtsablauf · ' + ep + (i ? ' · Seite ' + (i + 1) : ''), 'MiniHoS_Planen_Kalender').replace('<h1>', '<h1 class="noausw">') + h + foot(o, d.id + '-info') + '</article>');
+    return paginate(bl, (h, i) => '<article class="sheet fach-vu solution vplan">' + head(d, o, kick, d.title, 'Unterrichtsablauf · ' + ep + (i ? ' · Seite ' + (i + 1) : ''), 'MiniHoS_Planen_Kalender').replace('<h1>', '<h1 class="noausw">') + h + foot(o, d.id + '-ablauf') + '</article>');
   }
   B.reihe = (d, K, r, L) => { const x = B.streifen(d, K, r, L); return x && { title: x.title, instr: 'Nummeriere die Schritte in der richtigen Reihenfolge.', body: x.online.body, sol: x.online.sol, n: K.folge.length ? (x.online.body.match(/numbox/g) || []).length : 0 }; };
   // Aufgaben einer Gruppe; beide Gruppen bekommen dieselben Aufgabenarten mit anderen Inhalten
@@ -401,6 +401,7 @@
       for (let drop = 0; drop <= n - 3 && !best; drop++) for (let m = 0; m < (1 << n) * (1 << n); m++) { const inn = m & ((1 << n) - 1), pg = m >> n; if (pg & ~inn) continue; let c = 0, a = 0, b = 0; for (let i = 0; i < n; i++) if (inn >> i & 1) { c++; if (pg >> i & 1) b += H[i]; else a += H[i]; } if (c !== n - drop || !(inn & 1) || a > cap[0] || b > cap[1] || !a) continue; const sc = Math.abs((cap[0] - a) - (cap[1] - b)) + (pg & 1 ? 500 : 0); if (!best || sc < best.sc) best = { sc, inn, pg }; }
       if (best) { const l = add.slice(), A = l.filter((x, i) => best.inn >> i & 1 && !(best.pg >> i & 1)), Z = l.filter((x, i) => best.pg >> i & 1); if (Z.length) Z[0].brk = true; add.length = 0; add.push(...A, ...Z); }
     }
+    o = Object.assign({}, o, { fuss: 'Lernzielkontrolle', nummer: 'LZK-Nr. ' + (/\|v/.test(o.seed) ? 2 * Math.floor(o.nr / 2) : 'Muster') });
     const sum = add.reduce((a, x) => a + x.pts, 0), kick = UB.FACH.vu + ' · ' + o.klasse + '. Klasse';
     const kreis = '<svg class="vkreis" width="26mm" height="26mm" viewBox="-13 -13 26 26" aria-hidden="true"><circle r="12" fill="#fff" stroke="#222" stroke-width="0.7"/>' + [-90, 30, 150].map(a => '<path d="M0 0L' + (12 * Math.cos(a * Math.PI / 180)).toFixed(2) + ' ' + (12 * Math.sin(a * Math.PI / 180)).toFixed(2) + '" stroke="#222" stroke-width="0.7"/>').join('') + '</svg>';
     const h = (t, i) => { const x = Object.assign({}, t, { h: o.solution ? t.sol : t.body }); if (!o.solution) delete x.pts; return (t.brk ? '<!--brk-->' : '') + sect(i + 1, x); };

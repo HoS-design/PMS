@@ -131,7 +131,7 @@
       '<h1>' + esc(o.heading) + '</h1><div class="sh-meta">' + esc(o.meta) + '</div></div>' +
       '<img class="sh-img" src="/assets/minihos/' + (o.solution ? 'MiniHoS_Lob_Medaille' : 'MiniHoS_Basteln_Schere') + '.webp" alt=""></header>' +
       (o.instr ? '<p class="instr cards-instr">' + o.instr + (o.hints && !o.solution ? '<br><span class="cards-hint">Zu den Aufgaben: ' + esc(o.hints) + '</span>' : '') + '</p>' : '') + inner +
-      '<div class="sh-spacer"></div><footer class="sh-foot"><span>chatisthisreal.at/uebungsblaetter</span><span>Code: ' + esc(o.code) + '</span></footer></article>';
+      '<div class="sh-spacer"></div><footer class="sh-foot"><span>' + (o.fach === 'vu' ? 'chatisthisreal.at/vu' : 'chatisthisreal.at/uebungsblaetter') + '</span><span>Code: ' + esc(o.code) + '</span></footer></article>';
   }
   const sizeCls = (h, lim) => { const n = plain(h).length; return n > lim * 1.6 ? ' xs' : n > lim ? ' sm' : ''; };
 
