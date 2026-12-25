@@ -3,9 +3,11 @@
    Themen und Baukasten: ../uebungsblaetter (vu.js, vu_lesen.js, topics/vu_*.js); bauen und drucken: ../uebungsblaetter/blatt.js
    Neue VU-Themen-Dateien nur hier in die index.html eintragen; „Üben am Bildschirm“ (../ueben) liest diese Liste mit.
 
+   Epochen und Themen je Klasse: ../uebungsblaetter/vu_plan.js
    Adresse: #klasse-2 · #merkheft-2 · #vu-rom (Mappe) · #vu-rom-info · #vu-rom-ablauf · #vu-rom-inhalt
             #vu-rom-2 (sechs Blätter, Stufe 2) · #vu-rom-2-4 (nur Blatt 4) · #vu-rom-2-v600006 (neue Blätter) · dazu -lesen, -domino, -memory, -trimino
-            #vu-rom-2-v600006-lzk (LZK mit dieser Nummer; ohne Nummer wird sie zufällig erzeugt) */
+            #vu-rom-2-v600006-lzk (LZK mit dieser Nummer; ohne Nummer wird sie zufällig erzeugt)
+            #klasse-4-vu-europa-… (Thema aus Sicht der 4. Klasse, wenn es in mehreren Klassen vorkommt) */
 (function () {
   'use strict';
   const { esc } = UB, P = UB.blatt, $ = (id) => document.getElementById(id);
@@ -36,7 +38,9 @@
     const h = decodeURIComponent(location.hash.slice(1)); let m;
     if ((m = h.match(/^(?:merkheft|merkheft-vu)(?:-([1-4]))?$/))) { state.view = 'merkheft'; if (m[1]) state.klasse = +m[1]; return; }
     if ((m = h.match(/^klasse-([1-4])$/))) { state.view = 'liste'; state.klasse = +m[1]; return; }
-    m = h.match(/^(vu-[a-z0-9-]+?)(?:-([1-4]))?(?:-(\d+|v\d+))?(?:-(ablauf|info|lesen|lzk|inhalt|domino|memory|trimino))?$/); const t = m && by(m[1]);
+    const kl = h.match(/^klasse-([1-4])-(?=vu-)/);   // Thema, das in mehreren Klassen vorkommt: Klasse steht im Link
+    if (kl) state.klasse = +kl[1];
+    m = h.replace(/^klasse-[1-4]-/, '').match(/^(vu-[a-z0-9-]+?)(?:-([1-4]))?(?:-(\d+|v\d+))?(?:-(ablauf|info|lesen|lzk|inhalt|domino|memory|trimino))?$/); const t = m && by(m[1]);
     if (!t) { state.view = 'liste'; return; }
     if (state.topic !== t.id) { state.v = {}; state.loesung = false; }
     state.view = 'mappe'; state.topic = t.id; state.blatt = 0; if (!t.klassen.includes(state.klasse)) state.klasse = t.klassen[0];
@@ -52,9 +56,9 @@
   function hash() {
     if (state.view === 'merkheft') return 'merkheft-' + state.klasse;
     if (state.view === 'liste') return 'klasse-' + state.klasse;
-    const id = state.topic, v = state.v[state.mat] ? '-v' + state.v[state.mat] : '';
+    const t = by(state.topic), id = (state.klasse !== t.klassen[0] ? 'klasse-' + state.klasse + '-' : '') + t.id, v = state.v[state.mat] ? '-v' + state.v[state.mat] : '';
     if (state.mat === 'ablauf') return id; if (OHNE.includes(state.mat)) return id + '-' + state.mat;
-    if (state.mat === 'lzk') return id + '-' + state.level + '-v' + lzkNr(by(id), state.level) + '-lzk';
+    if (state.mat === 'lzk') return id + '-' + state.level + '-v' + lzkNr(t, state.level) + '-lzk';
     if (state.mat === 'blatt') return id + '-' + state.level + (v ? '-v' + (+state.v.blatt + (state.blatt ? state.blatt - 1 : 0)) : state.blatt ? '-' + state.blatt : '');
     return id + '-' + state.level + v + '-' + (state.mat === 'karten' ? state.karte : state.mat);
   }
@@ -101,7 +105,7 @@
   function viewListe() {
     $('top').innerHTML = '<b>Klasse:</b>' + klassen() + '<input type="search" id="q" class="vu-suche" placeholder="Thema, Begriff oder Blatt-Code suchen" aria-label="Thema, Begriff oder Blatt-Code suchen"><span class="hos-spacer"></span><button type="button" class="hos-btn small" data-open="merkheft-' + state.klasse + '">Merkheft drucken</button><button type="button" class="hos-btn small" data-sus="alle">Link für SuS</button>';
     $('q').addEventListener('input', () => malen($('q').value)); malen('');
-    msg('Wähle ein Thema. In jeder Mappe: Unterrichtsablauf, Infoblatt, Leseblatt, sechs Übungsblätter, Karten und LZK.');
+    msg('Wähle ein Thema. Die Epochen folgen den Jahresplanungen 2026/27.');
   }
   function malen(q) {
     const w = q.trim().toLowerCase(), h = [], k = $('katalog');
@@ -113,7 +117,7 @@
       k.innerHTML = hit.length ? '<h2 class="vu-epoche">' + (hit.length === 1 ? '1 Thema' : hit.length + ' Themen') + ' in allen Klassen</h2><div class="vu-karten">' + hit.map(x => karte(x.t, x.t.klassen.map(y => y + '.').join(' und ') + ' Klasse' + (x.b.length ? ' · ' + x.b.slice(0, 3).join(', ') : ''))).join('') + '</div>' : '<p class="hos-muted">Dazu gibt es kein Thema. Probiere einen anderen Begriff.</p>';
       return;
     }
-    Object.keys(UB.AREAS).forEach(a => { const l = topics.filter(t => t.area === a && t.klassen.includes(state.klasse)); if (l.length) h.push('<h2 class="vu-epoche">' + esc(UB.AREAS[a]) + '</h2><div class="vu-karten">' + l.map(t => karte(t)).join('') + '</div>'); });
+    UB.vuPlan[state.klasse].forEach(([a, wochen]) => { const l = UB.areaTopics(topics.filter(t => t.klassen.includes(state.klasse)), a, state.klasse); if (l.length) h.push('<h2 class="vu-epoche">' + esc(UB.areaTitle(a, state.klasse)) + ' <small>' + wochen + ' Schulwoche</small></h2><div class="vu-karten">' + l.map(t => karte(t)).join('') + '</div>'); });
     k.innerHTML = h.join('');
   }
 

@@ -27,6 +27,7 @@
              'D | These | dafür ; dafür => dagegen ; dagegen'              Pro und Kontra
      loes:   'WORT WORT'     mögliche Lösungswörter des Kreuzworträtsels (sonst Begriffe des Themas)
      einstieg: Idee für den Einstieg (Unterrichtsablauf)      mehr: 'Idee ; Idee'  Vertiefung, Lehrausgang, Praxis
+     area, klassen: maßgeblich ist vu_plan.js (Epochen je Klasse nach den Jahresplanungen)
      ernst:  true            ernstes Thema: keine Rätsel und Spiele })
    Dazu gibt es für jedes Thema ein Infoblatt (mit Unterrichtsablauf), ein Leseblatt (vu_lesen.js) und eine LZK (Gruppe A/B).
    ===================================================================== */
@@ -351,7 +352,7 @@
   const foot = (o, code) => '<div class="sh-spacer"></div><footer class="sh-foot"><span>' + (o.solution ? 'chatisthisreal.at/vu' : o.fuss || 'Am Bildschirm üben: chatisthisreal.at/ueben') + '</span><span>' + (o.nummer || 'Code: ' + esc(code || o.code)) + '</span></footer>';
   const sect = (n, t) => '<section class="task"><h3>' + (n ? '<span class="nr">' + n + '</span>' : '') + esc(t.title) + (t.pts ? '<span class="vpts">' + t.pts + ' P</span>' : '') + '</h3>' + (t.instr ? '<p class="instr">' + esc(t.instr) + '</p>' : '') + t.h + '</section>';
   function infoSheet(d, K, o) {
-    const kick = UB.FACH.vu + ' · ' + o.klasse + '. Klasse', ep = UB.AREAS[d.area];
+    const kick = UB.FACH.vu + ' · ' + o.klasse + '. Klasse', ep = UB.areasOf(UB.topics.find(t => t.id === d.id) || d, o.klasse).map(a => UB.AREAS[a]).join(' / ');
     if (o.solution) return plan(d, K, o, kick, ep);
     const figOf = (l) => l.map(b => '<section class="task vib"><h3>' + esc(b.t0 || b.t) + '</h3><div class="vfigw">' + b.svg() + '</div><div class="vleg">' + b.l.map((w, i) => '<span><b class="vn">' + (i + 1) + '</b> ' + esc(w.split('|')[0]) + '</span>').join('') + '</div></section>').join(''), fig = figOf(K.bild.slice(0, 1)), fig2 = figOf(K.bild.slice(1, 2)) + (K.bild.length < 2 && K.daten.length ? '<section class="task"><h3>' + esc(K.daten[0].t) + '</h3><div class="vfigw">' + K.daten[0].h() + '</div></section>' : '');
     const words = (n) => '<section class="task"><h3>Wichtige Wörter</h3><div class="vww">' + K.wort.slice(0, n).map(x => '<div><b>' + esc(x.w) + '</b><span>' + md(x.e) + '</span></div>').join('') + '</div></section>';

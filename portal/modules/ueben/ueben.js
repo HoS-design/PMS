@@ -95,7 +95,7 @@
       if (other.length) h += '<div class="cat-area">Andere Klassen und Fächer</div><div class="cat-grid">' + other.map(x => item(x, FACH[fachOf(x)][0] + ' · ' + x.klassen.map(k => k + '.').join(', ') + ' Klasse')).join('') + '</div>';
       $('#list').innerHTML = h || '<p class="hos-muted">Kein Thema gefunden.</p>'; return;
     }
-    Object.keys(UB.AREAS).forEach(a => { const ts = list.filter(t => t.area === a); if (ts.length) h += '<div class="cat-area">' + esc(UB.AREAS[a]) + '</div><div class="cat-grid">' + ts.map(t => item(t)).join('') + '</div>'; });
+    Object.keys(UB.AREAS).forEach(a => { const ts = UB.areaTopics(list, a, W.klasse); if (ts.length) h += '<div class="cat-area">' + esc(UB.areaTitle(a, W.klasse)) + '</div><div class="cat-grid">' + ts.map(t => item(t)).join('') + '</div>'; });
     if (W.klasse > 2 && W.fach !== 'vu') h += '<div class="cat-area">iKM PLUS</div><div class="cat-grid"><a class="cat-item" href="/portal/modules/ikm-training/#' + W.fach + '"><img src="' + IMG('Lob_Ziel') + '" alt=""><span><b>iKM PLUS Training</b><small>üben wie bei der Testung</small></span></a></div>';
     $('#list').innerHTML = h;
   }

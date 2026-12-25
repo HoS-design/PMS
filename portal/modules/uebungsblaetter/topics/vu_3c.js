@@ -483,7 +483,7 @@ S | Ein Betrieb aus der Umgebung | Name; Ort; Was wird hergestellt oder angebote
   });
 
   UB.vu({
-    id: 'vu-wiese', title: 'Wiese, Blüte und Honigbiene', area: 'vu-wasser', klassen: [3], img: 'MiniHoS_Forschen_Lupe-Blatt',
+    id: 'vu-wiese', title: 'Wiese, Blüte und Honigbiene', area: 'vu-oesterreich', klassen: [3], img: 'MiniHoS_Forschen_Lupe-Blatt',
     frage: 'Für ein Glas Honig fliegt ein Bienenvolk eine Strecke, die mehr als zweimal um die Erde reicht. **Wozu der ganze Aufwand?**',
     kann: ['Du kannst eine Blüte beschriften und die Bestäubung erklären.', 'Du kennst Pflanzen und Tiere der Wiese.', 'Du kannst das Leben im Bienenstock beschreiben und sagen, warum Bienen wichtig sind.'],
     einstieg: 'Frühstückstisch mit und ohne Bienen: Was verschwindet, wenn niemand die Blüten bestäubt?',

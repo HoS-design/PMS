@@ -81,8 +81,8 @@
     // Seiten möglichst voll machen: Passt das nächste Thema nicht mehr, darf ein späteres Thema desselben Bereichs nachrücken.
     const pages = []; let cur = [];
     Object.keys(UB.AREAS).forEach(area => {
-      const queue = list.filter(t => t.area === area).map(box);
-      let head = '<div class="mh-area">' + esc(UB.AREAS[area]) + '</div>';
+      const queue = UB.areaTopics(list, area, klasse).filter(t => UB.areasOf(t, klasse)[0] === area).map(box);   // jedes Thema nur einmal
+      let head = '<div class="mh-area">' + esc(UB.areaTitle(area, klasse)) + '</div>';
       while (queue.length) {
         const k = queue.findIndex(b => fits(cur.concat([head + b])));
         if (k < 0) { if (cur.length) { pages.push(cur); cur = []; continue; } cur.push(head + queue.shift()); head = ''; continue; }

@@ -617,7 +617,7 @@ T | Reporter am Vulkan | Du berichtest live von einem Vulkanausbruch. Schreib de
   });
 
   UB.vu({
-    id: 'vu-photosynthese', title: 'Photosynthese', area: 'vu-erde', klassen: [1, 2], img: 'MiniHoS_Forschen_Lupe-Blatt',
+    id: 'vu-photosynthese', title: 'Photosynthese', area: 'vu-erde', klassen: [1], img: 'MiniHoS_Forschen_Lupe-Blatt',
     frage: 'Menschen und Tiere müssen essen. Aber hast du schon einmal eine Pflanze essen sehen? **Woher bekommt sie ihre Nahrung?**',
     kann: ['Du weißt, was eine Pflanze für die Photosynthese braucht und was dabei entsteht.', 'Du kannst die Wortgleichung aufschreiben.', 'Du kannst erklären, warum Pflanzen für uns wichtig sind.'],
     einstieg: 'Das Rätsel vom Weidenbaum: Der Baum wird viel schwerer, die Erde im Topf aber kaum leichter. Woraus ist er gewachsen?',

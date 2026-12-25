@@ -105,6 +105,10 @@
     register: (t) => topics.push(t),
     topics,
     makeRng, esc, lines, sol, blank, box, table, NAMES,
+    // Bereiche eines Themas in einer Klasse (VU: Epochen je Klasse, siehe vu_plan.js), Themen eines Bereichs, Überschrift
+    areasOf: (t, k) => (t.epochen && t.epochen[k]) || [t.area],
+    areaTopics: (list, a, k) => { const r = (t) => (t.rang && t.rang[k + a]) || 0; return list.filter(t => UB.areasOf(t, k).includes(a)).sort((x, y) => r(x) - r(y)); },
+    areaTitle: (a, k) => { const i = ((UB.vuPlan || {})[k] || []).findIndex(e => e[0] === a); return (i < 0 ? '' : (i + 1) + '. Epoche: ') + UB.AREAS[a]; },
     AREAS: {
       sprache: 'Sprachbetrachtung',
       rechtschreibung: 'Rechtschreibung',
